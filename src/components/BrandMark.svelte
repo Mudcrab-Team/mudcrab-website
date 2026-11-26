@@ -1,4 +1,6 @@
 <script lang="ts">
+	import MudcrabEmblem from './MudcrabEmblem.svelte';
+
 	let {
 		name = 'Mudcrab',
 		subtitle,
@@ -15,7 +17,9 @@
 </script>
 
 <a class="brand-mark {className}" class:compact {href} aria-label={compact ? name : undefined}>
-	<span class="brand-symbol" aria-hidden="true">ᛉ</span>
+	<span class="brand-symbol" aria-hidden="true">
+		<MudcrabEmblem size={compact ? '2rem' : '1.75rem'} />
+	</span>
 	{#if !compact}
 		<span class="brand-copy">
 			<strong>{name}</strong>
@@ -33,39 +37,28 @@
 		color: var(--color-text);
 		text-decoration: none;
 	}
-	.brand-mark:hover .brand-symbol {
-		border-color: var(--color-accent);
-		color: var(--color-accent-hover);
-	}
 	.brand-mark:focus-visible {
 		outline: none;
 		box-shadow: var(--focus-ring);
 	}
 	.brand-symbol {
-		display: grid;
-		width: 2.25rem;
-		height: 2.25rem;
+		display: inline-flex;
 		flex: 0 0 auto;
-		place-items: center;
-		border: 1px solid var(--color-border-strong);
-		border-radius: 2px;
-		background: color-mix(in srgb, var(--color-surface) 85%, transparent);
+		align-items: center;
+		justify-content: center;
 		color: var(--color-accent);
-		font: 1.25rem var(--font-display);
-		transform: rotate(45deg);
 		transition:
-			border-color var(--duration-normal) var(--ease-standard),
 			color var(--duration-normal) var(--ease-standard),
-			box-shadow var(--duration-normal) var(--ease-standard);
+			filter var(--duration-normal) var(--ease-standard);
 	}
 	.brand-mark:hover .brand-symbol {
-		border-color: var(--color-accent);
 		color: var(--color-accent-hover);
-		box-shadow: 0 0 12px color-mix(in srgb, var(--color-accent) 25%, transparent);
+		filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-accent) 25%, transparent));
 	}
-	.brand-symbol::first-letter {
-		display: block;
-		transform: rotate(-45deg);
+	@media (prefers-reduced-motion: reduce) {
+		.brand-symbol {
+			transition: none;
+		}
 	}
 	.brand-copy {
 		display: grid;
@@ -81,9 +74,5 @@
 		font-family: var(--font-mono);
 		font-size: var(--text-xs);
 		letter-spacing: 0.02em;
-	}
-	.brand-mark.compact .brand-symbol {
-		width: 2.5rem;
-		height: 2.5rem;
 	}
 </style>

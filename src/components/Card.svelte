@@ -65,16 +65,64 @@
 
 <style>
 	.card {
+		--card-cut: 10px;
+		--card-cut-in: 11.41px;
 		position: relative;
 		overflow: hidden;
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md);
-		background: linear-gradient(
-			145deg,
-			color-mix(in srgb, var(--color-surface-raised) 95%, transparent),
-			color-mix(in srgb, var(--color-background-soft) 95%, transparent)
+		border-radius: 0;
+		background: color-mix(in srgb, var(--color-surface) 55%, transparent);
+		clip-path: polygon(
+			0 var(--card-cut),
+			var(--card-cut) 0,
+			100% 0,
+			100% calc(100% - var(--card-cut)),
+			calc(100% - var(--card-cut)) 100%,
+			0 100%
 		);
-		box-shadow: var(--shadow-sm);
+	}
+
+	/* Hairline frame incl. notched corners: outer polygon minus inner polygon (evenodd). */
+	.card::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: 2;
+		pointer-events: none;
+		background: var(--color-border);
+		clip-path: polygon(
+			evenodd,
+			0 var(--card-cut),
+			var(--card-cut) 0,
+			100% 0,
+			100% calc(100% - var(--card-cut)),
+			calc(100% - var(--card-cut)) 100%,
+			0 100%,
+			0 var(--card-cut),
+			1px calc(var(--card-cut-in) - 1px),
+			1px calc(100% - 1px),
+			calc(100% - var(--card-cut-in) + 1px) calc(100% - 1px),
+			calc(100% - 1px) calc(100% - var(--card-cut-in) + 1px),
+			calc(100% - 1px) 1px,
+			calc(var(--card-cut-in) - 1px) 1px,
+			1px calc(var(--card-cut-in) - 1px)
+		);
+		transition: background-color var(--duration-normal) var(--ease-standard);
+	}
+
+	/* Focus line: 2px accent rule growing from the left. */
+	.card::after {
+		content: '';
+		position: absolute;
+		top: 0;
+		right: 0;
+		left: 0;
+		z-index: 3;
+		height: 2px;
+		pointer-events: none;
+		background: var(--color-accent);
+		transform: scaleX(0);
+		transform-origin: left center;
+		transition: transform var(--duration-normal) var(--ease-standard);
 	}
 
 	.card-content {
@@ -85,6 +133,8 @@
 	}
 	.card h3 {
 		margin: 0.45rem 0 0.7rem;
+		font-family: var(--font-heading);
+		font-weight: 500;
 		font-size: var(--text-xl);
 	}
 	.card p:not(.eyebrow) {
@@ -92,6 +142,11 @@
 	}
 	.card .eyebrow {
 		margin: 0;
+		font-size: var(--text-xs);
+		font-weight: 400;
+		text-transform: none;
+		letter-spacing: 0;
+		color: var(--color-text-subtle);
 	}
 	.card img {
 		display: block;
@@ -118,29 +173,23 @@
 		margin-top: 1rem;
 	}
 
-	.feature {
-		background: linear-gradient(
-			145deg,
-			color-mix(in srgb, var(--color-surface-hover) 90%, transparent),
-			color-mix(in srgb, var(--color-background-soft) 95%, transparent)
-		);
-	}
 	.feature h3 {
 		font-size: var(--text-2xl);
 	}
 	.media .card-body {
 		padding-top: 1rem;
 	}
-	.interactive {
-		transition:
-			border-color var(--duration-normal) var(--ease-standard),
-			transform var(--duration-normal) var(--ease-standard),
-			box-shadow var(--duration-normal) var(--ease-standard);
+
+	/* Interactive variants only: explicit variant or linked card. */
+	.interactive:hover::before,
+	.card:has(> .card-link):hover::before,
+	.card:has(> .card-link:focus-visible)::before {
+		background: var(--color-accent);
 	}
-	.interactive:hover {
-		border-color: var(--color-accent-muted);
-		box-shadow: var(--shadow-md);
-		transform: translateY(-2px);
+	.interactive:hover::after,
+	.card:has(> .card-link):hover::after,
+	.card:has(> .card-link:focus-visible)::after {
+		transform: scaleX(1);
 	}
 
 	.card-link {
@@ -150,7 +199,8 @@
 		text-decoration: none;
 	}
 	.card-link:focus-visible {
-		outline-offset: -4px;
+		outline: none;
+		box-shadow: inset var(--focus-ring);
 	}
 	.card-link:hover h3 {
 		color: var(--color-accent);
@@ -160,7 +210,8 @@
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.interactive,
+		.card::before,
+		.card::after,
 		.card-link h3 {
 			transition: none;
 		}

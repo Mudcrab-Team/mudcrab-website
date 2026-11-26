@@ -17,12 +17,14 @@
 		"cf-typegen": "wrangler types"
 	},
 	"devDependencies": {
+		"@iconify/svelte": "^5.2.4",
 		"@sveltejs/adapter-cloudflare": "^7.2.9",
 		"@sveltejs/kit": "^2.70.3",
 		"@sveltejs/vite-plugin-svelte": "^7.3.1",
 		"@tailwindcss/forms": "^0.5.11",
 		"@tailwindcss/typography": "^0.5.20",
 		"@tailwindcss/vite": "^4.3.3",
+		"daisyui": "^5.7.50",
 		"esbuild": "^0.27.7",
 		"prettier": "^3.9.9",
 		"prettier-plugin-svelte": "^4.1.1",

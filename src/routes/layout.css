@@ -1,24 +1,15 @@
 @import './theme.css';
-
 @import 'tailwindcss';
+
+@plugin 'daisyui';
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';
 
 html {
-	background: var(--color-background);
-	color: var(--color-text);
-	font-family: var(--font-body);
 	text-rendering: optimizeLegibility;
 	-webkit-font-smoothing: antialiased;
-}
-
-body {
-	min-height: 100svh;
-	position: relative;
-	background-image: radial-gradient(
-		1100px 480px at 50% -120px,
-		color-mix(in srgb, var(--color-accent) 4%, transparent),
-		transparent 70%
-	);
-	background-repeat: no-repeat;
+	-moz-osx-font-smoothing: grayscale;
+	text-rendering: optimizeLegibility;
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
 }

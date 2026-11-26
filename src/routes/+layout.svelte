@@ -2,6 +2,7 @@
 	import './layout.css';
 	import { page } from '$app/state';
 	import favicon from '$lib/assets/favicon.svg';
+	import Logo from '../components/Logo.svelte';
 	import BrandMark from '../components/BrandMark.svelte';
 	import SiteHeader from '../components/SiteHeader.svelte';
 	import ThemeSwitcher from '../components/ThemeSwitcher.svelte';
@@ -19,13 +20,28 @@
 
 <svelte:head><link rel="icon" href={favicon} /></svelte:head>
 
-<SiteHeader items={navigation} sticky overlay={page.url.pathname === '/'}>
-	{#snippet brand()}<BrandMark subtitle="Skyrim Bevy Engine" />{/snippet}
-	{#snippet actions()}<ThemeSwitcher />{/snippet}
-</SiteHeader>
+<header class="z-10 fixed top-0 w-full">
+    <nav class="navbar bg-base-300/20 px-6 shadow-sm">
+      <div class="flex flex-row gap-x-4 items-center flex-1">
+          <Logo/>
+          <span class="font-serif font-bold uppercase">
+              Mudcrab
+          </span>
+      </div>
+      <div class="flex-none">
+        <ul class="menu menu-horizontal px-1">
+         {#each navigation as {href, active, label} (href)}
+             <li class={['underline-offset-4',active ? 'underline' : '']}>
+                <a {href}>{label}</a>
+             </li>
+         {/each}
+        </ul>
+      </div>
+    </nav>
+</header>
 
-<PageShell>
+<main class="min-h-dvh">
 	{@render children()}
-</PageShell>
+</main>
 
 <SiteFooter />

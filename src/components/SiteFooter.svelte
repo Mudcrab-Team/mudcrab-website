@@ -1,6 +1,32 @@
 <script lang="ts">
 	import BrandMark from './BrandMark.svelte';
 	import Link from './Link.svelte';
+	import { onMount } from 'svelte';
+
+	const defaultTips = [
+		'Mudcrab never shows a loading screen. This tip is here out of habit.',
+		'Your game data stays on your machine. Mudcrab ships no Skyrim assets.',
+		"Luau scripts run sandboxed, so a mod can't touch your files.",
+		'Walk through any door. There is no pause to read this.',
+		'Built in Rust, so the crashes you get are at least memory safe.',
+		'Not affiliated with Bethesda. Bring your own legally purchased copy of Skyrim SE.'
+	];
+
+	let { tips = defaultTips }: { tips?: string[] } = $props();
+
+	let index = $state(0);
+	let tip = $derived(tips.length > 0 ? tips[index % tips.length] : '');
+	let announce = $state(false);
+
+	onMount(() => {
+		if (tips.length > 1) index = Math.floor(Math.random() * tips.length);
+	});
+
+	function nextTip() {
+		if (tips.length < 2) return;
+		announce = true;
+		index = (index + 1) % tips.length;
+	}
 </script>
 
 <footer class="site-footer">
@@ -84,6 +110,16 @@
 				<span>Dual licensed under MIT and Apache-2.0</span>
 			</div>
 		</div>
+
+		{#if tip}
+			<div class="footer-tip">
+				<span class="tip-rule" aria-hidden="true"></span>
+				<p class="tip-text" aria-live={announce ? 'polite' : 'off'}>{tip}</p>
+				{#if tips.length > 1}
+					<button type="button" class="tip-next" onclick={nextTip}>Next tip</button>
+				{/if}
+			</div>
+		{/if}
 	</div>
 </footer>
 
@@ -243,6 +279,52 @@
 		font-family: var(--font-mono);
 		font-size: var(--text-xs);
 		white-space: nowrap;
+	}
+
+	.footer-tip {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		margin-top: 1.5rem;
+	}
+
+	.tip-rule {
+		flex: none;
+		width: 1.5rem;
+		height: 1px;
+		background: var(--color-border-strong);
+	}
+
+	.tip-text {
+		margin: 0;
+		color: var(--color-text-subtle);
+		font-family: var(--font-body);
+		font-size: var(--text-xs);
+		line-height: 1.55;
+	}
+
+	.tip-next {
+		padding: 0.15rem 0.25rem;
+		border: 0;
+		border-radius: var(--radius-sm);
+		background: none;
+		color: var(--color-text-muted);
+		font: inherit;
+		font-family: var(--font-body);
+		font-size: var(--text-xs);
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+		cursor: pointer;
+	}
+
+	.tip-next:hover {
+		color: var(--color-text);
+	}
+
+	.tip-next:focus-visible {
+		outline: none;
+		box-shadow: var(--focus-ring);
 	}
 
 	@media (max-width: 900px) {
