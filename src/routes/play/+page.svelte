@@ -1,6 +1,7 @@
 <script lang="ts">
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import Info from '@lucide/svelte/icons/info';
+	import { diamondRule, panelEnter, reveal, staggerReveal, tactile } from '$lib/motion';
 	import {
 		CONVERTER_GUIDE_URL,
 		DISCORD_URL,
@@ -96,7 +97,7 @@ cargo run -p engine --bin engine -- --assets modern_assets --worldspace 1`;
 
 <main class="space-y-16 py-12 sm:py-16">
 	<header class="space-y-6 border-b border-base-300 pb-10">
-		<div class="max-w-3xl space-y-3">
+		<div use:reveal={{ immediate: true }} class="max-w-3xl space-y-3">
 			<h1 class="font-display text-[clamp(2.25rem,4.5vw,3.5rem)] font-bold text-base-content">
 				Play Mudcrab
 			</h1>
@@ -106,8 +107,12 @@ cargo run -p engine --bin engine -- --assets modern_assets --worldspace 1`;
 			</p>
 		</div>
 
-		<div role="status" class="alert border border-secondary/40 bg-base-200 text-base-content">
-			<Info size={20} class="shrink-0 text-primary" aria-hidden="true" />
+		<div
+			role="status"
+			use:reveal={{ immediate: true, delay: 0.1, y: 14 }}
+			class="alert border border-info/40 bg-base-200 text-base-content"
+		>
+			<Info size={20} class="shrink-0 text-info" aria-hidden="true" />
 			<div class="space-y-1 text-sm leading-relaxed">
 				<p class="font-semibold text-base-content">
 					Early development: world exploration works today; RPG gameplay does not yet.
@@ -123,7 +128,7 @@ cargo run -p engine --bin engine -- --assets modern_assets --worldspace 1`;
 	</header>
 
 	<section class="space-y-6" aria-labelledby="prereq-heading">
-		<div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+		<div use:reveal class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
 			<div class="space-y-2">
 				<h2 id="prereq-heading">Before you start</h2>
 				<p class="prose-measure text-base-content/75">
@@ -141,7 +146,10 @@ cargo run -p engine --bin engine -- --assets modern_assets --worldspace 1`;
 			</a>
 		</div>
 
-		<div class="grid gap-6 border-t border-base-300 pt-8 md:grid-cols-2 lg:grid-cols-3">
+		<div
+			use:staggerReveal={{ y: 18, step: 0.055 }}
+			class="grid gap-6 border-t border-base-300 pt-8 md:grid-cols-2 lg:grid-cols-3"
+		>
 			{#each requirements as item (item.title)}
 				<div class="space-y-1.5 border-l-2 border-base-300 pl-4">
 					<h3 class="text-base-content">{item.title}</h3>
@@ -151,10 +159,10 @@ cargo run -p engine --bin engine -- --assets modern_assets --worldspace 1`;
 		</div>
 	</section>
 
-	<div class="rule-diamond" aria-hidden="true"><span></span></div>
+	<div use:diamondRule class="rule-diamond" aria-hidden="true"><span></span></div>
 
 	<section class="space-y-8" aria-labelledby="setup-heading">
-		<div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+		<div use:reveal class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
 			<div class="space-y-2">
 				<h2 id="setup-heading">Build, convert, and launch</h2>
 				<p class="prose-measure text-base-content/75">
@@ -191,71 +199,85 @@ cargo run -p engine --bin engine -- --assets modern_assets --worldspace 1`;
 			</div>
 		</div>
 
-		{#if sourceTab === 'skyrim'}
-			<ol class="list-none space-y-10 p-0">
-				<li class="grid gap-6 border-t border-base-300 pt-8 lg:grid-cols-12">
-					<div class="space-y-2 lg:col-span-5">
-						<h3>Clone the repository and build release binaries</h3>
-						<p class="text-sm leading-relaxed text-base-content/75">
-							The launcher starts the engine binary built next to it, so compile both with the same
-							<code class="text-accent">--release</code> profile. The first build compiles Bevy and bundled
-							C/C++ libraries.
-						</p>
-					</div>
-					<div class="min-w-0 lg:col-span-7">
-						<CodeBlock code={cloneAndBuild} language="bash" filename="Terminal" />
-					</div>
-				</li>
+		{#key sourceTab}
+			<div use:panelEnter>
+				{#if sourceTab === 'skyrim'}
+					<ol
+						use:staggerReveal={{ immediate: true, y: 14, step: 0.08 }}
+						class="list-none space-y-10 p-0"
+					>
+						<li class="grid gap-6 border-t border-base-300 pt-8 lg:grid-cols-12">
+							<div class="space-y-2 lg:col-span-5">
+								<h3>Clone the repository and build release binaries</h3>
+								<p class="text-sm leading-relaxed text-base-content/75">
+									The launcher starts the engine binary built next to it, so compile both with the
+									same
+									<code class="text-accent">--release</code> profile. The first build compiles Bevy and
+									bundled C/C++ libraries.
+								</p>
+							</div>
+							<div class="min-w-0 lg:col-span-7">
+								<CodeBlock code={cloneAndBuild} language="bash" filename="Terminal" />
+							</div>
+						</li>
 
-				<li class="grid gap-6 border-t border-base-300 pt-8 lg:grid-cols-12">
-					<div class="space-y-2 lg:col-span-5">
-						<h3>Open the desktop launcher and select your Data folder</h3>
-						<p class="text-sm leading-relaxed text-base-content/75">
-							The launcher automatically finds a Steam install of Skyrim SE. If yours is elsewhere,
-							drop your Skyrim <code class="text-accent">Data</code> folder onto the window. Output
-							defaults to <code class="text-accent">modern_assets</code>.
-						</p>
-					</div>
-					<div class="min-w-0 lg:col-span-7">
-						<CodeBlock code={runLauncher} language="bash" filename="Start launcher" />
-					</div>
-				</li>
+						<li class="grid gap-6 border-t border-base-300 pt-8 lg:grid-cols-12">
+							<div class="space-y-2 lg:col-span-5">
+								<h3>Open the desktop launcher and select your Data folder</h3>
+								<p class="text-sm leading-relaxed text-base-content/75">
+									The launcher automatically finds a Steam install of Skyrim SE. If yours is
+									elsewhere, drop your Skyrim <code class="text-accent">Data</code> folder onto the
+									window. Output defaults to <code class="text-accent">modern_assets</code>.
+								</p>
+							</div>
+							<div class="min-w-0 lg:col-span-7">
+								<CodeBlock code={runLauncher} language="bash" filename="Start launcher" />
+							</div>
+						</li>
 
-				<li class="grid gap-6 border-t border-base-300 pt-8 lg:grid-cols-12">
-					<div class="space-y-2 lg:col-span-5">
-						<h3>Convert once, then press PLAY MUDCRAB</h3>
-						<p class="text-sm leading-relaxed text-base-content/75">
-							Press <strong>Start</strong> in the launcher to run the converter. A first conversion
-							takes a while; subsequent runs reuse unchanged files via
-							<code class="text-accent">conversion-manifest.json</code>. When it finishes, press
-							<strong>PLAY MUDCRAB</strong>, or launch the engine directly from the command line.
-						</p>
+						<li class="grid gap-6 border-t border-base-300 pt-8 lg:grid-cols-12">
+							<div class="space-y-2 lg:col-span-5">
+								<h3>Convert once, then press PLAY MUDCRAB</h3>
+								<p class="text-sm leading-relaxed text-base-content/75">
+									Press <strong>Start</strong> in the launcher to run the converter. A first
+									conversion takes a while; subsequent runs reuse unchanged files via
+									<code class="text-accent">conversion-manifest.json</code>. When it finishes, press
+									<strong>PLAY MUDCRAB</strong>, or launch the engine directly from the command
+									line.
+								</p>
+							</div>
+							<div class="min-w-0 lg:col-span-7">
+								<CodeBlock code={directEngine} language="bash" filename="Direct engine launch" />
+							</div>
+						</li>
+					</ol>
+				{:else}
+					<div class="grid gap-6 border-t border-base-300 pt-8 lg:grid-cols-12">
+						<div class="space-y-3 lg:col-span-5">
+							<h3>Generate and walk a legal synthetic world</h3>
+							<p class="text-sm leading-relaxed text-base-content/75">
+								The <code class="text-accent">dummy-content</code> crate generates a small
+								deterministic game fixture containing no copyrighted content. Its worldspace is form
+								ID
+								<code class="text-accent">1</code> (the engine defaults to Skyrim Tamriel, so pass
+								<code class="text-accent">--worldspace 1</code>).
+							</p>
+						</div>
+						<div class="min-w-0 lg:col-span-7">
+							<CodeBlock
+								code={syntheticPipeline}
+								language="bash"
+								filename="Synthetic data pipeline"
+							/>
+						</div>
 					</div>
-					<div class="min-w-0 lg:col-span-7">
-						<CodeBlock code={directEngine} language="bash" filename="Direct engine launch" />
-					</div>
-				</li>
-			</ol>
-		{:else}
-			<div class="grid gap-6 border-t border-base-300 pt-8 lg:grid-cols-12">
-				<div class="space-y-3 lg:col-span-5">
-					<h3>Generate and walk a legal synthetic world</h3>
-					<p class="text-sm leading-relaxed text-base-content/75">
-						The <code class="text-accent">dummy-content</code> crate generates a small deterministic
-						game fixture containing no copyrighted content. Its worldspace is form ID
-						<code class="text-accent">1</code> (the engine defaults to Skyrim Tamriel, so pass
-						<code class="text-accent">--worldspace 1</code>).
-					</p>
-				</div>
-				<div class="min-w-0 lg:col-span-7">
-					<CodeBlock code={syntheticPipeline} language="bash" filename="Synthetic data pipeline" />
-				</div>
+				{/if}
 			</div>
-		{/if}
+		{/key}
 	</section>
 
 	<section class="space-y-6 border-t border-base-300 pt-14" aria-labelledby="controls-heading">
-		<div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+		<div use:reveal class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
 			<div class="space-y-2">
 				<h2 id="controls-heading">Once you are in the world</h2>
 				<p class="prose-measure text-base-content/75">
@@ -274,7 +296,10 @@ cargo run -p engine --bin engine -- --assets modern_assets --worldspace 1`;
 			</a>
 		</div>
 
-		<div class="overflow-x-auto rounded-box border border-base-300 bg-base-200/60">
+		<div
+			use:reveal={{ y: 16 }}
+			class="overflow-x-auto rounded-box border border-base-300 bg-base-200/60"
+		>
 			<table class="table">
 				<thead>
 					<tr class="border-b border-base-300 text-sm text-base-content">
@@ -283,7 +308,7 @@ cargo run -p engine --bin engine -- --assets modern_assets --worldspace 1`;
 						<th>Behavior</th>
 					</tr>
 				</thead>
-				<tbody class="text-sm">
+				<tbody use:staggerReveal={{ y: 10, step: 0.05 }} class="text-sm">
 					<tr>
 						<td class="font-semibold text-base-content">Toggle WALK / NOCLIP</td>
 						<td
@@ -324,7 +349,7 @@ cargo run -p engine --bin engine -- --assets modern_assets --worldspace 1`;
 
 	<section class="space-y-6 border-t border-base-300 pt-14" aria-labelledby="trouble-heading">
 		<div class="grid gap-10 lg:grid-cols-12">
-			<div class="space-y-4 lg:col-span-4">
+			<div use:reveal class="space-y-4 lg:col-span-4">
 				<h2 id="trouble-heading">Troubleshooting</h2>
 				<p class="text-base-content/75">
 					Common questions when building, detecting Skyrim, or starting a world session.
@@ -334,6 +359,7 @@ cargo run -p engine --bin engine -- --assets modern_assets --worldspace 1`;
 						href={DISCORD_URL}
 						target="_blank"
 						rel="noreferrer"
+						use:tactile
 						class="btn gap-2 font-semibold btn-primary"
 					>
 						<DiscordIcon size={17} />
@@ -363,7 +389,10 @@ cargo run -p engine --bin engine -- --assets modern_assets --worldspace 1`;
 				</div>
 			</div>
 
-			<div class="join w-full join-vertical lg:col-span-8">
+			<div
+				use:staggerReveal={{ y: 14, step: 0.06 }}
+				class="join w-full join-vertical lg:col-span-8"
+			>
 				{#each troubleshooting as item, idx (item.q)}
 					<div class="collapse-arrow collapse join-item border border-base-300 bg-base-200/60">
 						<input type="radio" name="play-trouble" checked={idx === 0} aria-label={item.q} />

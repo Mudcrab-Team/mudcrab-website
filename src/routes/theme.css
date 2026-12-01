@@ -33,7 +33,7 @@
 	--color-surface: var(--color-base-200);
 	--color-surface-raised: var(--color-base-200);
 	--color-surface-hover: var(--color-base-300);
-	--color-surface-inset: color-mix(in oklab, var(--color-base-100) 70%, black);
+	--color-surface-inset: color-mix(in oklab, var(--color-base-200) 85%, var(--color-base-300));
 	--color-overlay: rgb(6 11 16 / 0.78);
 	--color-text: var(--color-base-content);
 	--color-text-muted: color-mix(in oklab, var(--color-base-content) 76%, transparent);
@@ -43,7 +43,7 @@
 	--color-border: var(--color-base-300);
 	--color-border-strong: color-mix(in oklab, var(--color-primary) 42%, var(--color-base-300));
 	--color-border-focus: var(--color-accent);
-	--color-accent-hover: color-mix(in oklab, var(--color-accent) 85%, white);
+	--color-accent-hover: color-mix(in oklab, var(--color-accent) 82%, var(--color-base-content));
 	--color-accent-strong: var(--color-accent);
 	--color-accent-muted: color-mix(in oklab, var(--color-primary) 55%, transparent);
 	--color-accent-ink: var(--color-accent-content);

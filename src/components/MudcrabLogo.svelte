@@ -10,7 +10,7 @@
 
 <span
 	class="inline-flex shrink-0 items-center justify-center {framed
-		? 'rounded-lg bg-[#f4f7fa] p-1.5 shadow-xs ring-1 ring-primary/30'
+		? 'rounded-lg bg-base-200 p-1.5 shadow-xs ring-1 ring-primary/30'
 		: ''} {className}"
 	aria-hidden="true"
 >

@@ -2,6 +2,7 @@
 	import './layout.css';
 	import { page } from '$app/state';
 	import favicon from '$lib/assets/favicon.svg';
+	import { panelEnter, scrollProgress } from '$lib/motion';
 	import BrandMark from '../components/BrandMark.svelte';
 	import SiteHeader from '../components/SiteHeader.svelte';
 	import ThemeSwitcher from '../components/ThemeSwitcher.svelte';
@@ -24,6 +25,12 @@
 	<link rel="icon" href={favicon} />
 </svelte:head>
 
+<div
+	aria-hidden="true"
+	use:scrollProgress
+	class="pointer-events-none fixed top-0 right-0 left-0 z-50 h-0.5 origin-left scale-x-0 bg-gradient-to-r from-primary via-accent to-primary"
+></div>
+
 <SiteHeader items={navigation} sticky={!isHome} overlay={isHome}>
 	{#snippet brand()}<BrandMark class={isHome ? 'text-current' : ''} />{/snippet}
 	{#snippet actions()}<ThemeSwitcher />{/snippet}
@@ -33,7 +40,11 @@
 	{@render children()}
 {:else}
 	<PageShell>
-		{@render children()}
+		{#key page.url.pathname}
+			<div use:panelEnter={{ y: 12, duration: 0.32 }}>
+				{@render children()}
+			</div>
+		{/key}
 	</PageShell>
 {/if}
 

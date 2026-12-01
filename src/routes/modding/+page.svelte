@@ -2,6 +2,7 @@
 	import AlertTriangle from '@lucide/svelte/icons/alert-triangle';
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import { onMount } from 'svelte';
+	import { parallax, reveal, staggerReveal, tactile } from '$lib/motion';
 	import { CONVERTER_GUIDE_URL, DISCORD_URL, MODDING_SPECS_URL } from '$lib/site';
 	import CodeBlock from '../../components/CodeBlock.svelte';
 	import DiscordIcon from '../../components/icons/DiscordIcon.svelte';
@@ -161,7 +162,7 @@ pub fn spawn_inventory_menu(mut commands: Commands) {
 
 <main class="py-12 sm:py-16">
 	<header class="grid gap-8 border-b border-base-300 pb-12 lg:grid-cols-12 lg:items-center">
-		<div class="space-y-4 lg:col-span-7">
+		<div use:reveal={{ immediate: true }} class="space-y-4 lg:col-span-7">
 			<h1 class="font-display text-[clamp(2.25rem,4.5vw,3.5rem)] font-bold text-base-content">
 				Modding help and format reference
 			</h1>
@@ -174,6 +175,7 @@ pub fn spawn_inventory_menu(mut commands: Commands) {
 					href={DISCORD_URL}
 					target="_blank"
 					rel="noreferrer"
+					use:tactile
 					class="btn gap-2 font-semibold btn-primary"
 				>
 					<DiscordIcon size={17} />
@@ -191,13 +193,17 @@ pub fn spawn_inventory_menu(mut commands: Commands) {
 			</div>
 		</div>
 
-		<div class="overflow-hidden rounded-box border border-base-300 lg:col-span-5">
+		<div
+			use:reveal={{ immediate: true, delay: 0.1, scale: 0.97 }}
+			class="overflow-hidden rounded-box border border-base-300 lg:col-span-5"
+		>
 			<img
+				use:parallax={{ offset: 14 }}
 				src="/images/path-mod.webp"
 				alt="A Nordic stone workshop with parchment schematics on a wooden bench and warm forge embers"
 				width="1200"
 				height="896"
-				class="aspect-[16/10] w-full object-cover"
+				class="aspect-[16/10] w-full scale-105 object-cover"
 			/>
 		</div>
 	</header>
@@ -206,13 +212,13 @@ pub fn spawn_inventory_menu(mut commands: Commands) {
 		aria-label="Modding sections"
 		class="sticky top-16 z-20 -mx-4 overflow-x-auto border-b border-base-300 bg-base-100/95 px-4 py-2 backdrop-blur-md lg:hidden"
 	>
-		<div class="tabs flex-nowrap gap-1">
+		<div class="tabs-box tabs flex-nowrap gap-1 bg-base-200 p-1">
 			{#each sections as s (s.id)}
 				<a
 					href="#{s.id}"
 					class="tab shrink-0 text-sm font-medium {activeSection === s.id
-						? 'tab-active text-primary'
-						: 'text-base-content/75'}"
+						? 'tab-active bg-secondary text-secondary-content'
+						: 'text-base-content/80'}"
 				>
 					{s.label}
 				</a>
@@ -221,7 +227,10 @@ pub fn spawn_inventory_menu(mut commands: Commands) {
 	</nav>
 
 	<div class="mt-10 grid gap-12 lg:grid-cols-12">
-		<aside class="hidden lg:col-span-3 lg:block">
+		<aside
+			use:reveal={{ immediate: true, delay: 0.16, x: -12, y: 0 }}
+			class="hidden lg:col-span-3 lg:block"
+		>
 			<div class="sticky top-24 space-y-6">
 				<nav aria-label="On this page">
 					<ul class="menu w-full gap-1 border-l border-base-300 p-0 pl-3">
@@ -258,7 +267,7 @@ pub fn spawn_inventory_menu(mut commands: Commands) {
 
 		<div class="min-w-0 space-y-16 lg:col-span-9">
 			<section id="compatibility" class="scroll-mt-24 space-y-5" aria-labelledby="compat-heading">
-				<div class="space-y-2">
+				<div use:reveal class="space-y-2">
 					<h2 id="compat-heading">Mod format compatibility</h2>
 					<p class="prose-measure text-base-content/75">
 						Mudcrab converts legacy Skyrim files offline into GPU-ready formats and resolves plugin
@@ -275,7 +284,7 @@ pub fn spawn_inventory_menu(mut commands: Commands) {
 								<th>Status</th>
 							</tr>
 						</thead>
-						<tbody>
+						<tbody use:staggerReveal={{ y: 10, step: 0.045 }}>
 							{#each compatibilityRows as row (row.format)}
 								<tr class="border-b border-base-300/70">
 									<td class="font-mono text-sm font-semibold text-base-content">{row.format}</td>
@@ -297,7 +306,7 @@ pub fn spawn_inventory_menu(mut commands: Commands) {
 				class="scroll-mt-24 space-y-6 border-t border-base-300 pt-14"
 				aria-labelledby="mo2-heading"
 			>
-				<div class="space-y-3">
+				<div use:reveal class="space-y-3">
 					<h2 id="mo2-heading">Overlay Mod Organizer 2 profiles in place</h2>
 					<p class="prose-measure text-base-content/80">
 						In the launcher, switch source mode to <strong>MO2 profile</strong>, open MO2 settings,
@@ -320,7 +329,7 @@ pub fn spawn_inventory_menu(mut commands: Commands) {
 					</ul>
 				</div>
 
-				<div class="space-y-4">
+				<div use:reveal={{ y: 16, delay: 0.08 }} class="space-y-4">
 					<CodeBlock code={mo2Cli} language="bash" filename="CLI MO2 conversion" />
 					<CodeBlock code={sqliteQuery} language="sql" filename="SQLite mod layering query" />
 				</div>
@@ -331,7 +340,7 @@ pub fn spawn_inventory_menu(mut commands: Commands) {
 				class="scroll-mt-24 space-y-6 border-t border-base-300 pt-14"
 				aria-labelledby="luau-heading"
 			>
-				<div class="space-y-3">
+				<div use:reveal class="space-y-3">
 					<h2 id="luau-heading">Sandboxed Luau replaces single-threaded Papyrus</h2>
 					<p class="prose-measure text-base-content/80">
 						Legacy <code class="text-accent">.pex</code> bytecode inside archives or
@@ -356,7 +365,9 @@ pub fn spawn_inventory_menu(mut commands: Commands) {
 					</ul>
 				</div>
 
-				<CodeBlock code={luauMod} language="luau" filename="scripts/LiveWeatherSync.lua" />
+				<div use:reveal={{ y: 16, delay: 0.08 }}>
+					<CodeBlock code={luauMod} language="luau" filename="scripts/LiveWeatherSync.lua" />
+				</div>
 			</section>
 
 			<section
@@ -364,14 +375,17 @@ pub fn spawn_inventory_menu(mut commands: Commands) {
 				class="scroll-mt-24 space-y-6 border-t border-base-300 pt-14"
 				aria-labelledby="repair-heading"
 			>
-				<div class="space-y-3">
+				<div use:reveal class="space-y-3">
 					<h2 id="repair-heading">Repair failed conversions without rebuilding the world</h2>
 					<p class="prose-measure text-base-content/80">
 						When a mod pack has corrupt meshes or interrupted textures, use
 						<code class="text-accent">repair-failed</code> to stage only failed inputs and their texture
 						or skeleton dependencies, leaving the rest of your pack intact.
 					</p>
-					<div role="alert" class="alert border border-warning/40 bg-base-200 text-sm">
+					<div
+						role="alert"
+						class="alert border border-warning/40 bg-base-200 text-sm text-base-content"
+					>
 						<AlertTriangle size={18} class="shrink-0 text-warning" aria-hidden="true" />
 						<span>
 							Match your original <code class="text-accent">--texture-encoder</code> flags when
@@ -386,7 +400,9 @@ pub fn spawn_inventory_menu(mut commands: Commands) {
 					</p>
 				</div>
 
-				<CodeBlock code={repairCli} language="bash" filename="Validate & repair pack" />
+				<div use:reveal={{ y: 16, delay: 0.08 }}>
+					<CodeBlock code={repairCli} language="bash" filename="Validate & repair pack" />
+				</div>
 			</section>
 
 			<section
@@ -394,7 +410,7 @@ pub fn spawn_inventory_menu(mut commands: Commands) {
 				class="scroll-mt-24 space-y-6 border-t border-base-300 pt-14"
 				aria-labelledby="ui-heading"
 			>
-				<div class="space-y-3">
+				<div use:reveal class="space-y-3">
 					<h2 id="ui-heading">Native Bevy UI instead of Scaleform Flash</h2>
 					<p class="prose-measure text-base-content/80">
 						Original Skyrim menus rely on Adobe Flash (<code class="text-accent">.swf</code> and
@@ -413,7 +429,9 @@ pub fn spawn_inventory_menu(mut commands: Commands) {
 					</ul>
 				</div>
 
-				<CodeBlock code={uiTranspile} language="rust" filename="src/ui/inventory_menu.rs" />
+				<div use:reveal={{ y: 16, delay: 0.08 }}>
+					<CodeBlock code={uiTranspile} language="rust" filename="src/ui/inventory_menu.rs" />
+				</div>
 			</section>
 		</div>
 	</div>

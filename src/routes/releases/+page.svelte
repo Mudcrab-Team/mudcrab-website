@@ -1,6 +1,7 @@
 <script lang="ts">
 	import AlertTriangle from '@lucide/svelte/icons/alert-triangle';
 	import Download from '@lucide/svelte/icons/download';
+	import { panelEnter, reveal, staggerReveal } from '$lib/motion';
 	import type { PageData } from './$types';
 	import CodeBlock from '../../components/CodeBlock.svelte';
 
@@ -41,7 +42,10 @@ cargo run -p engine --bin engine -- --assets modern_assets --worldspace 1`;
 
 <main class="space-y-14 py-12 sm:py-16">
 	<section class="space-y-6 border-b border-base-300 pb-12" aria-labelledby="install-heading">
-		<div class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+		<div
+			use:reveal={{ immediate: true }}
+			class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between"
+		>
 			<div class="max-w-2xl space-y-3">
 				<h1
 					id="install-heading"
@@ -66,7 +70,7 @@ cargo run -p engine --bin engine -- --assets modern_assets --worldspace 1`;
 					aria-selected={buildTab === 'linux'}
 					class="tab text-sm font-medium {buildTab === 'linux'
 						? 'tab-active bg-secondary text-secondary-content'
-						: ''}"
+						: 'text-base-content/80'}"
 					onclick={() => (buildTab = 'linux')}
 				>
 					Linux &amp; macOS
@@ -77,7 +81,7 @@ cargo run -p engine --bin engine -- --assets modern_assets --worldspace 1`;
 					aria-selected={buildTab === 'windows'}
 					class="tab text-sm font-medium {buildTab === 'windows'
 						? 'tab-active bg-secondary text-secondary-content'
-						: ''}"
+						: 'text-base-content/80'}"
 					onclick={() => (buildTab = 'windows')}
 				>
 					Windows
@@ -88,7 +92,7 @@ cargo run -p engine --bin engine -- --assets modern_assets --worldspace 1`;
 					aria-selected={buildTab === 'synthetic'}
 					class="tab text-sm font-medium {buildTab === 'synthetic'
 						? 'tab-active bg-secondary text-secondary-content'
-						: ''}"
+						: 'text-base-content/80'}"
 					onclick={() => (buildTab = 'synthetic')}
 				>
 					Synthetic fixture
@@ -96,17 +100,25 @@ cargo run -p engine --bin engine -- --assets modern_assets --worldspace 1`;
 			</div>
 		</div>
 
-		{#if buildTab === 'linux'}
-			<CodeBlock code={installLinuxMac} language="bash" filename="Linux & macOS source build" />
-		{:else if buildTab === 'windows'}
-			<CodeBlock code={installWindows} language="powershell" filename="Windows PowerShell build" />
-		{:else}
-			<CodeBlock
-				code={syntheticSetup}
-				language="bash"
-				filename="Try without Skyrim (dummy-content)"
-			/>
-		{/if}
+		{#key buildTab}
+			<div use:panelEnter>
+				{#if buildTab === 'linux'}
+					<CodeBlock code={installLinuxMac} language="bash" filename="Linux & macOS source build" />
+				{:else if buildTab === 'windows'}
+					<CodeBlock
+						code={installWindows}
+						language="powershell"
+						filename="Windows PowerShell build"
+					/>
+				{:else}
+					<CodeBlock
+						code={syntheticSetup}
+						language="bash"
+						filename="Try without Skyrim (dummy-content)"
+					/>
+				{/if}
+			</div>
+		{/key}
 
 		<p class="text-sm text-base-content/75">
 			Build both <code class="text-accent">engine</code> and
@@ -116,7 +128,7 @@ cargo run -p engine --bin engine -- --assets modern_assets --worldspace 1`;
 	</section>
 
 	<section class="space-y-6" aria-labelledby="latest-release-heading">
-		<div class="space-y-2">
+		<div use:reveal class="space-y-2">
 			<h2 id="latest-release-heading">Latest GitHub release</h2>
 			<p class="text-base-content/75">
 				Tagged builds and release notes fetched from <code class="text-accent"
@@ -126,7 +138,11 @@ cargo run -p engine --bin engine -- --assets modern_assets --worldspace 1`;
 		</div>
 
 		{#if data.error}
-			<div role="alert" class="alert border border-warning/40 bg-base-200 text-base-content">
+			<div
+				role="alert"
+				use:reveal={{ y: 18, scale: 0.99 }}
+				class="alert border border-warning/40 bg-base-200 text-base-content"
+			>
 				<AlertTriangle size={18} class="shrink-0 text-warning" aria-hidden="true" />
 				<span
 					>{data.error}. Use the source build instructions above or view releases directly on
@@ -134,14 +150,20 @@ cargo run -p engine --bin engine -- --assets modern_assets --worldspace 1`;
 				>
 			</div>
 		{:else if !latestRelease}
-			<div class="rounded-box border border-base-300 bg-base-200/50 p-6">
+			<div
+				use:reveal={{ y: 18, scale: 0.99 }}
+				class="rounded-box border border-base-300 bg-base-200/50 p-6"
+			>
 				<p class="text-base-content/80">
 					No tagged binary releases are published yet. Clone <code class="text-accent">main</code> using
 					the source commands above to try the latest converter and engine.
 				</p>
 			</div>
 		{:else}
-			<article class="space-y-6 rounded-box border border-base-300 bg-base-200/60 p-6 sm:p-8">
+			<article
+				use:reveal={{ y: 18, scale: 0.99 }}
+				class="space-y-6 rounded-box border border-base-300 bg-base-200/60 p-6 sm:p-8"
+			>
 				<div
 					class="flex flex-wrap items-baseline justify-between gap-4 border-b border-base-300 pb-4"
 				>
@@ -161,7 +183,7 @@ cargo run -p engine --bin engine -- --assets modern_assets --worldspace 1`;
 				{#if latestRelease.assets && latestRelease.assets.length > 0}
 					<div class="space-y-3 border-t border-base-300 pt-5">
 						<h4 class="font-semibold text-base-content">Downloadable assets</h4>
-						<ul class="list-none space-y-2 p-0">
+						<ul use:staggerReveal={{ y: 10, step: 0.05 }} class="list-none space-y-2 p-0">
 							{#each latestRelease.assets as asset (asset.name)}
 								<li class="flex flex-wrap items-center justify-between gap-2 text-sm">
 									<a
@@ -184,7 +206,10 @@ cargo run -p engine --bin engine -- --assets modern_assets --worldspace 1`;
 			</article>
 
 			{#if olderReleases.length > 0}
-				<div class="divide-y divide-base-300 border-y border-base-300">
+				<div
+					use:staggerReveal={{ y: 10, step: 0.05 }}
+					class="divide-y divide-base-300 border-y border-base-300"
+				>
 					{#each olderReleases as rel (rel.tag_name)}
 						<div class="flex flex-wrap items-center justify-between gap-4 py-4">
 							<span class="font-medium text-base-content">{rel.name || rel.tag_name}</span>

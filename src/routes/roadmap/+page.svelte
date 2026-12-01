@@ -3,6 +3,7 @@
 	import ExternalLink from '@lucide/svelte/icons/external-link';
 	import GitPullRequest from '@lucide/svelte/icons/git-pull-request';
 	import Search from '@lucide/svelte/icons/search';
+	import { countUp, progressFill, reveal, staggerReveal, tactile } from '$lib/motion';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -11,11 +12,11 @@
 	let selectedType = $state<'all' | 'Issue' | 'PullRequest'>('all');
 
 	const columnAccents: Record<string, string> = {
-		todo: '#68a7cc',
-		'in-progress': '#d38c26',
-		'in-review': '#4a7d9c',
-		'merge-ready': '#52a87d',
-		done: '#34557a'
+		todo: 'var(--color-info)',
+		'in-progress': 'var(--color-primary)',
+		'in-review': 'var(--color-accent)',
+		'merge-ready': 'var(--color-success)',
+		done: 'var(--color-secondary)'
 	};
 
 	const filteredColumns = $derived(
@@ -68,7 +69,7 @@
 <main class="space-y-8 py-12 sm:py-16">
 	<header class="space-y-6">
 		<div class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-			<div class="max-w-2xl space-y-3">
+			<div use:reveal={{ immediate: true }} class="max-w-2xl space-y-3">
 				<h1 class="font-display text-[clamp(2.25rem,4.5vw,3.5rem)] font-bold text-base-content">
 					Development roadmap
 				</h1>
@@ -82,6 +83,7 @@
 				href={data.projectUrl}
 				target="_blank"
 				rel="noreferrer"
+				use:tactile
 				class="btn w-fit gap-2 text-sm font-semibold btn-primary"
 			>
 				<span>Open GitHub board</span>
@@ -89,34 +91,50 @@
 			</a>
 		</div>
 
-		<div class="rounded-box border border-base-300 bg-base-200/60 p-5 sm:p-6">
+		<div
+			use:reveal={{ immediate: true, delay: 0.08, y: 16 }}
+			class="rounded-box border border-base-300 bg-base-200/60 p-5 sm:p-6"
+		>
 			<div class="stats w-full stats-vertical bg-transparent sm:stats-horizontal">
 				<div class="stat px-2 py-2 sm:px-4">
 					<div class="stat-title text-sm text-base-content/70">Total tracked</div>
-					<div class="stat-value font-bold text-[var(--text-section)] text-base-content">
+					<div
+						use:countUp={{ target: data.stats.total }}
+						class="stat-value font-bold text-[var(--text-section)] text-base-content"
+					>
 						{data.stats.total}
 					</div>
 				</div>
 				<div class="stat px-2 py-2 sm:px-4">
 					<div class="stat-title text-sm text-base-content/70">In progress</div>
-					<div class="stat-value font-bold text-[var(--text-section)] text-accent">
+					<div
+						use:countUp={{ target: data.stats.inProgress }}
+						class="stat-value font-bold text-[var(--text-section)] text-accent"
+					>
 						{data.stats.inProgress}
 					</div>
 				</div>
 				<div class="stat px-2 py-2 sm:px-4">
 					<div class="stat-title text-sm text-base-content/70">Completed</div>
-					<div class="stat-value font-bold text-[var(--text-section)] text-success">
+					<div
+						use:countUp={{ target: data.stats.done }}
+						class="stat-value font-bold text-[var(--text-section)] text-success"
+					>
 						{data.stats.done}
 					</div>
 				</div>
 				<div class="stat px-2 py-2 sm:px-4">
 					<div class="stat-title text-sm text-base-content/70">Completion</div>
-					<div class="stat-value font-bold text-[var(--text-section)] text-accent">
+					<div
+						use:countUp={{ target: data.stats.completionRate, suffix: '%' }}
+						class="stat-value font-bold text-[var(--text-section)] text-accent"
+					>
 						{data.stats.completionRate}%
 					</div>
 				</div>
 			</div>
 			<progress
+				use:progressFill={data.stats.completionRate}
 				class="progress mt-4 h-2 w-full bg-base-300 progress-accent"
 				value={data.stats.completionRate}
 				max="100"
@@ -124,7 +142,10 @@
 			></progress>
 		</div>
 
-		<div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+		<div
+			use:reveal={{ immediate: true, delay: 0.14, y: 12 }}
+			class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+		>
 			<label class="input-bordered input flex w-full max-w-md items-center gap-2 bg-base-200">
 				<Search size={16} class="text-base-content/60" aria-hidden="true" />
 				<input
@@ -142,7 +163,7 @@
 					aria-pressed={selectedType === 'all'}
 					class="tab text-sm font-medium {selectedType === 'all'
 						? 'tab-active bg-secondary text-secondary-content'
-						: ''}"
+						: 'text-base-content/80'}"
 					onclick={() => (selectedType = 'all')}
 				>
 					All tasks
@@ -152,7 +173,7 @@
 					aria-pressed={selectedType === 'Issue'}
 					class="tab gap-1.5 text-sm font-medium {selectedType === 'Issue'
 						? 'tab-active bg-secondary text-secondary-content'
-						: ''}"
+						: 'text-base-content/80'}"
 					onclick={() => (selectedType = 'Issue')}
 				>
 					<CircleDot size={14} aria-hidden="true" />
@@ -163,7 +184,7 @@
 					aria-pressed={selectedType === 'PullRequest'}
 					class="tab gap-1.5 text-sm font-medium {selectedType === 'PullRequest'
 						? 'tab-active bg-secondary text-secondary-content'
-						: ''}"
+						: 'text-base-content/80'}"
 					onclick={() => (selectedType = 'PullRequest')}
 				>
 					<GitPullRequest size={14} aria-hidden="true" />
@@ -174,7 +195,7 @@
 	</header>
 
 	<section class="w-full overflow-x-auto pb-4" aria-label="Roadmap Kanban Board">
-		<div class="grid min-w-[1260px] grid-cols-5 gap-4">
+		<div use:staggerReveal={{ y: 20, step: 0.065 }} class="grid min-w-[1260px] grid-cols-5 gap-4">
 			{#each filteredColumns as column (column.id)}
 				{@const accent = columnAccents[column.id] ?? column.color}
 				<div
@@ -201,7 +222,8 @@
 									href={card.url}
 									target="_blank"
 									rel="noopener noreferrer"
-									class="group flex flex-col gap-2.5 rounded-box border border-base-300 bg-base-100/90 p-3.5 no-underline transition-[transform,border-color] duration-150 ease-out hover:-translate-y-0.5 hover:border-secondary"
+									use:tactile={{ hoverY: -2, pressScale: 0.985 }}
+									class="group flex flex-col gap-2.5 rounded-box border border-base-300 bg-base-100/90 p-3.5 no-underline transition-colors duration-150 ease-out hover:border-secondary"
 								>
 									<div class="flex items-center justify-between text-sm text-base-content/70">
 										<span class="inline-flex items-center gap-1.5 font-medium">

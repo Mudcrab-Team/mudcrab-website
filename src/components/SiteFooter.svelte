@@ -1,11 +1,12 @@
 <script lang="ts">
+	import { reveal, staggerReveal } from '$lib/motion';
 	import { CONTRIBUTING_URL, DISCORD_URL, GITHUB_URL, ISSUES_URL, LEGAL_URL } from '$lib/site';
 	import BrandMark from './BrandMark.svelte';
 </script>
 
 <footer class="mt-20 border-t border-base-300 bg-base-200/80 text-base-content">
 	<div class="mx-auto max-w-[var(--content-wide)] px-4 py-14 sm:px-6 lg:px-8">
-		<div class="grid gap-10 md:grid-cols-12">
+		<div use:staggerReveal={{ y: 16, step: 0.07 }} class="grid gap-10 md:grid-cols-12">
 			<div class="space-y-3 md:col-span-5">
 				<BrandMark />
 				<p class="max-w-md text-sm leading-relaxed text-base-content/75">
@@ -92,6 +93,7 @@
 		</div>
 
 		<div
+			use:reveal={{ y: 12, delay: 0.1 }}
 			class="mt-10 flex flex-col gap-4 border-t border-base-300 pt-8 text-sm text-base-content/65 md:flex-row md:items-end md:justify-between"
 		>
 			<div class="max-w-2xl space-y-1.5">

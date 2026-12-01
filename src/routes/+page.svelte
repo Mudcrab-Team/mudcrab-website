@@ -2,9 +2,10 @@
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import Check from '@lucide/svelte/icons/check';
 	import Clock from '@lucide/svelte/icons/clock';
+	import { diamondRule, reveal, staggerReveal, tactile } from '$lib/motion';
 	import { CONTRIBUTING_URL, DISCORD_URL, GITHUB_URL, ISSUES_URL } from '$lib/site';
+	import Hero from '../components/Hero.svelte';
 	import DiscordIcon from '../components/icons/DiscordIcon.svelte';
-	import GithubIcon from '../components/icons/GithubIcon.svelte';
 
 	const worksNow = [
 		'Full Skyrim Special Edition conversion: plugins to SQLite, meshes to glTF 2.0, textures to KTX2, and Papyrus to Luau.',
@@ -103,68 +104,11 @@
 	/>
 </svelte:head>
 
-<section
-	class="relative flex min-h-[96svh] w-full items-end overflow-hidden bg-[#0c141d] pt-24 pb-16 sm:pb-24"
-	aria-labelledby="hero-title"
->
-	<img
-		src="/images/hero-riverbank.webp"
-		alt="An armored mudcrab with steel-blue plates resting on a river stone in a misty northern valley at dusk"
-		width="1376"
-		height="768"
-		fetchpriority="high"
-		class="absolute inset-0 h-full w-full object-cover object-[65%_center]"
-	/>
-	<div
-		class="pointer-events-none absolute inset-0"
-		style="background: linear-gradient(to top, var(--color-base-100) 0%, rgba(12, 20, 29, 0.86) 16%, rgba(12, 20, 29, 0.45) 55%, rgba(12, 20, 29, 0.62) 100%), linear-gradient(to right, rgba(12, 20, 29, 0.88) 0%, rgba(12, 20, 29, 0.48) 52%, transparent 100%);"
-	></div>
-
-	<div class="relative z-10 mx-auto w-full max-w-[var(--content-wide)] px-4 sm:px-6 lg:px-8">
-		<div class="rise-in max-w-3xl space-y-6">
-			<h1
-				id="hero-title"
-				class="font-display text-[clamp(2.85rem,6.6vw,5.75rem)] font-bold tracking-tight text-[#edf3f8]"
-			>
-				Skyrim, rebuilt on a modern engine
-			</h1>
-			<p class="max-w-xl text-base leading-relaxed text-[#d5e1ec]">
-				An open-source Rust and Bevy engine for Skyrim Special Edition. Convert your copy once into
-				SQLite, glTF, KTX2, and Luau, then walk Tamriel or build mods.
-			</p>
-			<div class="flex flex-wrap items-center gap-3 pt-1">
-				<a id="hero-get-started" href="#paths" class="btn gap-2 font-semibold btn-lg btn-primary">
-					<span>Choose your path</span>
-					<ArrowRight size={18} aria-hidden="true" />
-				</a>
-				<a
-					id="hero-github"
-					href={GITHUB_URL}
-					target="_blank"
-					rel="noreferrer"
-					class="btn gap-2 border-[#4a7d9c]/60 bg-[#0c141d]/70 font-medium text-[#edf3f8] backdrop-blur-xs btn-lg hover:border-[#8fb8d1] hover:bg-[#111c28]"
-				>
-					<GithubIcon size={18} />
-					<span>GitHub</span>
-				</a>
-				<a
-					id="hero-discord"
-					href={DISCORD_URL}
-					target="_blank"
-					rel="noreferrer"
-					class="btn gap-2 border-[#4a7d9c]/60 bg-[#0c141d]/70 font-medium text-[#edf3f8] backdrop-blur-xs btn-lg hover:border-[#8fb8d1] hover:bg-[#111c28]"
-				>
-					<DiscordIcon size={18} />
-					<span>Discord</span>
-				</a>
-			</div>
-		</div>
-	</div>
-</section>
+<Hero />
 
 <main class="mx-auto max-w-[var(--content-wide)] px-4 sm:px-6 lg:px-8">
 	<section id="paths" class="scroll-mt-20 py-16 sm:py-24" aria-labelledby="paths-heading">
-		<div class="max-w-2xl space-y-3">
+		<div use:reveal class="max-w-2xl space-y-3">
 			<h2 id="paths-heading">Start as a player or a modder</h2>
 			<p class="prose-measure text-base-content/75">
 				Pick the guide that fits what you came to do. Both paths use the same offline converter and
@@ -172,11 +116,15 @@
 			</p>
 		</div>
 
-		<div class="mt-10 grid gap-8 lg:grid-cols-2">
+		<div
+			use:staggerReveal={{ y: 24, scale: 0.985, step: 0.1 }}
+			class="mt-10 grid gap-8 lg:grid-cols-2"
+		>
 			<a
 				id="path-card-play"
 				href="/play"
-				class="group flex flex-col overflow-hidden rounded-box border border-base-300 bg-base-200 no-underline transition-[border-color,transform] duration-200 ease-out hover:-translate-y-0.5 hover:border-secondary"
+				use:tactile={{ hoverY: -3, pressScale: 0.99 }}
+				class="group flex flex-col overflow-hidden rounded-box border border-base-300 bg-base-200 no-underline transition-colors duration-200 ease-out hover:border-secondary"
 			>
 				<div class="relative aspect-[16/10] w-full overflow-hidden bg-base-300">
 					<img
@@ -218,7 +166,8 @@
 			<a
 				id="path-card-mod"
 				href="/modding"
-				class="group flex flex-col overflow-hidden rounded-box border border-base-300 bg-base-200 no-underline transition-[border-color,transform] duration-200 ease-out hover:-translate-y-0.5 hover:border-secondary"
+				use:tactile={{ hoverY: -3, pressScale: 0.99 }}
+				class="group flex flex-col overflow-hidden rounded-box border border-base-300 bg-base-200 no-underline transition-colors duration-200 ease-out hover:border-secondary"
 			>
 				<div class="relative aspect-[16/10] w-full overflow-hidden bg-base-300">
 					<img
@@ -258,10 +207,10 @@
 		</div>
 	</section>
 
-	<div class="rule-diamond" aria-hidden="true"><span></span></div>
+	<div use:diamondRule class="rule-diamond" aria-hidden="true"><span></span></div>
 
 	<section class="py-16 sm:py-24" aria-labelledby="status-heading">
-		<div class="max-w-2xl space-y-3">
+		<div use:reveal class="max-w-2xl space-y-3">
 			<h2 id="status-heading">Where Mudcrab is today</h2>
 			<p class="prose-measure text-base-content/75">
 				Mudcrab is built from the ground up for 1:1 parity with Skyrim Special Edition, inspired by
@@ -272,7 +221,7 @@
 		<div class="mt-10 grid gap-10 lg:grid-cols-2">
 			<div class="space-y-4">
 				<h3>Working in the repository now</h3>
-				<ul class="list-none space-y-3 p-0">
+				<ul use:staggerReveal={{ y: 14, step: 0.055 }} class="list-none space-y-3 p-0">
 					{#each worksNow as item (item)}
 						<li class="flex items-start gap-3 text-base-content/85">
 							<Check size={18} class="mt-1 shrink-0 text-success" aria-hidden="true" />
@@ -284,7 +233,7 @@
 
 			<div class="space-y-4">
 				<h3>In progress across Phases 3 to 5</h3>
-				<ul class="list-none space-y-3 p-0">
+				<ul use:staggerReveal={{ y: 14, step: 0.055 }} class="list-none space-y-3 p-0">
 					{#each comingNext as item (item)}
 						<li class="flex items-start gap-3 text-base-content/80">
 							<Clock size={18} class="mt-1 shrink-0 text-primary" aria-hidden="true" />
@@ -296,7 +245,7 @@
 		</div>
 
 		<div class="mt-14 space-y-6 border-t border-base-300 pt-10">
-			<div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+			<div use:reveal class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
 				<h3>Five milestones from converter to co-op</h3>
 				<a
 					href="/roadmap"
@@ -307,7 +256,10 @@
 				</a>
 			</div>
 
-			<ul class="steps steps-vertical w-full lg:steps-horizontal">
+			<ul
+				use:staggerReveal={{ y: 18, step: 0.07 }}
+				class="steps steps-vertical w-full lg:steps-horizontal"
+			>
 				{#each phases as phase (phase.name)}
 					<li class="step {phase.active ? 'step-secondary' : ''}">
 						<div class="space-y-1 py-2 text-left lg:px-2 lg:text-center">
@@ -320,10 +272,10 @@
 		</div>
 	</section>
 
-	<div class="rule-diamond" aria-hidden="true"><span></span></div>
+	<div use:diamondRule class="rule-diamond" aria-hidden="true"><span></span></div>
 
 	<section class="py-16 sm:py-24" aria-labelledby="pipeline-heading">
-		<div class="max-w-2xl space-y-3">
+		<div use:reveal class="max-w-2xl space-y-3">
 			<h2 id="pipeline-heading">Convert once, stream modern formats</h2>
 			<p class="prose-measure text-base-content/75">
 				The converter does the heavy work offline so the Bevy runtime only reads formats a modern
@@ -331,7 +283,10 @@
 			</p>
 		</div>
 
-		<ol class="mt-10 grid list-none gap-8 border-t border-base-300 p-0 pt-8 md:grid-cols-4">
+		<ol
+			use:staggerReveal={{ y: 20, step: 0.08 }}
+			class="mt-10 grid list-none gap-8 border-t border-base-300 p-0 pt-8 md:grid-cols-4"
+		>
 			{#each pipeline as stage (stage.title)}
 				<li class="space-y-2 border-l-2 border-secondary pl-4">
 					<h3 class="text-base-content">{stage.title}</h3>
@@ -342,6 +297,7 @@
 	</section>
 
 	<section
+		use:reveal={{ y: 22, scale: 0.985 }}
 		class="my-6 rounded-box border border-base-300 bg-neutral px-6 py-12 text-neutral-content sm:px-10 sm:py-14"
 		aria-labelledby="community-heading"
 	>
@@ -385,6 +341,7 @@
 					href={DISCORD_URL}
 					target="_blank"
 					rel="noreferrer"
+					use:tactile
 					class="btn gap-2.5 font-semibold btn-lg btn-primary"
 				>
 					<DiscordIcon size={19} />
@@ -396,14 +353,17 @@
 
 	<section class="py-16 sm:py-24" aria-labelledby="faq-heading">
 		<div class="grid gap-10 lg:grid-cols-12">
-			<div class="space-y-3 lg:col-span-4">
+			<div use:reveal class="space-y-3 lg:col-span-4">
 				<h2 id="faq-heading">Frequently asked questions</h2>
 				<p class="text-base-content/75">
 					Ownership, mod compatibility, and what to expect when you build Mudcrab today.
 				</p>
 			</div>
 
-			<div class="join w-full join-vertical lg:col-span-8">
+			<div
+				use:staggerReveal={{ y: 14, step: 0.06 }}
+				class="join w-full join-vertical lg:col-span-8"
+			>
 				{#each faqs as faq, index (faq.q)}
 					<div class="collapse-arrow collapse join-item border border-base-300 bg-base-200/60">
 						<input type="radio" name="mudcrab-faq" checked={index === 0} aria-label={faq.q} />

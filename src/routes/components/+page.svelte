@@ -6,6 +6,7 @@
 	import Info from '@lucide/svelte/icons/info';
 	import Plus from '@lucide/svelte/icons/plus';
 	import X from '@lucide/svelte/icons/x';
+	import { reveal, staggerReveal } from '$lib/motion';
 	import Button from '../../components/Button.svelte';
 	import Link from '../../components/Link.svelte';
 	import Badge from '../../components/Badge.svelte';
@@ -134,7 +135,7 @@ if (profile.ready) {
 </svelte:head>
 
 <div class="showcase">
-	<header class="hero">
+	<header use:reveal={{ immediate: true }} class="hero">
 		<BrandMark compact />
 		<div>
 			<p class="eyebrow">Mudcrab · Design system</p>
@@ -149,7 +150,11 @@ if (profile.ready) {
 	<Divider spacing="lg" label="End of introduction" />
 
 	<main>
-		<section class="section" aria-labelledby="typography-heading">
+		<section
+			use:reveal={{ y: 20, amount: 0.06 }}
+			class="section"
+			aria-labelledby="typography-heading"
+		>
 			<SectionHeader
 				id="typography-heading"
 				eyebrow="01 · Foundations"
@@ -207,7 +212,7 @@ if (profile.ready) {
 			</div>
 		</section>
 
-		<section class="section" aria-labelledby="buttons-heading">
+		<section use:reveal={{ y: 20, amount: 0.06 }} class="section" aria-labelledby="buttons-heading">
 			<div class="section-heading">
 				<p class="eyebrow">02 · Actions</p>
 				<h2 id="buttons-heading">Buttons</h2>
@@ -249,7 +254,7 @@ if (profile.ready) {
 			</div>
 		</section>
 
-		<section class="section" aria-labelledby="links-heading">
+		<section use:reveal={{ y: 20, amount: 0.06 }} class="section" aria-labelledby="links-heading">
 			<div class="section-heading">
 				<p class="eyebrow">03 · Navigation</p>
 				<h2 id="links-heading">Links</h2>
@@ -282,7 +287,7 @@ if (profile.ready) {
 			</div>
 		</section>
 
-		<section class="section" aria-labelledby="badges-heading">
+		<section use:reveal={{ y: 20, amount: 0.06 }} class="section" aria-labelledby="badges-heading">
 			<div class="section-heading">
 				<p class="eyebrow">04 · Metadata</p>
 				<h2 id="badges-heading">Badges</h2>
@@ -311,7 +316,7 @@ if (profile.ready) {
 			</div>
 		</section>
 
-		<section class="section" aria-labelledby="cards-heading">
+		<section use:reveal={{ y: 20, amount: 0.06 }} class="section" aria-labelledby="cards-heading">
 			<div class="section-heading">
 				<p class="eyebrow">05 · Surfaces</p>
 				<h2 id="cards-heading">Cards</h2>
@@ -321,7 +326,7 @@ if (profile.ready) {
 				</p>
 			</div>
 
-			<div class="card-showcase">
+			<div use:staggerReveal={{ y: 16, step: 0.07 }} class="card-showcase">
 				<Card
 					variant="feature"
 					eyebrow="Feature card"
@@ -346,7 +351,11 @@ if (profile.ready) {
 			</div>
 		</section>
 
-		<section class="section" aria-labelledby="empty-state-heading">
+		<section
+			use:reveal={{ y: 20, amount: 0.06 }}
+			class="section"
+			aria-labelledby="empty-state-heading"
+		>
 			<div class="section-heading">
 				<p class="eyebrow">05 · Content</p>
 				<h2 id="empty-state-heading">Empty state</h2>
@@ -364,7 +373,7 @@ if (profile.ready) {
 			</EmptyState>
 		</section>
 
-		<section class="section" aria-labelledby="inputs-heading">
+		<section use:reveal={{ y: 20, amount: 0.06 }} class="section" aria-labelledby="inputs-heading">
 			<div class="section-heading">
 				<p class="eyebrow">06 · Forms</p>
 				<h2 id="inputs-heading">Text inputs</h2>
@@ -419,7 +428,7 @@ if (profile.ready) {
 			</div>
 		</section>
 
-		<section class="section" aria-labelledby="select-heading">
+		<section use:reveal={{ y: 20, amount: 0.06 }} class="section" aria-labelledby="select-heading">
 			<div class="section-heading">
 				<p class="eyebrow">07 · Forms</p>
 				<h2 id="select-heading">Select</h2>
@@ -451,7 +460,11 @@ if (profile.ready) {
 			</div>
 		</section>
 
-		<section class="section" aria-labelledby="combobox-heading">
+		<section
+			use:reveal={{ y: 20, amount: 0.06 }}
+			class="section"
+			aria-labelledby="combobox-heading"
+		>
 			<div class="section-heading">
 				<p class="eyebrow">08 · Forms</p>
 				<h2 id="combobox-heading">Combobox</h2>
@@ -484,7 +497,11 @@ if (profile.ready) {
 			</div>
 		</section>
 
-		<section class="section" aria-labelledby="checkbox-heading">
+		<section
+			use:reveal={{ y: 20, amount: 0.06 }}
+			class="section"
+			aria-labelledby="checkbox-heading"
+		>
 			<div class="section-heading">
 				<p class="eyebrow">08 · Forms</p>
 				<h2 id="checkbox-heading">Checkbox</h2>
@@ -512,7 +529,7 @@ if (profile.ready) {
 			</div>
 		</section>
 
-		<section class="section" aria-labelledby="radio-heading">
+		<section use:reveal={{ y: 20, amount: 0.06 }} class="section" aria-labelledby="radio-heading">
 			<div class="section-heading">
 				<p class="eyebrow">09 · Forms</p>
 				<h2 id="radio-heading">Radio group</h2>
@@ -543,7 +560,7 @@ if (profile.ready) {
 			</div>
 		</section>
 
-		<section class="section" aria-labelledby="switch-heading">
+		<section use:reveal={{ y: 20, amount: 0.06 }} class="section" aria-labelledby="switch-heading">
 			<div class="section-heading">
 				<p class="eyebrow">10 · Forms</p>
 				<h2 id="switch-heading">Switch</h2>
@@ -573,7 +590,11 @@ if (profile.ready) {
 			</div>
 		</section>
 
-		<section class="section" aria-labelledby="accordion-heading">
+		<section
+			use:reveal={{ y: 20, amount: 0.06 }}
+			class="section"
+			aria-labelledby="accordion-heading"
+		>
 			<div class="section-heading">
 				<p class="eyebrow">11 · Disclosure</p>
 				<h2 id="accordion-heading">Accordion</h2>
@@ -588,7 +609,7 @@ if (profile.ready) {
 			</div>
 		</section>
 
-		<section class="section" aria-labelledby="tabs-heading">
+		<section use:reveal={{ y: 20, amount: 0.06 }} class="section" aria-labelledby="tabs-heading">
 			<div class="section-heading">
 				<p class="eyebrow">12 · Navigation</p>
 				<h2 id="tabs-heading">Tabs</h2>
@@ -603,7 +624,7 @@ if (profile.ready) {
 			</div>
 		</section>
 
-		<section class="section" aria-labelledby="alert-heading">
+		<section use:reveal={{ y: 20, amount: 0.06 }} class="section" aria-labelledby="alert-heading">
 			<div class="section-heading">
 				<p class="eyebrow">13 · Feedback</p>
 				<h2 id="alert-heading">Alert</h2>
@@ -630,7 +651,7 @@ if (profile.ready) {
 			</div>
 		</section>
 
-		<section class="section" aria-labelledby="tooltip-heading">
+		<section use:reveal={{ y: 20, amount: 0.06 }} class="section" aria-labelledby="tooltip-heading">
 			<div class="section-heading">
 				<p class="eyebrow">14 · Feedback</p>
 				<h2 id="tooltip-heading">Tooltip</h2>
@@ -656,7 +677,7 @@ if (profile.ready) {
 			</div>
 		</section>
 
-		<section class="section" aria-labelledby="modal-heading">
+		<section use:reveal={{ y: 20, amount: 0.06 }} class="section" aria-labelledby="modal-heading">
 			<div class="section-heading">
 				<p class="eyebrow">15 · Overlay</p>
 				<h2 id="modal-heading">Modal</h2>
@@ -686,7 +707,11 @@ if (profile.ready) {
 			</div>
 		</section>
 
-		<section class="section" aria-labelledby="code-block-heading">
+		<section
+			use:reveal={{ y: 20, amount: 0.06 }}
+			class="section"
+			aria-labelledby="code-block-heading"
+		>
 			<div class="section-heading">
 				<p class="eyebrow">16 · Utility</p>
 				<h2 id="code-block-heading">Code block</h2>
@@ -704,7 +729,11 @@ if (profile.ready) {
 			</div>
 		</section>
 
-		<section class="section" aria-labelledby="pagination-heading">
+		<section
+			use:reveal={{ y: 20, amount: 0.06 }}
+			class="section"
+			aria-labelledby="pagination-heading"
+		>
 			<div class="section-heading">
 				<p class="eyebrow">17 · Navigation</p>
 				<h2 id="pagination-heading">Pagination</h2>
@@ -731,7 +760,7 @@ if (profile.ready) {
 					hierarchy.
 				</p>
 			</div>
-			<div class="token-grid">
+			<div use:staggerReveal={{ y: 16, step: 0.07 }} class="token-grid">
 				<div class="token-card"><code>&lt;h1&gt;</code><span>Page title</span></div>
 				<div class="token-card"><code>&lt;h2&gt;</code><span>Major section</span></div>
 				<div class="token-card"><code>&lt;h3&gt;</code><span>Component group</span></div>

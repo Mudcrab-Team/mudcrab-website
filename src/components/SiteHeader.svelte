@@ -2,6 +2,7 @@
 	import Menu from '@lucide/svelte/icons/menu';
 	import X from '@lucide/svelte/icons/x';
 	import type { Snippet } from 'svelte';
+	import { panelEnter, staggerReveal, tactile } from '$lib/motion';
 	import { DISCORD_URL, GITHUB_URL } from '$lib/site';
 	import DiscordIcon from './icons/DiscordIcon.svelte';
 	import GithubIcon from './icons/GithubIcon.svelte';
@@ -87,6 +88,7 @@
 				target="_blank"
 				rel="noreferrer"
 				aria-label="Mudcrab repository on GitHub"
+				use:tactile={{ hoverY: -1, pressScale: 0.96 }}
 				class="btn hidden gap-2 btn-ghost font-medium btn-sm sm:inline-flex"
 			>
 				<GithubIcon size={17} />
@@ -98,6 +100,7 @@
 				target="_blank"
 				rel="noreferrer"
 				aria-label="Join the Mudcrab Discord"
+				use:tactile={{ hoverY: -1, pressScale: 0.96 }}
 				class="btn hidden gap-2 btn-ghost font-medium btn-sm sm:inline-flex"
 			>
 				<DiscordIcon size={17} />
@@ -113,6 +116,7 @@
 			<button
 				type="button"
 				id="mobile-menu-trigger"
+				use:tactile={{ hoverY: -1, pressScale: 0.96 }}
 				class="btn btn-square btn-ghost text-current! btn-sm md:hidden"
 				aria-label={menuOpen ? 'Close menu' : mobileLabel}
 				aria-expanded={menuOpen}
@@ -131,10 +135,14 @@
 	{#if menuOpen}
 		<div
 			id="mobile-site-menu"
+			use:panelEnter={{ y: -8, duration: 0.22 }}
 			class="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-base-300 bg-base-100 px-4 py-5 text-base-content shadow-lg md:hidden"
 		>
 			<nav aria-label="Mobile navigation">
-				<ul class="menu w-full gap-1 p-0">
+				<ul
+					use:staggerReveal={{ immediate: true, y: 8, step: 0.04, duration: 0.24 }}
+					class="menu w-full gap-1 p-0"
+				>
 					{#each items as item (item.href)}
 						<li>
 							<a

@@ -42,6 +42,7 @@
 		"@lucide/svelte": "^1.53.0",
 		"bits-ui": "^2.19.5",
 		"highlight.js": "^11.12.0",
+		"motion": "^14.14.0",
 		"ogygia": "^0.7.0"
 	}
 }
