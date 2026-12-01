@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { diamondRule } from '$lib/motion';
+
 	let {
 		ornament = false,
 		label,
@@ -10,7 +12,7 @@
 	} = $props();
 </script>
 
-<div class="divider {spacing}" class:ornament role="separator" aria-label={label}>
+<div use:diamondRule class="divider {spacing}" class:ornament role="separator" aria-label={label}>
 	{#if ornament}<span aria-hidden="true">ᛉ</span>{/if}
 </div>
 

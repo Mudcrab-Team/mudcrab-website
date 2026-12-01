@@ -1,6 +1,7 @@
 <script lang="ts">
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import { Accordion } from 'bits-ui';
+	import { disclosure } from '$lib/motion';
 
 	type AccordionItem = {
 		value: string;
@@ -42,7 +43,9 @@
 					<ChevronDown class="accordion-chevron" size={17} strokeWidth={1.75} aria-hidden="true" />
 				</Accordion.Trigger>
 			</Accordion.Header>
-			<Accordion.Content class="accordion-content">{item.content}</Accordion.Content>
+			<Accordion.Content class="accordion-content">
+				<div use:disclosure>{item.content}</div>
+			</Accordion.Content>
 		</Accordion.Item>
 	{/each}
 {/snippet}

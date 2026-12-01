@@ -1,13 +1,30 @@
 <script lang="ts">
 	import AlertTriangle from '@lucide/svelte/icons/alert-triangle';
 	import Download from '@lucide/svelte/icons/download';
-	import { panelEnter, reveal, staggerReveal } from '$lib/motion';
+	import {
+		animateIndicator,
+		inscribeReveal,
+		panelEnter,
+		reveal,
+		staggerReveal,
+		tactile,
+		torchGlow
+	} from '$lib/motion';
 	import type { PageData } from './$types';
 	import CodeBlock from '../../components/CodeBlock.svelte';
 
 	let { data }: { data: PageData } = $props();
 
 	let buildTab = $state<'linux' | 'windows' | 'synthetic'>('linux');
+	let buildTabList = $state<HTMLDivElement | undefined>();
+	let buildTabIndicator = $state<HTMLSpanElement | undefined>();
+
+	$effect(() => {
+		void buildTab;
+		if (!buildTabList || !buildTabIndicator) return;
+		const activeBtn = buildTabList.querySelector<HTMLElement>('[aria-selected="true"]');
+		animateIndicator(buildTabIndicator, activeBtn, 'x');
+	});
 
 	let latestRelease = $derived(data.releases?.[0]);
 	let olderReleases = $derived(data.releases?.slice(1, 5) ?? []);
@@ -43,7 +60,7 @@ cargo run -p engine --bin engine -- --assets modern_assets --worldspace 1`;
 <main class="space-y-14 py-12 sm:py-16">
 	<section class="space-y-6 border-b border-base-300 pb-12" aria-labelledby="install-heading">
 		<div
-			use:reveal={{ immediate: true }}
+			use:inscribeReveal={{ immediate: true }}
 			class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between"
 		>
 			<div class="max-w-2xl space-y-3">
@@ -60,16 +77,23 @@ cargo run -p engine --bin engine -- --assets modern_assets --worldspace 1`;
 			</div>
 
 			<div
+				bind:this={buildTabList}
 				role="tablist"
 				aria-label="Platform build instructions"
-				class="tabs-box tabs bg-base-200 p-1"
+				class="relative tabs-box tabs bg-base-200 p-1"
 			>
+				<span
+					bind:this={buildTabIndicator}
+					aria-hidden="true"
+					class="pointer-events-none absolute top-1 bottom-1 left-0 rounded-field bg-secondary opacity-0"
+				></span>
 				<button
 					type="button"
 					role="tab"
 					aria-selected={buildTab === 'linux'}
-					class="tab text-sm font-medium {buildTab === 'linux'
-						? 'tab-active bg-secondary text-secondary-content'
+					class="tab relative z-10 text-sm font-medium transition-colors duration-150 {buildTab ===
+					'linux'
+						? 'text-secondary-content'
 						: 'text-base-content/80'}"
 					onclick={() => (buildTab = 'linux')}
 				>
@@ -79,8 +103,9 @@ cargo run -p engine --bin engine -- --assets modern_assets --worldspace 1`;
 					type="button"
 					role="tab"
 					aria-selected={buildTab === 'windows'}
-					class="tab text-sm font-medium {buildTab === 'windows'
-						? 'tab-active bg-secondary text-secondary-content'
+					class="tab relative z-10 text-sm font-medium transition-colors duration-150 {buildTab ===
+					'windows'
+						? 'text-secondary-content'
 						: 'text-base-content/80'}"
 					onclick={() => (buildTab = 'windows')}
 				>
@@ -90,8 +115,9 @@ cargo run -p engine --bin engine -- --assets modern_assets --worldspace 1`;
 					type="button"
 					role="tab"
 					aria-selected={buildTab === 'synthetic'}
-					class="tab text-sm font-medium {buildTab === 'synthetic'
-						? 'tab-active bg-secondary text-secondary-content'
+					class="tab relative z-10 text-sm font-medium transition-colors duration-150 {buildTab ===
+					'synthetic'
+						? 'text-secondary-content'
 						: 'text-base-content/80'}"
 					onclick={() => (buildTab = 'synthetic')}
 				>
@@ -120,15 +146,19 @@ cargo run -p engine --bin engine -- --assets modern_assets --worldspace 1`;
 			</div>
 		{/key}
 
-		<p class="text-sm text-base-content/75">
+		<p class="text-base-content/75">
 			Build both <code class="text-accent">engine</code> and
 			<code class="text-accent">launcher</code>
-			with the same Cargo profile so the launcher locates the matching engine binary next to it.
+			with the same Cargo profile so the launcher locates the matching engine binary next to it. For fast
+			local iteration on engine changes, use
+			<code class="text-accent">cargo build --profile quick --bin engine</code> (about 40 seconds
+			instead of 4 to 5 minutes). See the
+			<a href="/play" class="link font-medium text-accent">player setup guide</a> for prerequisites.
 		</p>
 	</section>
 
 	<section class="space-y-6" aria-labelledby="latest-release-heading">
-		<div use:reveal class="space-y-2">
+		<div use:inscribeReveal class="space-y-2">
 			<h2 id="latest-release-heading">Latest GitHub release</h2>
 			<p class="text-base-content/75">
 				Tagged builds and release notes fetched from <code class="text-accent"
@@ -161,7 +191,8 @@ cargo run -p engine --bin engine -- --assets modern_assets --worldspace 1`;
 			</div>
 		{:else}
 			<article
-				use:reveal={{ y: 18, scale: 0.99 }}
+				use:reveal={{ y: 20, scale: 0.99 }}
+				use:torchGlow={{ tone: 'ember' }}
 				class="space-y-6 rounded-box border border-base-300 bg-base-200/60 p-6 sm:p-8"
 			>
 				<div
@@ -190,6 +221,7 @@ cargo run -p engine --bin engine -- --assets modern_assets --worldspace 1`;
 										href={asset.browser_download_url}
 										target="_blank"
 										rel="noopener noreferrer"
+										use:tactile={{ hoverY: -1, pressScale: 0.99 }}
 										class="inline-flex link items-center gap-2 font-medium text-accent link-hover"
 									>
 										<Download size={15} aria-hidden="true" />

@@ -2,6 +2,7 @@
 	import X from '@lucide/svelte/icons/x';
 	import { Dialog } from 'bits-ui';
 	import type { Snippet } from 'svelte';
+	import { panelEnter } from '$lib/motion';
 
 	let {
 		open = $bindable(false),
@@ -37,21 +38,23 @@
 			interactOutsideBehavior={closeOnOutsideClick ? 'close' : 'ignore'}
 			onclick={closeFooterAction}
 		>
-			<div class="modal-heading">
-				<div>
-					<Dialog.Title class="modal-title">{title}</Dialog.Title>
-					{#if description}<Dialog.Description class="modal-description"
-							>{description}</Dialog.Description
-						>{/if}
+			<div use:panelEnter={{ y: 14, scale: 0.95, duration: 0.34 }}>
+				<div class="modal-heading">
+					<div>
+						<Dialog.Title class="modal-title">{title}</Dialog.Title>
+						{#if description}<Dialog.Description class="modal-description"
+								>{description}</Dialog.Description
+							>{/if}
+					</div>
+					<Dialog.Close class="modal-close" aria-label="Close dialog">
+						<X size={18} strokeWidth={1.75} aria-hidden="true" />
+					</Dialog.Close>
 				</div>
-				<Dialog.Close class="modal-close" aria-label="Close dialog">
-					<X size={18} strokeWidth={1.75} aria-hidden="true" />
-				</Dialog.Close>
+				<div class="modal-body">{@render content()}</div>
+				{#if footer}
+					<div class="modal-footer">{@render footer()}</div>
+				{/if}
 			</div>
-			<div class="modal-body">{@render content()}</div>
-			{#if footer}
-				<div class="modal-footer">{@render footer()}</div>
-			{/if}
 		</Dialog.Content>
 	</Dialog.Portal>
 </Dialog.Root>

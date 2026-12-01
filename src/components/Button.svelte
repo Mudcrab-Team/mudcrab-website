@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { tactile } from '$lib/motion';
 
 	type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'button';
 	type Size = 'sm' | 'md' | 'lg';
@@ -52,6 +53,7 @@
 		rel={target === '_blank' ? 'noreferrer' : undefined}
 		aria-label={variant === 'button' ? label : undefined}
 		aria-busy={loading}
+		use:tactile={{ hoverY: -1.5, pressScale: 0.97 }}
 	>
 		{@render content()}
 	</a>
@@ -63,6 +65,9 @@
 		disabled={disabled || loading}
 		aria-label={variant === 'button' ? label : undefined}
 		aria-busy={loading}
+		use:tactile={disabled || loading
+			? { hoverY: 0, pressScale: 1 }
+			: { hoverY: -1.5, pressScale: 0.97 }}
 	>
 		{@render content()}
 	</button>

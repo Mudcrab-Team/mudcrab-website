@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { tactile, torchGlow } from '$lib/motion';
 
 	type Variant = 'default' | 'feature' | 'media' | 'interactive';
 
@@ -26,7 +27,14 @@
 	} = $props();
 </script>
 
-<article class="card {variant}" class:has-image={image}>
+<article
+	class="card {variant}"
+	class:has-image={image}
+	use:tactile={variant === 'interactive'
+		? { hoverY: -3, pressScale: 0.99 }
+		: { hoverY: 0, pressScale: 1 }}
+	use:torchGlow={variant === 'interactive' ? { tone: 'frost' } : undefined}
+>
 	{#if href}
 		<a class="card-link" {href} aria-label={title}>
 			<div class="card-content">

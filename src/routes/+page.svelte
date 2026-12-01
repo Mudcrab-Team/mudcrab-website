@@ -1,32 +1,44 @@
 <script lang="ts">
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import Check from '@lucide/svelte/icons/check';
+	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import Clock from '@lucide/svelte/icons/clock';
-	import { diamondRule, reveal, staggerReveal, tactile } from '$lib/motion';
+	import {
+		diamondRule,
+		disclosure,
+		inscribeReveal,
+		reveal,
+		staggerReveal,
+		tactile,
+		torchGlow
+	} from '$lib/motion';
 	import { CONTRIBUTING_URL, DISCORD_URL, GITHUB_URL, ISSUES_URL } from '$lib/site';
 	import Hero from '../components/Hero.svelte';
 	import DiscordIcon from '../components/icons/DiscordIcon.svelte';
 
+	let openFaqIndex = $state<number | null>(0);
+
 	const worksNow = [
-		'Full Skyrim Special Edition conversion: plugins to SQLite, meshes to glTF 2.0, textures to KTX2, and Papyrus to Luau.',
+		'Full Skyrim Special Edition offline conversion: plugins to SQLite, meshes to glTF 2.0, textures to KTX2, and Papyrus bytecode to Luau.',
 		'Continuous exterior cell streaming around the player from an R-tree spatial index, with load doors that fade through black.',
+		'Multi-layer PBR terrain and planar-reflective water, with camera-relative world coordinates.',
 		'First-person walking with Rapier 3D collision and a V or tcl noclip fallback.',
 		'Read-only Mod Organizer 2 profile overlays converted in place on top of your Data folder.',
-		'Optional wgpu GPU texture encoding and incremental repair-failed runs with a rollback journal.',
-		'Synthetic game data from dummy-content so contributors can test without owning Skyrim.'
+		'Optional wgpu GPU texture encoding, GPU terrain LOD atlases by default, and incremental repair-failed runs with a rollback journal.',
+		'Synthetic game data from dummy-content so contributors can test the full pipeline without owning Skyrim.'
 	];
 
 	const comingNext = [
-		'Sandboxed Luau script runtime with async HTTP and WebSocket APIs, plus Scaleform to Bevy bsn! UI menus.',
-		'Character animation blending, combat systems, quests, inventory, and save-state snapshots.',
-		'Ray-traced global illumination, co-op multiplayer, Android ARM64, and OpenXR VR.'
+		'Isolated crates/scripting Luau JIT runtime with async HTTP and WebSocket APIs, .d.lua editor types, and Scaleform .gfx to Bevy 0.19 bsn! UI.',
+		'Rapier 3D Havok .hkx colliders, glTF skeletal animation blending, combat systems, quests, inventory, and sub-second save snapshots.',
+		'Hardware ray-traced global illumination, DLSS 3 and FSR 3 frame generation, co-op multiplayer, Android ARM64, WebGPU, and OpenXR VR.'
 	];
 
 	const phases = [
 		{
 			name: 'Asset modernization pipeline',
 			detail:
-				'Convert .esm, .nif, .dds, and .pex into SQLite, glTF 2.0, KTX2, and Luau with incremental repair.',
+				'Convert .esm, .bsa, .nif, .dds, and .pex into SQLite, glTF 2.0, KTX2, and Luau with incremental repair.',
 			active: true
 		},
 		{
@@ -57,7 +69,7 @@
 		{
 			title: 'Skyrim SE Data and MO2',
 			detail:
-				'Read-only .esm, .esp, and .esl plugins, BSA archives, NIF meshes, DDS textures, PEX scripts, and optional MO2 profile overlays.'
+				'Read-only .esm, .esp, and .esl plugins, BSA/BA2 archives, NIF meshes, DDS textures, PEX scripts, and optional MO2 profile overlays.'
 		},
 		{
 			title: 'Offline converter',
@@ -67,7 +79,7 @@
 		{
 			title: 'Modern asset pack',
 			detail:
-				'A SQLite world database, glTF 2.0 models, KTX2 textures, transpiled Luau scripts, and a conversion manifest.'
+				'A SQLite world database, glTF 2.0 models, KTX2 textures, transpiled Luau scripts, and conversion-manifest.json.'
 		},
 		{
 			title: 'Bevy engine runtime',
@@ -91,7 +103,7 @@
 		},
 		{
 			q: 'How long does asset conversion take?',
-			a: 'The desktop default preserves native BC1 to BC7 blocks where possible, and an optional wgpu GPU encoder cut a full Skyrim SE conversion from 28 minutes to 9 minutes on its author machine. Later runs reuse unchanged assets through the conversion manifest.'
+			a: 'The desktop default preserves native BC1 to BC7 blocks where possible, and an optional wgpu GPU encoder cut a full Skyrim SE conversion from 28 minutes 8 seconds to 8 minutes 55 seconds on its author machine. Later runs reuse unchanged assets through conversion-manifest.json.'
 		}
 	];
 </script>
@@ -108,7 +120,7 @@
 
 <main class="mx-auto max-w-[var(--content-wide)] px-4 sm:px-6 lg:px-8">
 	<section id="paths" class="scroll-mt-20 py-16 sm:py-24" aria-labelledby="paths-heading">
-		<div use:reveal class="max-w-2xl space-y-3">
+		<div use:inscribeReveal class="max-w-2xl space-y-3">
 			<h2 id="paths-heading">Start as a player or a modder</h2>
 			<p class="prose-measure text-base-content/75">
 				Pick the guide that fits what you came to do. Both paths use the same offline converter and
@@ -117,13 +129,14 @@
 		</div>
 
 		<div
-			use:staggerReveal={{ y: 24, scale: 0.985, step: 0.1 }}
+			use:staggerReveal={{ y: 26, scale: 0.98, step: 0.11 }}
 			class="mt-10 grid gap-8 lg:grid-cols-2"
 		>
 			<a
 				id="path-card-play"
 				href="/play"
-				use:tactile={{ hoverY: -3, pressScale: 0.99 }}
+				use:tactile={{ hoverY: -4, pressScale: 0.99 }}
+				use:torchGlow={{ tone: 'ember' }}
 				class="group flex flex-col overflow-hidden rounded-box border border-base-300 bg-base-200 no-underline transition-colors duration-200 ease-out hover:border-secondary"
 			>
 				<div class="relative aspect-[16/10] w-full overflow-hidden bg-base-300">
@@ -146,7 +159,7 @@
 							streaming world with first-person collision. No Skyrim copy? Generate synthetic data
 							in a couple of minutes.
 						</p>
-						<ul class="space-y-1.5 pt-2 text-sm text-base-content/75">
+						<ul class="space-y-1.5 pt-2 text-base-content/75">
 							<li>Requires Rust, a C/C++ compiler, and 20 to 30 GB of disk space</li>
 							<li>Vulkan, DirectX 12, or Metal GPU with BC texture support</li>
 							<li>Step-by-step launcher commands, controls, and troubleshooting</li>
@@ -166,7 +179,8 @@
 			<a
 				id="path-card-mod"
 				href="/modding"
-				use:tactile={{ hoverY: -3, pressScale: 0.99 }}
+				use:tactile={{ hoverY: -4, pressScale: 0.99 }}
+				use:torchGlow={{ tone: 'frost' }}
 				class="group flex flex-col overflow-hidden rounded-box border border-base-300 bg-base-200 no-underline transition-colors duration-200 ease-out hover:border-secondary"
 			>
 				<div class="relative aspect-[16/10] w-full overflow-hidden bg-base-300">
@@ -188,7 +202,7 @@
 							Convert Mod Organizer 2 profiles in place, inspect how records layer in SQLite, repair
 							failed assets without rebuilding the world, and write sandboxed Luau scripts.
 						</p>
-						<ul class="space-y-1.5 pt-2 text-sm text-base-content/75">
+						<ul class="space-y-1.5 pt-2 text-base-content/75">
 							<li>Format reference for .esm, .bsa, .nif, .dds, .pex, and Scaleform UI</li>
 							<li>CLI recipes for MO2 overlays, GPU encoding, and repair-failed</li>
 							<li>Luau async HTTP examples and Bevy bsn! UI widget trees</li>
@@ -209,19 +223,59 @@
 
 	<div use:diamondRule class="rule-diamond" aria-hidden="true"><span></span></div>
 
+	<section class="py-16 sm:py-24" aria-labelledby="pipeline-heading">
+		<div class="grid gap-12 lg:grid-cols-12 lg:items-start">
+			<div use:inscribeReveal class="space-y-4 lg:col-span-5">
+				<h2 id="pipeline-heading">Convert once, stream modern formats</h2>
+				<p class="prose-measure text-base-content/80">
+					Inspired by engine reimplementations like OpenMW, Mudcrab is built from the ground up for
+					1:1 parity with Skyrim Special Edition. The converter does the heavy work offline so the
+					Bevy runtime only reads formats a modern GPU and database understand directly.
+				</p>
+				<p class="prose-measure text-base-content/75">
+					On top of 1:1 parity, Mudcrab adds optional enhancements built on Bevy's modern engine
+					features. Install them like any other mod, or leave them out for the original experience.
+				</p>
+				<p class="text-sm text-base-content/70">
+					Workspace crates: <code class="text-accent">launcher</code>,
+					<code class="text-accent">converter</code>, <code class="text-accent">engine</code>,
+					<code class="text-accent">shared</code>, <code class="text-accent">mo2</code>, and
+					<code class="text-accent">dummy-content</code>.
+				</p>
+			</div>
+
+			<ol
+				use:staggerReveal={{ x: -12, y: 10, step: 0.08 }}
+				class="grid list-none gap-6 p-0 sm:grid-cols-2 lg:col-span-7"
+			>
+				{#each pipeline as stage (stage.title)}
+					<li
+						use:torchGlow={{ tone: 'frost' }}
+						class="space-y-2 rounded-box border border-base-300 bg-base-200/60 p-5"
+					>
+						<h3 class="text-base-content">{stage.title}</h3>
+						<p class="text-base-content/75">{stage.detail}</p>
+					</li>
+				{/each}
+			</ol>
+		</div>
+	</section>
+
+	<div use:diamondRule class="rule-diamond" aria-hidden="true"><span></span></div>
+
 	<section class="py-16 sm:py-24" aria-labelledby="status-heading">
-		<div use:reveal class="max-w-2xl space-y-3">
+		<div use:inscribeReveal class="max-w-2xl space-y-3">
 			<h2 id="status-heading">Where Mudcrab is today</h2>
 			<p class="prose-measure text-base-content/75">
-				Mudcrab is built from the ground up for 1:1 parity with Skyrim Special Edition, inspired by
-				projects like OpenMW. Here is what runs right now and what is still ahead.
+				Status: early development. The converter handles a full Skyrim SE install and the engine
+				streams the converted world for you to walk through.
 			</p>
 		</div>
 
 		<div class="mt-10 grid gap-10 lg:grid-cols-2">
 			<div class="space-y-4">
 				<h3>Working in the repository now</h3>
-				<ul use:staggerReveal={{ y: 14, step: 0.055 }} class="list-none space-y-3 p-0">
+				<ul use:staggerReveal={{ x: -10, y: 8, step: 0.05 }} class="list-none space-y-3 p-0">
 					{#each worksNow as item (item)}
 						<li class="flex items-start gap-3 text-base-content/85">
 							<Check size={18} class="mt-1 shrink-0 text-success" aria-hidden="true" />
@@ -233,7 +287,7 @@
 
 			<div class="space-y-4">
 				<h3>In progress across Phases 3 to 5</h3>
-				<ul use:staggerReveal={{ y: 14, step: 0.055 }} class="list-none space-y-3 p-0">
+				<ul use:staggerReveal={{ x: -10, y: 8, step: 0.05 }} class="list-none space-y-3 p-0">
 					{#each comingNext as item (item)}
 						<li class="flex items-start gap-3 text-base-content/80">
 							<Clock size={18} class="mt-1 shrink-0 text-primary" aria-hidden="true" />
@@ -272,32 +326,9 @@
 		</div>
 	</section>
 
-	<div use:diamondRule class="rule-diamond" aria-hidden="true"><span></span></div>
-
-	<section class="py-16 sm:py-24" aria-labelledby="pipeline-heading">
-		<div use:reveal class="max-w-2xl space-y-3">
-			<h2 id="pipeline-heading">Convert once, stream modern formats</h2>
-			<p class="prose-measure text-base-content/75">
-				The converter does the heavy work offline so the Bevy runtime only reads formats a modern
-				GPU and database understand directly.
-			</p>
-		</div>
-
-		<ol
-			use:staggerReveal={{ y: 20, step: 0.08 }}
-			class="mt-10 grid list-none gap-8 border-t border-base-300 p-0 pt-8 md:grid-cols-4"
-		>
-			{#each pipeline as stage (stage.title)}
-				<li class="space-y-2 border-l-2 border-secondary pl-4">
-					<h3 class="text-base-content">{stage.title}</h3>
-					<p class="text-sm leading-relaxed text-base-content/75">{stage.detail}</p>
-				</li>
-			{/each}
-		</ol>
-	</section>
-
 	<section
-		use:reveal={{ y: 22, scale: 0.985 }}
+		use:reveal={{ y: 22, scale: 0.985, blur: 3 }}
+		use:torchGlow={{ tone: 'ember' }}
 		class="my-6 rounded-box border border-base-300 bg-neutral px-6 py-12 text-neutral-content sm:px-10 sm:py-14"
 		aria-labelledby="community-heading"
 	>
@@ -353,26 +384,41 @@
 
 	<section class="py-16 sm:py-24" aria-labelledby="faq-heading">
 		<div class="grid gap-10 lg:grid-cols-12">
-			<div use:reveal class="space-y-3 lg:col-span-4">
+			<div use:inscribeReveal class="space-y-3 lg:col-span-4">
 				<h2 id="faq-heading">Frequently asked questions</h2>
 				<p class="text-base-content/75">
 					Ownership, mod compatibility, and what to expect when you build Mudcrab today.
 				</p>
 			</div>
 
-			<div
-				use:staggerReveal={{ y: 14, step: 0.06 }}
-				class="join w-full join-vertical lg:col-span-8"
-			>
+			<div use:staggerReveal={{ y: 14, step: 0.06 }} class="space-y-3 lg:col-span-8">
 				{#each faqs as faq, index (faq.q)}
-					<div class="collapse-arrow collapse join-item border border-base-300 bg-base-200/60">
-						<input type="radio" name="mudcrab-faq" checked={index === 0} aria-label={faq.q} />
-						<div class="collapse-title font-semibold text-base-content">
-							{faq.q}
-						</div>
-						<div class="collapse-content text-base leading-relaxed text-base-content/80">
-							<p>{faq.a}</p>
-						</div>
+					{@const isOpen = openFaqIndex === index}
+					<div
+						class="rounded-box border bg-base-200/60 transition-colors duration-200 {isOpen
+							? 'border-primary/50'
+							: 'border-base-300'}"
+					>
+						<button
+							type="button"
+							aria-expanded={isOpen}
+							onclick={() => (openFaqIndex = isOpen ? null : index)}
+							class="flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-semibold text-base-content"
+						>
+							<span>{faq.q}</span>
+							<ChevronDown
+								size={18}
+								aria-hidden="true"
+								class="shrink-0 text-base-content/65 transition-transform duration-200 {isOpen
+									? 'rotate-180 text-primary'
+									: ''}"
+							/>
+						</button>
+						{#if isOpen}
+							<div use:disclosure class="px-5 pb-5 text-base leading-relaxed text-base-content/80">
+								<p>{faq.a}</p>
+							</div>
+						{/if}
 					</div>
 				{/each}
 			</div>

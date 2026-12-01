@@ -2,7 +2,7 @@
 	import Menu from '@lucide/svelte/icons/menu';
 	import X from '@lucide/svelte/icons/x';
 	import type { Snippet } from 'svelte';
-	import { panelEnter, staggerReveal, tactile } from '$lib/motion';
+	import { animateIndicator, panelEnter, staggerReveal, tactile } from '$lib/motion';
 	import { DISCORD_URL, GITHUB_URL } from '$lib/site';
 	import DiscordIcon from './icons/DiscordIcon.svelte';
 	import GithubIcon from './icons/GithubIcon.svelte';
@@ -32,6 +32,18 @@
 
 	let menuOpen = $state(false);
 	let scrolled = $state(false);
+	let navList = $state<HTMLUListElement | undefined>();
+	let navIndicator = $state<HTMLSpanElement | undefined>();
+
+	function syncNavIndicator() {
+		if (!navList || !navIndicator) return;
+		const activeLink = navList.querySelector<HTMLElement>('[aria-current="page"]');
+		if (activeLink) {
+			animateIndicator(navIndicator, activeLink, 'x');
+		} else {
+			navIndicator.style.opacity = '0';
+		}
+	}
 
 	function updateScrollState() {
 		scrolled = window.scrollY > 24;
@@ -44,9 +56,15 @@
 	$effect(() => {
 		updateScrollState();
 	});
+
+	$effect(() => {
+		// Re-run whenever items (active route) changes
+		void items;
+		syncNavIndicator();
+	});
 </script>
 
-<svelte:window onkeydown={handleKeydown} onscroll={updateScrollState} />
+<svelte:window onkeydown={handleKeydown} onscroll={updateScrollState} onresize={syncNavIndicator} />
 
 <header
 	data-theme={overlay && !scrolled ? 'mudcrab' : undefined}
@@ -62,7 +80,12 @@
 		</div>
 
 		<nav class="navbar-center hidden md:flex" aria-label="Main navigation">
-			<ul class="flex items-center gap-1">
+			<ul bind:this={navList} class="relative flex items-center gap-1">
+				<span
+					bind:this={navIndicator}
+					aria-hidden="true"
+					class="pointer-events-none absolute bottom-0.5 left-0 h-0.5 rounded-full bg-primary opacity-0"
+				></span>
 				{#each items as item (item.href)}
 					<li>
 						<a
@@ -71,7 +94,7 @@
 							target={item.external ? '_blank' : undefined}
 							rel={item.external ? 'noreferrer' : undefined}
 							class="relative inline-flex items-center rounded-field px-3.5 py-2 text-sm font-medium no-underline transition-colors duration-150 ease-out {item.active
-								? 'after:absolute after:right-3 after:bottom-0.5 after:left-3 after:h-0.5 after:bg-primary'
+								? 'text-base-content'
 								: 'opacity-80 hover:bg-base-200/50 hover:opacity-100'}"
 						>
 							{item.label}

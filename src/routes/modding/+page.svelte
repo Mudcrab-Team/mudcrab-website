@@ -2,7 +2,14 @@
 	import AlertTriangle from '@lucide/svelte/icons/alert-triangle';
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import { onMount } from 'svelte';
-	import { parallax, reveal, staggerReveal, tactile } from '$lib/motion';
+	import {
+		animateIndicator,
+		inscribeReveal,
+		parallax,
+		reveal,
+		staggerReveal,
+		tactile
+	} from '$lib/motion';
 	import { CONVERTER_GUIDE_URL, DISCORD_URL, MODDING_SPECS_URL } from '$lib/site';
 	import CodeBlock from '../../components/CodeBlock.svelte';
 	import DiscordIcon from '../../components/icons/DiscordIcon.svelte';
@@ -16,35 +23,55 @@
 	] as const;
 
 	let activeSection = $state<string>(sections[0].id);
+	let sidebarNav = $state<HTMLUListElement | undefined>();
+	let sidebarIndicator = $state<HTMLSpanElement | undefined>();
+	let mobileNav = $state<HTMLDivElement | undefined>();
+	let mobileIndicator = $state<HTMLSpanElement | undefined>();
+
+	$effect(() => {
+		const id = activeSection;
+		if (sidebarNav && sidebarIndicator) {
+			const activeLink = sidebarNav.querySelector<HTMLElement>(`a[href="#${id}"]`);
+			animateIndicator(sidebarIndicator, activeLink, 'y');
+		}
+		if (mobileNav && mobileIndicator) {
+			const activeTab = mobileNav.querySelector<HTMLElement>(`a[href="#${id}"]`);
+			animateIndicator(mobileIndicator, activeTab, 'x');
+		}
+	});
 
 	const compatibilityRows = [
 		{
 			format: '.esm / .esp / .esl',
-			handling: 'Imported into SQLite tables weighted by load_order',
+			handling:
+				'Merged into SQLite (skyrim_world.db) by plugins.txt load order, with exterior R-tree and interior cell_id indexes',
 			status: 'Supported',
 			badge: 'badge-success'
 		},
 		{
-			format: '.bsa archives & loose files',
-			handling: 'Extracted and layered in archive and MO2 priority order',
+			format: '.bsa / .ba2 archives & loose files',
+			handling:
+				'Extracted via SHA-256 deduplicated cache and layered in archive and MO2 priority order',
 			status: 'Supported',
 			badge: 'badge-success'
 		},
 		{
 			format: '.nif meshes',
-			handling: 'Converted offline to glTF 2.0 (.glb) with bounds and collision',
+			handling: 'Converted offline to glTF 2.0 (.glb) with PBR materials, bounds, and skinning',
 			status: 'Supported',
 			badge: 'badge-success'
 		},
 		{
 			format: '.dds textures',
-			handling: 'Native BC1 to BC7 copied to KTX2; uncompressed encoded via CPU or GPU',
+			handling:
+				'Native BC1 to BC7 copied to KTX2; uncompressed RGB(A) encoded to BC7 on CPU or UASTC via --texture-encoder gpu',
 			status: 'Supported',
 			badge: 'badge-success'
 		},
 		{
 			format: '.pex Papyrus bytecode',
-			handling: 'AST transpiled to Luau and executed on papyrus_runtime.luau',
+			handling:
+				'Lowered to deterministic Luau state machines backed by papyrus_runtime.luau; isolated crates/scripting VM in Phase 3',
 			status: 'In progress',
 			badge: 'badge-warning'
 		},
@@ -56,7 +83,7 @@
 		},
 		{
 			format: 'SKSE native .dll plugins',
-			handling: 'Not loaded; native engine hooks differ from original memory layouts',
+			handling: 'Not loaded; broader SKSE support will be explored after release',
 			status: 'Post-release',
 			badge: 'badge-ghost text-base-content/85'
 		}
@@ -76,7 +103,7 @@ WHERE form_id = ?
 ORDER BY load_order DESC
 LIMIT 1;`;
 
-	const luauMod = `-- Native Luau mod with async web access and Engine bindings
+	const luauMod = `-- Phase 3 native Luau mod with async web access and Engine bindings
 local HTTP = Engine.HTTP
 local Weather = Engine.Weather
 local openWeatherApiKey = "<YOUR_OPENWEATHER_API_KEY>"
@@ -108,7 +135,7 @@ cargo run --release -p converter --bin converter -- \\
   repair-failed "<Skyrim Data>" modern_assets \\
   --mo2-instance "<MO2 instance>" --mo2-profile "<Profile>" --apply`;
 
-	const uiTranspile = `// Generated Bevy 0.19 bsn! UI tree from Scaleform InventoryMenu.gfx
+	const uiTranspile = `// Phase 3: Generated Bevy 0.19 bsn! UI tree from Scaleform InventoryMenu.gfx
 use bevy::prelude::*;
 
 pub fn spawn_inventory_menu(mut commands: Commands) {
@@ -162,7 +189,7 @@ pub fn spawn_inventory_menu(mut commands: Commands) {
 
 <main class="py-12 sm:py-16">
 	<header class="grid gap-8 border-b border-base-300 pb-12 lg:grid-cols-12 lg:items-center">
-		<div use:reveal={{ immediate: true }} class="space-y-4 lg:col-span-7">
+		<div use:inscribeReveal={{ immediate: true }} class="space-y-4 lg:col-span-7">
 			<h1 class="font-display text-[clamp(2.25rem,4.5vw,3.5rem)] font-bold text-base-content">
 				Modding help and format reference
 			</h1>
@@ -198,7 +225,7 @@ pub fn spawn_inventory_menu(mut commands: Commands) {
 			class="overflow-hidden rounded-box border border-base-300 lg:col-span-5"
 		>
 			<img
-				use:parallax={{ offset: 14 }}
+				use:parallax={{ offset: 18 }}
 				src="/images/path-mod.webp"
 				alt="A Nordic stone workshop with parchment schematics on a wooden bench and warm forge embers"
 				width="1200"
@@ -212,12 +239,18 @@ pub fn spawn_inventory_menu(mut commands: Commands) {
 		aria-label="Modding sections"
 		class="sticky top-16 z-20 -mx-4 overflow-x-auto border-b border-base-300 bg-base-100/95 px-4 py-2 backdrop-blur-md lg:hidden"
 	>
-		<div class="tabs-box tabs flex-nowrap gap-1 bg-base-200 p-1">
+		<div bind:this={mobileNav} class="relative tabs-box tabs flex-nowrap gap-1 bg-base-200 p-1">
+			<span
+				bind:this={mobileIndicator}
+				aria-hidden="true"
+				class="pointer-events-none absolute top-1 bottom-1 left-0 rounded-field bg-secondary opacity-0"
+			></span>
 			{#each sections as s (s.id)}
 				<a
 					href="#{s.id}"
-					class="tab shrink-0 text-sm font-medium {activeSection === s.id
-						? 'tab-active bg-secondary text-secondary-content'
+					class="tab relative z-10 shrink-0 text-sm font-medium transition-colors duration-150 {activeSection ===
+					s.id
+						? 'text-secondary-content'
 						: 'text-base-content/80'}"
 				>
 					{s.label}
@@ -233,13 +266,21 @@ pub fn spawn_inventory_menu(mut commands: Commands) {
 		>
 			<div class="sticky top-24 space-y-6">
 				<nav aria-label="On this page">
-					<ul class="menu w-full gap-1 border-l border-base-300 p-0 pl-3">
+					<ul
+						bind:this={sidebarNav}
+						class="menu relative w-full gap-1 border-l border-base-300 p-0 pl-3"
+					>
+						<span
+							bind:this={sidebarIndicator}
+							aria-hidden="true"
+							class="pointer-events-none absolute top-0 -left-px w-0.5 rounded-full bg-primary opacity-0"
+						></span>
 						{#each sections as s (s.id)}
 							<li>
 								<a
 									href="#{s.id}"
-									class="text-sm font-medium {activeSection === s.id
-										? 'bg-secondary text-secondary-content'
+									class="text-sm font-medium transition-colors duration-150 {activeSection === s.id
+										? 'text-base-content'
 										: 'text-base-content/75'}"
 								>
 									{s.label}
@@ -267,7 +308,7 @@ pub fn spawn_inventory_menu(mut commands: Commands) {
 
 		<div class="min-w-0 space-y-16 lg:col-span-9">
 			<section id="compatibility" class="scroll-mt-24 space-y-5" aria-labelledby="compat-heading">
-				<div use:reveal class="space-y-2">
+				<div use:inscribeReveal class="space-y-2">
 					<h2 id="compat-heading">Mod format compatibility</h2>
 					<p class="prose-measure text-base-content/75">
 						Mudcrab converts legacy Skyrim files offline into GPU-ready formats and resolves plugin
@@ -306,7 +347,7 @@ pub fn spawn_inventory_menu(mut commands: Commands) {
 				class="scroll-mt-24 space-y-6 border-t border-base-300 pt-14"
 				aria-labelledby="mo2-heading"
 			>
-				<div use:reveal class="space-y-3">
+				<div use:inscribeReveal class="space-y-3">
 					<h2 id="mo2-heading">Overlay Mod Organizer 2 profiles in place</h2>
 					<p class="prose-measure text-base-content/80">
 						In the launcher, switch source mode to <strong>MO2 profile</strong>, open MO2 settings,
@@ -340,27 +381,28 @@ pub fn spawn_inventory_menu(mut commands: Commands) {
 				class="scroll-mt-24 space-y-6 border-t border-base-300 pt-14"
 				aria-labelledby="luau-heading"
 			>
-				<div use:reveal class="space-y-3">
+				<div use:inscribeReveal class="space-y-3">
 					<h2 id="luau-heading">Sandboxed Luau replaces single-threaded Papyrus</h2>
 					<p class="prose-measure text-base-content/80">
-						Legacy <code class="text-accent">.pex</code> bytecode inside archives or
-						<code class="text-accent">Scripts/</code> folders transpiles into Luau scripts running
-						on
+						Today, legacy <code class="text-accent">.pex</code> bytecode inside archives or
+						<code class="text-accent">Scripts/</code> folders transpiles into deterministic Luau
+						modules backed by
 						<code class="text-accent">crates/shared/src/papyrus_runtime.luau</code>.
 					</p>
 					<ul class="list-disc space-y-2 pl-5 text-base-content/80">
 						<li>
-							Scripts run in an isolated Luau sandbox with safe engine bindings and no arbitrary OS
-							filesystem access.
+							Phase 3 isolates script execution in <code class="text-accent">crates/scripting</code>
+							with safe engine bindings and no arbitrary OS filesystem access.
 						</li>
 						<li>
-							Async HTTP and WebSockets let mods fetch live weather, leaderboards, or local LLM
+							Async HTTP and WebSockets will let mods fetch live weather, leaderboards, or local LLM
 							dialogue. For authenticated APIs such as OpenWeather, supply your own key by replacing
 							<code class="text-accent">&lt;YOUR_OPENWEATHER_API_KEY&gt;</code> in your local mod configuration.
 						</li>
 						<li>
-							Hot-reloading and <code class="text-accent">.d.lua</code> editor type definitions are part
-							of the Phase 3 modder experience.
+							Hot-reloading and <code class="text-accent">mudcrab.d.lua</code> editor type
+							definitions (<code class="text-accent">luarocks install mudcrab-types</code>) are part
+							of the Phase 3 modder workflow.
 						</li>
 					</ul>
 				</div>
@@ -375,16 +417,18 @@ pub fn spawn_inventory_menu(mut commands: Commands) {
 				class="scroll-mt-24 space-y-6 border-t border-base-300 pt-14"
 				aria-labelledby="repair-heading"
 			>
-				<div use:reveal class="space-y-3">
+				<div use:inscribeReveal class="space-y-3">
 					<h2 id="repair-heading">Repair failed conversions without rebuilding the world</h2>
 					<p class="prose-measure text-base-content/80">
 						When a mod pack has corrupt meshes or interrupted textures, use
-						<code class="text-accent">repair-failed</code> to stage only failed inputs and their texture
-						or skeleton dependencies, leaving the rest of your pack intact.
+						<code class="text-accent">repair-failed</code> to stage only failed inputs and their
+						texture or skeleton dependencies in
+						<code class="text-accent">.repair-&lt;pid&gt;-&lt;timestamp&gt;</code>, leaving the rest
+						of your pack intact.
 					</p>
 					<div
 						role="alert"
-						class="alert border border-warning/40 bg-base-200 text-sm text-base-content"
+						class="alert border border-warning/40 bg-base-200 text-base text-base-content"
 					>
 						<AlertTriangle size={18} class="shrink-0 text-warning" aria-hidden="true" />
 						<span>
@@ -393,7 +437,7 @@ pub fn spawn_inventory_menu(mut commands: Commands) {
 							<code class="text-accent">--apply</code>.
 						</span>
 					</div>
-					<p class="prose-measure text-sm text-base-content/75">
+					<p class="prose-measure text-base-content/75">
 						BodySlide and Outfit Studio files under <code class="text-accent">CalienteTools</code>
 						are automatically excluded as authoring data and logged under
 						<code class="text-accent">excluded_inputs</code> in the manifest.
@@ -410,12 +454,12 @@ pub fn spawn_inventory_menu(mut commands: Commands) {
 				class="scroll-mt-24 space-y-6 border-t border-base-300 pt-14"
 				aria-labelledby="ui-heading"
 			>
-				<div use:reveal class="space-y-3">
+				<div use:inscribeReveal class="space-y-3">
 					<h2 id="ui-heading">Native Bevy UI instead of Scaleform Flash</h2>
 					<p class="prose-measure text-base-content/80">
 						Original Skyrim menus rely on Adobe Flash (<code class="text-accent">.swf</code> and
-						<code class="text-accent">.gfx</code>) and ActionScript 2.0. Mudcrab eliminates embedded
-						browser or Flash runtimes completely.
+						<code class="text-accent">.gfx</code>) and ActionScript 2.0. In Phase 3, Mudcrab
+						eliminates embedded browser or Flash runtimes completely.
 					</p>
 					<ul class="list-disc space-y-2 pl-5 text-base-content/80">
 						<li>

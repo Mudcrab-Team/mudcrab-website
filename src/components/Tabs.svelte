@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Tabs } from 'bits-ui';
+	import { panelEnter } from '$lib/motion';
 
 	type TabItem = {
 		value: string;
@@ -39,7 +40,9 @@
 	</Tabs.List>
 
 	{#each items as item (item.value)}
-		<Tabs.Content class="tabs-content" value={item.value}>{item.content}</Tabs.Content>
+		<Tabs.Content class="tabs-content" value={item.value}>
+			<div use:panelEnter={{ y: 6, duration: 0.24 }}>{item.content}</div>
+		</Tabs.Content>
 	{/each}
 </Tabs.Root>
 

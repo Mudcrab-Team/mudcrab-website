@@ -1,11 +1,12 @@
 <script lang="ts">
-	import { reveal, staggerReveal } from '$lib/motion';
+	import { diamondRule, reveal, staggerReveal } from '$lib/motion';
 	import { CONTRIBUTING_URL, DISCORD_URL, GITHUB_URL, ISSUES_URL, LEGAL_URL } from '$lib/site';
 	import BrandMark from './BrandMark.svelte';
 </script>
 
 <footer class="mt-20 border-t border-base-300 bg-base-200/80 text-base-content">
-	<div class="mx-auto max-w-[var(--content-wide)] px-4 py-14 sm:px-6 lg:px-8">
+	<div class="mx-auto max-w-[var(--content-wide)] px-4 pt-6 pb-14 sm:px-6 lg:px-8">
+		<div use:diamondRule class="rule-diamond mb-10" aria-hidden="true"><span></span></div>
 		<div use:staggerReveal={{ y: 16, step: 0.07 }} class="grid gap-10 md:grid-cols-12">
 			<div class="space-y-3 md:col-span-5">
 				<BrandMark />
@@ -106,7 +107,7 @@
 					Special Edition to supply game data.
 				</p>
 			</div>
-			<p class="shrink-0 text-sm text-base-content/60">Rust 2024 · Bevy 0.19 · Luau</p>
+			<p class="shrink-0 text-sm text-base-content/60">Rust 2024 · Bevy 0.19 · Luau · SQLite</p>
 		</div>
 	</div>
 </footer>

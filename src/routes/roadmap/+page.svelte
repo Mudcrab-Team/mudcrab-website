@@ -3,13 +3,82 @@
 	import ExternalLink from '@lucide/svelte/icons/external-link';
 	import GitPullRequest from '@lucide/svelte/icons/git-pull-request';
 	import Search from '@lucide/svelte/icons/search';
-	import { countUp, progressFill, reveal, staggerReveal, tactile } from '$lib/motion';
+	import { animate } from 'motion';
+	import {
+		animateIndicator,
+		countUp,
+		EASE_CARVED,
+		inscribeReveal,
+		prefersReducedMotion,
+		reveal,
+		staggerReveal,
+		tactile,
+		torchGlow
+	} from '$lib/motion';
+	import { ROADMAP_PHASE_URLS } from '$lib/site';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
 
+	const fivePhases = [
+		{
+			name: 'Phase 1: Asset modernization pipeline',
+			summary:
+				'Offline .esm, .bsa/.ba2, .nif, .dds, and .pex conversion to SQLite, glTF 2.0, KTX2, and Luau.',
+			url: ROADMAP_PHASE_URLS[0]
+		},
+		{
+			name: 'Phase 2: Core engine & Vercidium renderer',
+			summary:
+				'Bevy 0.19 ECS, R-tree spatial cell streaming, rkyv heightmaps, and indirect GPU batching.',
+			url: ROADMAP_PHASE_URLS[1]
+		},
+		{
+			name: 'Phase 3: Luau runtime, bsn! UI & launcher',
+			summary:
+				'Isolated crates/scripting VM, .d.lua editor types, Flash-to-Bevy bsn! UI, and setup wizard.',
+			url: ROADMAP_PHASE_URLS[2]
+		},
+		{
+			name: 'Phase 4: Gameplay, physics & persistence',
+			summary:
+				'Rapier 3D Havok .hkx colliders, glTF animation blending, combat, quests, and sub-second saves.',
+			url: ROADMAP_PHASE_URLS[3]
+		},
+		{
+			name: 'Phase 5: Ray tracing, multiplatform & co-op',
+			summary:
+				'RTGI, DLSS 3/FSR 3, WebSocket co-op multiplayer, Android ARM64, WebGPU, and OpenXR VR.',
+			url: ROADMAP_PHASE_URLS[4]
+		}
+	];
+
 	let searchQuery = $state('');
 	let selectedType = $state<'all' | 'Issue' | 'PullRequest'>('all');
+	let filterTabList = $state<HTMLDivElement | undefined>();
+	let filterTabIndicator = $state<HTMLSpanElement | undefined>();
+	let skillBarFill = $state<HTMLDivElement | undefined>();
+
+	$effect(() => {
+		void selectedType;
+		if (!filterTabList || !filterTabIndicator) return;
+		const activeBtn = filterTabList.querySelector<HTMLElement>('[aria-pressed="true"]');
+		animateIndicator(filterTabIndicator, activeBtn, 'x');
+	});
+
+	$effect(() => {
+		const rate = data.stats.completionRate;
+		if (!skillBarFill) return;
+		if (prefersReducedMotion()) {
+			skillBarFill.style.transform = `scaleX(${rate / 100})`;
+			return;
+		}
+		animate(
+			skillBarFill,
+			{ scaleX: [0, rate / 100] },
+			{ duration: 1.05, delay: 0.18, ease: EASE_CARVED }
+		);
+	});
 
 	const columnAccents: Record<string, string> = {
 		todo: 'var(--color-info)',
@@ -69,7 +138,7 @@
 <main class="space-y-8 py-12 sm:py-16">
 	<header class="space-y-6">
 		<div class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-			<div use:reveal={{ immediate: true }} class="max-w-2xl space-y-3">
+			<div use:inscribeReveal={{ immediate: true }} class="max-w-2xl space-y-3">
 				<h1 class="font-display text-[clamp(2.25rem,4.5vw,3.5rem)] font-bold text-base-content">
 					Development roadmap
 				</h1>
@@ -93,6 +162,7 @@
 
 		<div
 			use:reveal={{ immediate: true, delay: 0.08, y: 16 }}
+			use:torchGlow={{ tone: 'frost' }}
 			class="rounded-box border border-base-300 bg-base-200/60 p-5 sm:p-6"
 		>
 			<div class="stats w-full stats-vertical bg-transparent sm:stats-horizontal">
@@ -133,13 +203,19 @@
 					</div>
 				</div>
 			</div>
-			<progress
-				use:progressFill={data.stats.completionRate}
-				class="progress mt-4 h-2 w-full bg-base-300 progress-accent"
-				value={data.stats.completionRate}
-				max="100"
+			<div
+				role="progressbar"
+				aria-valuenow={data.stats.completionRate}
+				aria-valuemin={0}
+				aria-valuemax={100}
 				aria-label="Project completion percentage"
-			></progress>
+				class="relative mt-4 h-2 w-full overflow-hidden rounded-full bg-base-300"
+			>
+				<div
+					bind:this={skillBarFill}
+					class="h-full w-full origin-left scale-x-0 rounded-full bg-gradient-to-r from-secondary via-accent to-primary"
+				></div>
+			</div>
 		</div>
 
 		<div
@@ -157,12 +233,23 @@
 				/>
 			</label>
 
-			<div role="group" aria-label="Filter by item type" class="tabs-box tabs bg-base-200 p-1">
+			<div
+				bind:this={filterTabList}
+				role="group"
+				aria-label="Filter by item type"
+				class="relative tabs-box tabs bg-base-200 p-1"
+			>
+				<span
+					bind:this={filterTabIndicator}
+					aria-hidden="true"
+					class="pointer-events-none absolute top-1 bottom-1 left-0 rounded-field bg-secondary opacity-0"
+				></span>
 				<button
 					type="button"
 					aria-pressed={selectedType === 'all'}
-					class="tab text-sm font-medium {selectedType === 'all'
-						? 'tab-active bg-secondary text-secondary-content'
+					class="tab relative z-10 text-sm font-medium transition-colors duration-150 {selectedType ===
+					'all'
+						? 'text-secondary-content'
 						: 'text-base-content/80'}"
 					onclick={() => (selectedType = 'all')}
 				>
@@ -171,8 +258,9 @@
 				<button
 					type="button"
 					aria-pressed={selectedType === 'Issue'}
-					class="tab gap-1.5 text-sm font-medium {selectedType === 'Issue'
-						? 'tab-active bg-secondary text-secondary-content'
+					class="tab relative z-10 gap-1.5 text-sm font-medium transition-colors duration-150 {selectedType ===
+					'Issue'
+						? 'text-secondary-content'
 						: 'text-base-content/80'}"
 					onclick={() => (selectedType = 'Issue')}
 				>
@@ -182,8 +270,9 @@
 				<button
 					type="button"
 					aria-pressed={selectedType === 'PullRequest'}
-					class="tab gap-1.5 text-sm font-medium {selectedType === 'PullRequest'
-						? 'tab-active bg-secondary text-secondary-content'
+					class="tab relative z-10 gap-1.5 text-sm font-medium transition-colors duration-150 {selectedType ===
+					'PullRequest'
+						? 'text-secondary-content'
 						: 'text-base-content/80'}"
 					onclick={() => (selectedType = 'PullRequest')}
 				>
@@ -193,6 +282,34 @@
 			</div>
 		</div>
 	</header>
+
+	{#if data.error}
+		<div role="status" class="alert border border-warning/40 bg-base-200 text-sm text-base-content">
+			<span>{data.error}</span>
+		</div>
+	{/if}
+
+	<section class="grid gap-4 md:grid-cols-5" aria-label="Five-phase roadmap">
+		{#each fivePhases as phase (phase.name)}
+			<a
+				href={phase.url}
+				target="_blank"
+				rel="noreferrer"
+				class="group flex flex-col justify-between gap-2 rounded-box border border-base-300 bg-base-200/50 p-4 no-underline transition-colors duration-150 hover:border-secondary"
+			>
+				<div class="space-y-1.5">
+					<h2 class="font-sans text-sm font-semibold text-base-content group-hover:text-accent">
+						{phase.name}
+					</h2>
+					<p class="text-sm leading-relaxed text-base-content/75">{phase.summary}</p>
+				</div>
+				<span class="inline-flex items-center gap-1 text-sm font-medium text-accent">
+					<span>Spec</span>
+					<ExternalLink size={13} aria-hidden="true" />
+				</span>
+			</a>
+		{/each}
+	</section>
 
 	<section class="w-full overflow-x-auto pb-4" aria-label="Roadmap Kanban Board">
 		<div use:staggerReveal={{ y: 20, step: 0.065 }} class="grid min-w-[1260px] grid-cols-5 gap-4">
@@ -223,6 +340,7 @@
 									target="_blank"
 									rel="noopener noreferrer"
 									use:tactile={{ hoverY: -2, pressScale: 0.985 }}
+									use:torchGlow={{ tone: 'frost' }}
 									class="group flex flex-col gap-2.5 rounded-box border border-base-300 bg-base-100/90 p-3.5 no-underline transition-colors duration-150 ease-out hover:border-secondary"
 								>
 									<div class="flex items-center justify-between text-sm text-base-content/70">

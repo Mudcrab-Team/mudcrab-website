@@ -6,7 +6,9 @@
 <script lang="ts">
 	import Moon from '@lucide/svelte/icons/moon';
 	import Sun from '@lucide/svelte/icons/sun';
+	import { animate } from 'motion';
 	import { onMount } from 'svelte';
+	import { prefersReducedMotion, SPRING_TACTILE } from '$lib/motion';
 
 	const storageKey = 'mudcrab-theme';
 
@@ -24,9 +26,14 @@
 		}
 	}
 
+	let iconWrap = $state<HTMLSpanElement | undefined>();
+
 	function toggle() {
 		const current = readDocumentTheme();
 		apply(current === 'mudcrab' ? 'frost' : 'mudcrab');
+		if (iconWrap && !prefersReducedMotion()) {
+			animate(iconWrap, { rotate: [-30, 0], scale: [0.85, 1] }, SPRING_TACTILE);
+		}
 	}
 
 	onMount(() => {
@@ -43,7 +50,10 @@
 	title={sharedTheme === 'mudcrab' ? 'Switch to light theme' : 'Switch to dark theme'}
 	onclick={toggle}
 >
-	<span class="swap swap-rotate {sharedTheme === 'frost' ? 'swap-active' : ''}">
+	<span
+		bind:this={iconWrap}
+		class="swap swap-rotate {sharedTheme === 'frost' ? 'swap-active' : ''}"
+	>
 		<Sun size={18} class="swap-on text-primary" aria-hidden="true" />
 		<Moon size={18} class="swap-off text-primary" aria-hidden="true" />
 	</span>
