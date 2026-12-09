@@ -26,6 +26,12 @@
 	import Pagination from '../../components/Pagination.svelte';
 	import BrandMark from '../../components/BrandMark.svelte';
 	import SectionHeader from '../../components/SectionHeader.svelte';
+	import Section from '../../components/Section.svelte';
+	import Prose from '../../components/Prose.svelte';
+	import Figure from '../../components/Figure.svelte';
+	import FeatureList from '../../components/FeatureList.svelte';
+	import FeatureRow from '../../components/FeatureRow.svelte';
+	import LinkRow from '../../components/LinkRow.svelte';
 	import Divider from '../../components/Divider.svelte';
 	import EmptyState from '../../components/EmptyState.svelte';
 
@@ -159,7 +165,7 @@ if (profile.ready) {
 				id="typography-heading"
 				eyebrow="01 · Foundations"
 				title="Typography"
-				description="Cinzel brings an engraved, considered voice to headings. Inter keeps body copy, menus, labels, and controls practical and readable."
+				description="Cinzel brings an engraved, considered voice to headings. Sofia Sans keeps body copy, menus, labels, and controls practical and readable."
 			/>
 
 			<div class="specimen-grid">
@@ -621,6 +627,19 @@ if (profile.ready) {
 					<span class="type-label">Automatic activation</span>
 					<Tabs items={tabItems} bind:value={activeTab} />
 				</div>
+				<div class="input-group" data-testid="tabs-snippet-demo">
+					<span class="type-label">Snippet content</span>
+					<Tabs
+						items={[
+							{ value: 'overview', label: 'Overview' },
+							{ value: 'tokens', label: 'Tokens' }
+						]}
+					>
+						{#snippet contentSnippet(item)}
+							<Badge tone="accent">{item.label}</Badge>
+						{/snippet}
+					</Tabs>
+				</div>
 			</div>
 		</section>
 
@@ -767,6 +786,75 @@ if (profile.ready) {
 				<div class="token-card"><code>&lt;p&gt;</code><span>Body content</span></div>
 			</div>
 		</section>
+
+		<Section
+			id="primitives"
+			eyebrow="18 · Layout primitives"
+			heading="Section, Prose, Figure, FeatureList, LinkRow"
+			lead="Shared composition primitives for page rhythm, reading measure, framed media, flat feature rows, and full-width action links."
+			wrap={false}
+			class="section"
+		>
+			<div class="space-y-8">
+				<div data-testid="primitive-prose">
+					<Prose>
+						<p>
+							Prose constrains long-form reading copy to a 65-character measure with consistent
+							vertical rhythm between paragraphs.
+						</p>
+						<p>
+							Use it inside sections, disclosures, and guide pages so line lengths stay comfortable.
+						</p>
+					</Prose>
+				</div>
+
+				<div data-testid="primitive-figure">
+					<Figure
+						src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 685'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23101622'/%3E%3Cstop offset='100%25' stop-color='%23233349'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1600' height='685' fill='url(%23g)'/%3E%3Cpath d='M0 520 L380 280 L760 440 L1180 210 L1600 480 L1600 685 L0 685 Z' fill='%230b0f17' opacity='0.8'/%3E%3C/svg%3E"
+						alt="Stylized mountain ridge silhouette against a dark slate sky"
+						width="1600"
+						height="685"
+						aspect="21/9"
+					>
+						{#snippet caption()}
+							<span>Figure frames media with uniform radius, border, and caption rhythm.</span>
+						{/snippet}
+					</Figure>
+				</div>
+
+				<div data-testid="primitive-feature-list">
+					<FeatureList>
+						<FeatureRow
+							title="Flat feature row"
+							body="Divided rows with an optional icon snippet and trailing metadata, without nested boxes."
+						>
+							{#snippet icon()}<Check size={20} />{/snippet}
+							{#snippet trailing()}<Badge tone="accent">Stable</Badge>{/snippet}
+						</FeatureRow>
+						<FeatureRow
+							title="Composable details"
+							body="Supports plain body text or custom child snippets."
+						>
+							{#snippet icon()}<Info size={20} />{/snippet}
+						</FeatureRow>
+					</FeatureList>
+				</div>
+
+				<div data-testid="primitive-link-row" class="border-t border-base-300">
+					<LinkRow
+						href="/play"
+						label="Get started"
+						description="Build from source or explore the synthetic world."
+					/>
+					<LinkRow
+						href="https://github.com/Mudcrab-Team/mudcrab"
+						label="Mudcrab on GitHub"
+						description="Source repository and issue tracker."
+						external
+					/>
+				</div>
+			</div>
+		</Section>
 	</main>
 
 	<footer>
@@ -794,7 +882,7 @@ if (profile.ready) {
 		flex: 0 0 auto;
 		place-items: center;
 		border: 1px solid var(--color-border-strong);
-		color: var(--color-accent);
+		color: var(--color-accent-strong);
 		font: 2.5rem var(--font-display);
 		transform: rotate(45deg);
 	}
@@ -1005,7 +1093,7 @@ if (profile.ready) {
 		background: var(--color-surface);
 	}
 	.token-card code {
-		color: var(--color-accent);
+		color: var(--color-accent-strong);
 		font: 0.85rem var(--font-mono);
 	}
 	.token-card span {

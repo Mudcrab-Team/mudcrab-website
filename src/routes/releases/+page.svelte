@@ -1,257 +1,440 @@
 <script lang="ts">
-	import AlertTriangle from '@lucide/svelte/icons/alert-triangle';
 	import Download from '@lucide/svelte/icons/download';
-	import {
-		animateIndicator,
-		inscribeReveal,
-		panelEnter,
-		reveal,
-		staggerReveal,
-		tactile,
-		torchGlow
-	} from '$lib/motion';
+	import ExternalLink from '@lucide/svelte/icons/external-link';
+	import { headlines, journal, weekOf } from '$lib/journal';
+	import { reveal } from '$lib/motion';
+	import { areaOrder, describeTitle, kindLabel, type ChangeKind } from '$lib/plain';
+	import { DISCORD_URL, GITHUB_URL } from '$lib/site';
 	import type { PageData } from './$types';
-	import CodeBlock from '../../components/CodeBlock.svelte';
+	import Accordion from '../../components/Accordion.svelte';
+	import Alert from '../../components/Alert.svelte';
+	import Badge from '../../components/Badge.svelte';
+	import Button from '../../components/Button.svelte';
+	import Card from '../../components/Card.svelte';
+	import Figure from '../../components/Figure.svelte';
+	import Link from '../../components/Link.svelte';
+	import PageHero from '../../components/PageHero.svelte';
+	import Prose from '../../components/Prose.svelte';
+	import Section from '../../components/Section.svelte';
+	import Seo from '../../components/Seo.svelte';
+	import Tabs from '../../components/Tabs.svelte';
 
 	let { data }: { data: PageData } = $props();
 
-	let buildTab = $state<'linux' | 'windows' | 'synthetic'>('linux');
-	let buildTabList = $state<HTMLDivElement | undefined>();
-	let buildTabIndicator = $state<HTMLSpanElement | undefined>();
+	const latestRelease = $derived(data.releases?.[0]);
+	const olderReleases = $derived(data.releases?.slice(1, 6) ?? []);
 
-	$effect(() => {
-		void buildTab;
-		if (!buildTabList || !buildTabIndicator) return;
-		const activeBtn = buildTabList.querySelector<HTMLElement>('[aria-selected="true"]');
-		animateIndicator(buildTabIndicator, activeBtn, 'x');
+	const badgeTone: Record<ChangeKind, 'warning' | 'accent' | 'success' | 'neutral'> = {
+		new: 'warning',
+		fix: 'accent',
+		faster: 'success',
+		idea: 'neutral',
+		upkeep: 'neutral',
+		'': 'neutral'
+	};
+
+	const PREVIEW = 4;
+	let expanded = $state(new Set<string>());
+	const expand = (key: string) => (expanded = new Set([...expanded, key]));
+
+	const weekName = (value: string) =>
+		new Date(value).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' });
+
+	function formatDate(value: string) {
+		return new Date(value).toLocaleDateString('en-US', {
+			year: 'numeric',
+			month: 'long',
+			day: 'numeric',
+			timeZone: 'UTC'
+		});
+	}
+
+	const weekRange = (value: string) => {
+		const end = new Date(value);
+		end.setUTCDate(end.getUTCDate() + 6);
+		return `${weekName(value)} to ${weekName(end.toISOString())}`;
+	};
+
+	const summaryLine = (w: {
+		areas: { notes: { text: string }[]; unsummarised: { title: string }[] }[];
+	}) =>
+		w.areas.flatMap((g) => g.notes)[0]?.text ??
+		w.areas.flatMap((g) => g.unsummarised)[0]?.title ??
+		'';
+
+	const changes = $derived(
+		(data.changes ?? []).map((c) => {
+			const described = describeTitle(c.title);
+			const title = described.title.replace(/\s*\((?:#\d+[,\s]*)+\)/g, '');
+			return { ...c, ...described, title, date: formatDate(c.mergedAt), week: weekOf(c.mergedAt) };
+		})
+	);
+
+	const totalWeeks = $derived(new Set(changes.map((c) => c.week)).size);
+	const filters = $derived(['All', ...areaOrder.filter((a) => changes.some((c) => c.area === a))]);
+	let filter = $state('All');
+	const areaName = (area: string) => (area === 'Other' ? 'General' : area);
+	const filterCount = (f: string) =>
+		f === 'All' ? changes.length : changes.filter((c) => c.area === f).length;
+	const count = (n: number) => `${n} ${n === 1 ? 'change' : 'changes'}`;
+
+	const weeks = $derived.by(() => {
+		const activeFilter = totalWeeks > 1 ? filter : 'All';
+		const visible = changes.filter((c) => activeFilter === 'All' || c.area === activeFilter);
+		return [...new Set(visible.map((c) => c.week))]
+			.sort()
+			.reverse()
+			.map((week) => ({
+				week,
+				headline: visible.some((c) => c.week === week && c.number === headlines[week]?.pr)
+					? headlines[week].text
+					: '',
+				items: visible.filter((c) => c.week === week),
+				areas: areaOrder
+					.map((area) => {
+						const items = visible.filter((c) => c.week === week && c.area === area);
+						const present = new Set(items.map((c) => c.number));
+						const notes = (journal[week]?.[area] ?? []).filter((n) =>
+							n.prs.every((p) => present.has(p))
+						);
+						const covered = new Set(notes.flatMap((n) => n.prs));
+						return {
+							area,
+							items,
+							notes,
+							unsummarised: items.filter((c) => !covered.has(c.number))
+						};
+					})
+					.filter((group) => group.items.length)
+			}));
 	});
 
-	let latestRelease = $derived(data.releases?.[0]);
-	let olderReleases = $derived(data.releases?.slice(1, 5) ?? []);
-
-	const installLinuxMac = `# Install Rust via rustup and Bevy Linux dependencies first
-git clone https://github.com/Mudcrab-Team/mudcrab.git
-cd mudcrab
-cargo build --release --bin engine --bin launcher
-cargo run --release -p launcher`;
-
-	const installWindows = `# Requires Rust via rustup and Visual Studio Build Tools (C/C++)
-git clone https://github.com/Mudcrab-Team/mudcrab.git
-cd mudcrab
-cargo build --release --bin engine --bin launcher
-cargo run --release -p launcher`;
-
-	const syntheticSetup = `# Test the full pipeline without a Skyrim Special Edition install
-git clone https://github.com/Mudcrab-Team/mudcrab.git
-cd mudcrab
-cargo run -p dummy-content -- gen Data
-cargo run -p converter --bin converter -- Data modern_assets
-cargo run -p engine --bin engine -- --assets modern_assets --worldspace 1`;
+	function summarize(body: string): string[] {
+		return body
+			.split(/\n\s*\n/)
+			.map((p) =>
+				p
+					.replace(/^#{1,6}\s*/gm, '')
+					.replace(/[*_`]/g, '')
+					.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+					.trim()
+			)
+			.filter(Boolean)
+			.slice(0, 1);
+	}
 </script>
 
-<svelte:head>
-	<title>Releases &amp; Source Builds · Mudcrab Engine</title>
-	<meta
-		name="description"
-		content="Build Mudcrab from source on Linux, macOS, or Windows, or download tagged GitHub releases."
-	/>
-</svelte:head>
+<Seo
+	title="Releases"
+	description="Mudcrab releases and a week by week journal of recent changes, from GitHub."
+	path="/releases"
+/>
 
-<main class="space-y-14 py-12 sm:py-16">
-	<section class="space-y-6 border-b border-base-300 pb-12" aria-labelledby="install-heading">
-		<div
-			use:inscribeReveal={{ immediate: true }}
-			class="flex flex-col gap-5 md:flex-row md:items-end md:justify-between"
-		>
-			<div class="max-w-2xl space-y-3">
-				<h1
-					id="install-heading"
-					class="font-display text-[clamp(2.25rem,4.5vw,3.5rem)] font-bold text-base-content"
-				>
-					Build and releases
-				</h1>
-				<p class="prose-measure text-base-content/80">
-					Clone the Rust workspace to run the launcher and engine today, or inspect published GitHub
-					releases below.
-				</p>
-			</div>
-
-			<div
-				bind:this={buildTabList}
-				role="tablist"
-				aria-label="Platform build instructions"
-				class="relative tabs-box tabs bg-base-200 p-1"
-			>
-				<span
-					bind:this={buildTabIndicator}
-					aria-hidden="true"
-					class="pointer-events-none absolute top-1 bottom-1 left-0 rounded-field bg-secondary opacity-0"
-				></span>
-				<button
-					type="button"
-					role="tab"
-					aria-selected={buildTab === 'linux'}
-					class="tab relative z-10 text-sm font-medium transition-colors duration-150 {buildTab ===
-					'linux'
-						? 'text-secondary-content'
-						: 'text-base-content/80'}"
-					onclick={() => (buildTab = 'linux')}
-				>
-					Linux &amp; macOS
-				</button>
-				<button
-					type="button"
-					role="tab"
-					aria-selected={buildTab === 'windows'}
-					class="tab relative z-10 text-sm font-medium transition-colors duration-150 {buildTab ===
-					'windows'
-						? 'text-secondary-content'
-						: 'text-base-content/80'}"
-					onclick={() => (buildTab = 'windows')}
-				>
-					Windows
-				</button>
-				<button
-					type="button"
-					role="tab"
-					aria-selected={buildTab === 'synthetic'}
-					class="tab relative z-10 text-sm font-medium transition-colors duration-150 {buildTab ===
-					'synthetic'
-						? 'text-secondary-content'
-						: 'text-base-content/80'}"
-					onclick={() => (buildTab = 'synthetic')}
-				>
-					Synthetic fixture
-				</button>
-			</div>
-		</div>
-
-		{#key buildTab}
-			<div use:panelEnter>
-				{#if buildTab === 'linux'}
-					<CodeBlock code={installLinuxMac} language="bash" filename="Linux & macOS source build" />
-				{:else if buildTab === 'windows'}
-					<CodeBlock
-						code={installWindows}
-						language="powershell"
-						filename="Windows PowerShell build"
-					/>
-				{:else}
-					<CodeBlock
-						code={syntheticSetup}
-						language="bash"
-						filename="Try without Skyrim (dummy-content)"
-					/>
-				{/if}
-			</div>
-		{/key}
-
-		<p class="text-base-content/75">
-			Build both <code class="text-accent">engine</code> and
-			<code class="text-accent">launcher</code>
-			with the same Cargo profile so the launcher locates the matching engine binary next to it. For fast
-			local iteration on engine changes, use
-			<code class="text-accent">cargo build --profile quick --bin engine</code> (about 40 seconds
-			instead of 4 to 5 minutes). See the
-			<a href="/play" class="link font-medium text-accent">player setup guide</a> for prerequisites.
-		</p>
-	</section>
-
-	<section class="space-y-6" aria-labelledby="latest-release-heading">
-		<div use:inscribeReveal class="space-y-2">
-			<h2 id="latest-release-heading">Latest GitHub release</h2>
-			<p class="text-base-content/75">
-				Tagged builds and release notes fetched from <code class="text-accent"
-					>Mudcrab-Team/mudcrab</code
-				>.
-			</p>
-		</div>
-
-		{#if data.error}
-			<div
-				role="alert"
-				use:reveal={{ y: 18, scale: 0.99 }}
-				class="alert border border-warning/40 bg-base-200 text-base-content"
-			>
-				<AlertTriangle size={18} class="shrink-0 text-warning" aria-hidden="true" />
-				<span
-					>{data.error}. Use the source build instructions above or view releases directly on
-					GitHub.</span
-				>
-			</div>
-		{:else if !latestRelease}
-			<div
-				use:reveal={{ y: 18, scale: 0.99 }}
-				class="rounded-box border border-base-300 bg-base-200/50 p-6"
-			>
-				<p class="text-base-content/80">
-					No tagged binary releases are published yet. Clone <code class="text-accent">main</code> using
-					the source commands above to try the latest converter and engine.
-				</p>
-			</div>
-		{:else}
-			<article
-				use:reveal={{ y: 20, scale: 0.99 }}
-				use:torchGlow={{ tone: 'ember' }}
-				class="space-y-6 rounded-box border border-base-300 bg-base-200/60 p-6 sm:p-8"
-			>
-				<div
-					class="flex flex-wrap items-baseline justify-between gap-4 border-b border-base-300 pb-4"
-				>
-					<h3 class="text-base font-semibold text-base-content">
-						{latestRelease.name || latestRelease.tag_name}
-					</h3>
-					<span class="text-sm text-base-content/70">
-						{latestRelease.prerelease ? 'Pre-release · ' : ''}{new Date(
-							latestRelease.published_at
-						).toLocaleDateString()}
-					</span>
+{#snippet devNotesBody(w: (typeof weeks)[number])}
+	<ul class="m-0 list-none divide-y divide-base-300 p-6">
+		{#each w.items.filter((item) => item.title?.trim()) as item (item.number)}
+			<li class="space-y-1.5 py-3">
+				<div class="flex flex-wrap items-center gap-3">
+					{#if kindLabel[item.kind]}
+						<Badge tone={badgeTone[item.kind]}>{kindLabel[item.kind]}</Badge>
+					{/if}
+					<span class="text-caption text-base-content/80">{item.date}</span>
 				</div>
+				<Prose><p class="[overflow-wrap:anywhere]">{item.title}</p></Prose>
+				<Link href={item.url} external>View on GitHub</Link>
+			</li>
+		{/each}
+	</ul>
+{/snippet}
 
-				<pre
-					class="m-0 font-sans text-base leading-relaxed whitespace-pre-wrap text-base-content/85">{latestRelease.body}</pre>
+{#snippet weekBody(w: (typeof weeks)[number], index: number)}
+	<div class="space-y-6 pt-2">
+		{#if summaryLine(w)}
+			<Prose>
+				<p
+					class={index === 0
+						? 'text-lead border-l-2 border-primary pl-4 text-base-content'
+						: 'text-lead text-base-content'}
+				>
+					{summaryLine(w)}
+				</p>
+			</Prose>
+		{/if}
 
-				{#if latestRelease.assets && latestRelease.assets.length > 0}
-					<div class="space-y-3 border-t border-base-300 pt-5">
-						<h4 class="font-semibold text-base-content">Downloadable assets</h4>
-						<ul use:staggerReveal={{ y: 10, step: 0.05 }} class="list-none space-y-2 p-0">
-							{#each latestRelease.assets as asset (asset.name)}
-								<li class="flex flex-wrap items-center justify-between gap-2 text-sm">
-									<a
-										href={asset.browser_download_url}
-										target="_blank"
-										rel="noopener noreferrer"
-										use:tactile={{ hoverY: -1, pressScale: 0.99 }}
-										class="inline-flex link items-center gap-2 font-medium text-accent link-hover"
-									>
-										<Download size={15} aria-hidden="true" />
-										<span>{asset.name}</span>
-									</a>
-									<span class="text-base-content/65">
-										{(asset.size / 1024 / 1024).toFixed(2)} MB
+		{#if index === 0}
+			<Figure
+				src="/images/showcase-06.webp"
+				alt="A rocky, snow-dusted mountainside above a pine forest rendered in the Mudcrab engine"
+				width="1600"
+				height="900"
+				aspect="21/9"
+				imgClass="max-h-72 object-cover object-[center_62%] brightness-[0.85] contrast-[1.06]"
+				class="mb-6"
+			>
+				{#snippet caption()}
+					<span>
+						Distant trees rendered by the Mudcrab engine (<Link
+							href={`${GITHUB_URL}/pull/1221`}
+							variant="inline"
+							external
+						>
+							PR #1221
+						</Link>).
+					</span>
+				{/snippet}
+			</Figure>
+		{/if}
+
+		<div>
+			{#each w.areas as group (group.area)}
+				{@const shown = group.notes.filter((note) => note.text !== summaryLine(w))}
+				{@const key = `${w.week}|${group.area}`}
+				{@const open = expanded.has(key) || shown.length <= PREVIEW}
+				{#if shown.length}
+					<article class="mt-8 space-y-4">
+						<div
+							class="flex flex-wrap items-baseline justify-between gap-2 border-b border-base-300 pb-2"
+						>
+							<h3 class="text-h3 font-display text-base-content uppercase">
+								{areaName(group.area)}
+							</h3>
+							<span class="text-caption text-base-content/85">
+								{shown.length}
+								{shown.length === 1 ? 'highlight' : 'highlights'} from {count(group.items.length)}
+							</span>
+						</div>
+						<ul class="m-0 list-none space-y-4 p-0">
+							{#each open ? shown : shown.slice(0, PREVIEW) as note (note.text)}
+								<li class="text-body flex items-start gap-3 text-base-content">
+									<span class="diamond-dot mt-2 shrink-0" aria-hidden="true"></span>
+									<span class="text-body min-w-0 flex-1">
+										{note.text}{#if note.prs.length > 0}{' '}
+											<a
+												href={`${GITHUB_URL}/pull/${note.prs[0]}`}
+												target="_blank"
+												rel="noopener noreferrer"
+												aria-label={`PR #${note.prs[0]} on GitHub (opens in new tab)`}
+												title={`PR #${note.prs[0]} on GitHub`}
+												class="-my-3 inline-flex min-h-12 min-w-12 items-center justify-center p-3 align-middle text-base-content/75 transition-colors hover:text-primary"
+											>
+												<ExternalLink size={14} aria-hidden="true" />
+											</a>{/if}
 									</span>
 								</li>
 							{/each}
 						</ul>
-					</div>
+						{#if !open}
+							<Button variant="secondary" onclick={() => expand(key)}>
+								Show all {shown.length}
+							</Button>
+						{/if}
+					</article>
 				{/if}
-			</article>
+			{/each}
+		</div>
+
+		<Accordion
+			flush
+			class="border-t border-base-300 pt-2"
+			items={[
+				{
+					value: `notes-${w.week}`,
+					title: `Developers' notes (${w.items.length})`
+				}
+			]}
+		>
+			{#snippet contentSnippet()}
+				{@render devNotesBody(w)}
+			{/snippet}
+		</Accordion>
+	</div>
+{/snippet}
+
+{#snippet journalWeeks()}
+	<div class="space-y-4">
+		{#each weeks as w, i (w.week)}
+			<div data-theme="mudcrab">
+				<Accordion
+					class="week-accordion"
+					defaultValue={i === 0 ? w.week : undefined}
+					desktopOnlyDefault={i === 0}
+					items={[
+						{
+							value: w.week,
+							title: `Week of ${weekName(w.week)}`,
+							subtitle: `${weekRange(w.week)} · ${count(w.items.length)}${w.headline ? `: ${w.headline}` : ''}`
+						}
+					]}
+				>
+					{#snippet contentSnippet()}
+						{@render weekBody(w, i)}
+					{/snippet}
+				</Accordion>
+			</div>
+		{/each}
+	</div>
+{/snippet}
+
+<main id="main" tabindex="-1">
+	<div class="releases-hero">
+		<PageHero
+			compact
+			scrim
+			fx="snow"
+			title="Releases"
+			image="/images/showcase-01.webp"
+			position="center 18%"
+			mobilePosition="center 22%"
+		>
+			<p>
+				{#if latestRelease}
+					Tagged versions published on GitHub, and a journal of the work since.
+				{:else}
+					What changed in Mudcrab, week by week, in plain words.
+				{/if}
+			</p>
+		</PageHero>
+	</div>
+
+	{#if data.savedAt}
+		<div class="wrap pt-6">
+			<Alert tone="warning" title="Reading from a saved copy">
+				GitHub is not answering right now. This journal was saved on {formatDate(
+					data.savedAt
+				)}{data.releasesUnknown ? ', and new releases could not be checked' : ''}.
+			</Alert>
+		</div>
+	{/if}
+
+	{#if latestRelease}
+		<Section id="latest" heading="Latest release">
+			<Card
+				eyebrow={`${latestRelease.prerelease ? 'Pre-release · ' : ''}${formatDate(latestRelease.published_at)}`}
+				title={latestRelease.name || latestRelease.tag_name}
+			>
+				{#if latestRelease.body}
+					<Prose>
+						{#each summarize(latestRelease.body) as para (para)}
+							<p>{para}</p>
+						{/each}
+					</Prose>
+				{/if}
+				{#if latestRelease.assets?.length}
+					<ul class="mt-4 grid list-none gap-2 border-t border-base-300 p-0 pt-4 sm:grid-cols-2">
+						{#each latestRelease.assets as asset (asset.name)}
+							<li class="text-body flex flex-wrap items-center justify-between gap-2">
+								<Link href={asset.browser_download_url} external>
+									<span class="inline-flex items-center gap-2">
+										<Download size={16} aria-hidden="true" />
+										<span>{asset.name}</span>
+									</span>
+								</Link>
+								<span class="text-caption text-base-content/85">
+									{(asset.size / 1024 / 1024).toFixed(1)} MB
+								</span>
+							</li>
+						{/each}
+					</ul>
+				{/if}
+				{#snippet footer()}
+					<Link href={latestRelease.html_url} external>View release on GitHub</Link>
+				{/snippet}
+			</Card>
 
 			{#if olderReleases.length > 0}
-				<div
-					use:staggerReveal={{ y: 10, step: 0.05 }}
-					class="divide-y divide-base-300 border-y border-base-300"
-				>
+				<ul class="mt-4 list-none divide-y divide-base-300 p-0">
 					{#each olderReleases as rel (rel.tag_name)}
-						<div class="flex flex-wrap items-center justify-between gap-4 py-4">
-							<span class="font-medium text-base-content">{rel.name || rel.tag_name}</span>
-							<span class="text-sm text-base-content/70">
-								{new Date(rel.published_at).toLocaleDateString()}
-							</span>
-						</div>
+						<li class="flex flex-wrap items-center justify-between gap-4 py-4">
+							<Link href={rel.html_url} external>{rel.name || rel.tag_name}</Link>
+							<span class="text-caption text-base-content/85">{formatDate(rel.published_at)}</span>
+						</li>
 					{/each}
-				</div>
+				</ul>
 			{/if}
+		</Section>
+	{/if}
+
+	<Section
+		id="changes"
+		heading="The journal"
+		lead={weeks.length === 1 && filter === 'All'
+			? 'Mudcrab is new: this is the first week of changes.'
+			: undefined}
+	>
+		{#if changes.length}
+			{#if totalWeeks > 1}
+				<Tabs
+					class="releases-tabs"
+					bind:value={filter}
+					items={filters.map((f) => ({ value: f, label: `${areaName(f)} ${filterCount(f)}` }))}
+				>
+					{#snippet contentSnippet()}
+						{@render journalWeeks()}
+					{/snippet}
+				</Tabs>
+			{:else}
+				{@render journalWeeks()}
+			{/if}
+
+			<div class="mt-6">
+				<Link href={`${GITHUB_URL}/pulls?q=is%3Apr+is%3Amerged`} external>
+					The full history on GitHub
+				</Link>
+			</div>
 		{/if}
-	</section>
+	</Section>
+
+	<Section
+		id="follow"
+		heading="How to follow"
+		class="pb-0"
+		lead={latestRelease
+			? 'Hear when the next version is published: on GitHub, press Watch, choose Custom, tick Releases, then Apply.'
+			: data.releasesUnknown
+				? 'Hear when a version is published: on GitHub, press Watch, choose Custom, tick Releases, then Apply.'
+				: 'No version is out yet. On GitHub, press Watch, choose Custom, tick Releases, then Apply.'}
+	>
+		<div class="flex flex-wrap items-baseline gap-6">
+			<Button href={`${GITHUB_URL}/releases`} target="_blank" variant="primary" size="lg">
+				GitHub releases
+			</Button>
+			<Link href="/releases/feed.xml">Subscribe (Atom)</Link>
+			<Link href={DISCORD_URL} external>Ask on Discord</Link>
+		</div>
+	</Section>
 </main>
+
+<style>
+	:global(.releases-hero .art) {
+		filter: sepia(0.25) saturate(0.9) hue-rotate(-8deg);
+	}
+	:global(.week-accordion .accordion-trigger .text-body) {
+		font-size: var(--text-h3);
+		line-height: 1.3;
+	}
+	@media (max-width: 480px) {
+		:global(.releases-tabs .tabs-list) {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 0.375rem;
+			border-bottom: 0;
+			overflow: visible;
+		}
+		:global(.releases-tabs .tabs-trigger) {
+			min-height: 3rem;
+			width: 100%;
+			border: 1px solid var(--color-border);
+			border-radius: var(--radius-sm);
+			color: var(--color-text);
+			text-align: center;
+		}
+		:global(.releases-tabs .tabs-trigger[data-state='active']) {
+			border: 2px solid var(--color-primary);
+			background: color-mix(in oklab, var(--color-primary) 12%, transparent);
+			font-weight: 700;
+		}
+		:global(.releases-tabs .tabs-trigger::after) {
+			display: none;
+		}
+	}
+</style>

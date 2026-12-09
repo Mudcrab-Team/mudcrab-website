@@ -1,39 +1,83 @@
 <script lang="ts">
-	import ArrowRight from '@lucide/svelte/icons/arrow-right';
-	import ChevronDown from '@lucide/svelte/icons/chevron-down';
-	import Info from '@lucide/svelte/icons/info';
+	import { replaceState } from '$app/navigation';
+	import { resolve } from '$app/paths';
+	import { onMount, tick } from 'svelte';
+	import Cpu from '@lucide/svelte/icons/cpu';
+	import GitBranch from '@lucide/svelte/icons/git-branch';
+	import HardDrive from '@lucide/svelte/icons/hard-drive';
+	import Monitor from '@lucide/svelte/icons/monitor';
+	import Mountain from '@lucide/svelte/icons/mountain';
+	import Terminal from '@lucide/svelte/icons/terminal';
+	import Wrench from '@lucide/svelte/icons/wrench';
+	import { animate } from 'motion';
 	import {
-		animateIndicator,
-		diamondRule,
-		disclosure,
-		inscribeReveal,
-		panelEnter,
+		DURATION,
+		EASE,
+		holdHeight,
+		prefersReducedMotion,
 		reveal,
-		staggerReveal,
-		tactile,
-		torchGlow
+		staggerReveal
 	} from '$lib/motion';
-	import {
-		CONVERTER_GUIDE_URL,
-		DISCORD_URL,
-		ENGINE_GUIDE_URL,
-		ISSUES_URL,
-		REQUIREMENTS_URL
-	} from '$lib/site';
+	import { DISCORD_URL, ENGINE_GUIDE_URL, ISSUES_URL, REQUIREMENTS_URL } from '$lib/site';
+	import Accordion from '../../components/Accordion.svelte';
+	import Button from '../../components/Button.svelte';
 	import CodeBlock from '../../components/CodeBlock.svelte';
-	import DiscordIcon from '../../components/icons/DiscordIcon.svelte';
+	import FeatureList from '../../components/FeatureList.svelte';
+	import FeatureRow from '../../components/FeatureRow.svelte';
+	import Figure from '../../components/Figure.svelte';
+	import Link from '../../components/Link.svelte';
+	import PageHero from '../../components/PageHero.svelte';
+	import Prose from '../../components/Prose.svelte';
+	import Section from '../../components/Section.svelte';
+	import Seo from '../../components/Seo.svelte';
 
-	let sourceTab = $state<'skyrim' | 'synthetic'>('skyrim');
-	let openTroubleIndex = $state<number | null>(0);
-	let sourceTabList = $state<HTMLDivElement | undefined>();
-	let sourceTabIndicator = $state<HTMLSpanElement | undefined>();
+	type Source = 'skyrim' | 'synthetic';
+	const choices: { id: Source; title: string; body: string }[] = [
+		{
+			id: 'skyrim',
+			title: 'I own Skyrim Special Edition',
+			body: 'A launcher window converts your game and starts it.'
+		},
+		{
+			id: 'synthetic',
+			title: 'I do not have the game',
+			body: 'Terminal only, with a small made-up test world.'
+		}
+	];
+	const PLAY_SOURCE_KEY = 'mudcrab:play-source';
+	let source = $state<Source>('skyrim');
 
-	$effect(() => {
-		void sourceTab;
-		if (!sourceTabList || !sourceTabIndicator) return;
-		const activeBtn = sourceTabList.querySelector<HTMLElement>('[aria-selected="true"]');
-		animateIndicator(sourceTabIndicator, activeBtn, 'x');
+	onMount(() => {
+		const param = new URLSearchParams(location.search).get('source');
+		if (param === 'synthetic' || param === 'skyrim') {
+			source = param;
+			sessionStorage.setItem(PLAY_SOURCE_KEY, param);
+		} else {
+			const saved = sessionStorage.getItem(PLAY_SOURCE_KEY);
+			if (saved === 'synthetic' || saved === 'skyrim') source = saved;
+		}
 	});
+
+	let column = $state<HTMLDivElement>();
+
+	async function selectSource(next: Source) {
+		const moving = column && !prefersReducedMotion();
+		if (moving)
+			await animate(column!, { opacity: 0, y: -10 }, { duration: DURATION.quick, ease: EASE });
+		source = next;
+		sessionStorage.setItem(PLAY_SOURCE_KEY, next);
+		await tick();
+		if (moving)
+			animate(
+				column!,
+				{ opacity: [0, 1], y: [18, 0] },
+				{ duration: DURATION.standard, ease: EASE }
+			);
+		const url = new URL(location.href);
+		if (next === 'synthetic') url.searchParams.set('source', next);
+		else url.searchParams.delete('source');
+		replaceState(url, {});
+	}
 
 	const cloneAndBuild = `git clone https://github.com/Mudcrab-Team/mudcrab.git
 cd mudcrab
@@ -41,436 +85,565 @@ cargo build --release --bin engine --bin launcher`;
 
 	const runLauncher = `cargo run --release -p launcher`;
 
-	const directEngine = `# Start the engine directly on modern_assets (Tamriel 0x3c, cell 0, 0)
-cargo run --release -p engine --bin engine -- --assets modern_assets
+	const directEngine = `# Tamriel (form ID 60), cell (0, 0)
+cargo run --release -p engine \\
+  --bin engine -- \\
+  --assets modern_assets
 
-# Or jump to a specific worldspace and cell grid
-cargo run --release -p engine --bin engine -- --assets modern_assets --worldspace 60 --grid-x 5 --grid-y -2`;
+# A specific worldspace and cell
+cargo run --release -p engine \\
+  --bin engine -- \\
+  --assets modern_assets \\
+  --worldspace 60 \\
+  --grid-x 5 --grid-y -2`;
 
-	const syntheticPipeline = `git clone https://github.com/Mudcrab-Team/mudcrab.git
-cd mudcrab
-cargo run -p dummy-content -- gen Data
-cargo run -p converter --bin converter -- Data modern_assets
-cargo run -p engine --bin engine -- --assets modern_assets --worldspace 1`;
+	type Step = { title: string; body: string; code: string; filename: string };
+	const steps: Step[] = [
+		{
+			title: 'Clone and build',
+			body: 'The first build takes a while.',
+			code: cloneAndBuild,
+			filename: 'Build'
+		},
+		{
+			title: 'Start the launcher',
+			body: 'It finds a Steam install; otherwise drop your Skyrim Data folder onto the window.',
+			code: runLauncher,
+			filename: 'Launch'
+		},
+		{
+			title: 'Convert, then play',
+			body: 'Press Start. The first conversion takes a while. Then press PLAY MUDCRAB.',
+			code: '',
+			filename: ''
+		}
+	];
 
-	const quickProfile = `cargo build --profile quick --bin engine`;
+	const syntheticSteps: Step[] = [
+		{
+			title: 'Clone the repository',
+			body: 'Get the source.',
+			code: `git clone https://github.com/Mudcrab-Team/mudcrab.git
+cd mudcrab`,
+			filename: 'Clone'
+		},
+		{
+			title: 'Generate and convert a synthetic world',
+			body: 'Make a small test game and convert it. Takes a couple of minutes.',
+			code: `cargo run -p dummy-content -- gen Data
+cargo run -p converter --bin converter -- Data modern_assets`,
+			filename: 'Generate and convert'
+		},
+		{
+			title: 'Run the engine',
+			body: 'Keep --worldspace 1: the test game has no Tamriel, the default.',
+			code: `cargo run -p engine --bin engine -- --assets modern_assets --worldspace 1`,
+			filename: 'Run'
+		}
+	];
 
-	const requirements = [
+	type Seg = string | { code: string } | { href: string; text: string };
+	const requirements: {
+		icon: typeof Cpu;
+		title: string;
+		detail: Seg[];
+		group: 'required' | 'platform';
+	}[] = [
 		{
-			title: 'Skyrim Special Edition (or synthetic data)',
-			detail:
-				'A legally owned Steam or GOG copy of Skyrim Special Edition. Its Data folder is about 15 GB and is read only; the converter never writes into it.'
+			icon: Mountain,
+			title: 'Skyrim Special Edition',
+			group: 'required',
+			detail: [
+				'A legally owned copy. Its Data folder, about 15 GB, is only read and never changed.'
+			]
 		},
 		{
-			title: 'Rust via rustup',
-			detail:
-				'rust-toolchain.toml pins the compiler version, and rustup installs it automatically on your first build.'
+			icon: GitBranch,
+			title: 'Git',
+			group: 'required',
+			detail: ['Downloads the source code.']
 		},
 		{
-			title: 'A C and C++ compiler',
-			detail:
-				'Required to compile the bundled SQLite, Luau, and Basis Universal sources: Visual Studio Build Tools on Windows, Xcode Command Line Tools on macOS, or GCC/Clang on Linux.'
+			icon: Terminal,
+			title: 'Rust tools (toolchain)',
+			group: 'required',
+			detail: [
+				'Install with ',
+				{ href: 'https://rustup.rs', text: 'rustup' },
+				'. The right version downloads on the first build.'
+			]
 		},
 		{
-			title: 'A modern desktop GPU',
-			detail:
-				'Vulkan, DirectX 12, or Metal support with the BC block-compression formats used by converted KTX2 textures.'
+			icon: Wrench,
+			title: 'C and C++ compiler',
+			group: 'required',
+			detail: [
+				'Windows: Visual Studio Build Tools. macOS: Xcode Command Line Tools. Linux: GCC or Clang.'
+			]
 		},
 		{
-			title: '20 to 30 GB of free disk space',
-			detail:
-				'The Cargo target directory uses 20 to 30 GB across build profiles, plus space for modern_assets and its <output>.assets-cache.'
+			icon: Monitor,
+			title: 'A modern graphics card',
+			group: 'platform',
+			detail: ['Vulkan, DirectX 12 or Metal, with support for BC compressed textures.']
 		},
 		{
+			icon: HardDrive,
+			title: '20 to 30 GB of free disk',
+			group: 'platform',
+			detail: [
+				'For building the program; your converted game needs more on top. See ',
+				{ href: REQUIREMENTS_URL, text: 'build and conversion requirements' },
+				'.'
+			]
+		},
+		{
+			icon: Cpu,
 			title: 'Linux system libraries',
-			detail:
-				'On Linux, install Bevy audio, windowing, and udev development packages, or run inside devenv shell.'
+			group: 'platform',
+			detail: [
+				'On Linux only, install Bevy ',
+				{
+					href: 'https://github.com/bevyengine/bevy/blob/main/docs/linux_dependencies.md',
+					text: 'system dependencies'
+				},
+				', or with ',
+				{ href: 'https://devenv.sh', text: 'devenv' },
+				' run ',
+				{ code: 'devenv shell' },
+				' to provide them.'
+			]
 		}
 	];
 
-	const troubleshooting = [
+	const options = [
 		{
-			q: 'The launcher did not find my Skyrim Special Edition install',
-			a: 'The launcher auto-detects a standard Steam install. For GOG or custom library paths, drag and drop your Skyrim Data folder directly onto the launcher window before pressing Start.'
+			action: 'Switch between walking and noclip',
+			usage: 'Press V, or run tcl',
+			effect: 'Swaps between walking and flying freely. Also retries walking if it could not start.'
 		},
 		{
-			q: 'The engine started in NOCLIP instead of WALK',
-			a: 'During startup and teleports, WALK waits up to 30 seconds of simulation time for Rapier world collision to finish loading. If placement is blocked or collision times out, the session falls back to NOCLIP and explains why in the overlay. Press V or run tcl in the console to retry WALK.'
+			action: 'Start in another worldspace',
+			usage: '--worldspace <id>',
+			effect: 'Defaults to Tamriel (form ID 60, 0x3c). Use 1 for the synthetic test world.'
 		},
 		{
-			q: 'Debug builds are too slow while testing a change',
-			a: 'The engine is slow in an unoptimized debug build. Run cargo build --profile quick --bin engine to compile an optimized binary into target/quick/ in about 40 seconds without link-time optimization. Use --release whenever you benchmark.'
+			action: 'Start in another cell',
+			usage: '--grid-x <cell> --grid-y <cell>',
+			effect: 'Spawns at those exterior cell coordinates instead of (0, 0).'
 		},
 		{
-			q: 'How can I speed up the first texture conversion?',
-			a: 'Terrain LOD atlases already use the GPU by default. For ordinary source textures, pass --texture-encoder gpu to the converter CLI to encode uncompressed RGB(A) textures on your GPU via wgpu, which cut a full Skyrim SE conversion from 28 minutes 8 seconds to 8 minutes 55 seconds on its author machine.'
+			action: 'Use your Skyrim settings',
+			usage: '--ini <path>',
+			effect:
+				'Reads view distance settings from your Skyrim INI file (uGridsToLoad and distant terrain).'
 		},
 		{
-			q: 'A few assets failed during conversion',
-			a: 'You do not need to reconvert the entire game. Run converter repair-failed to re-convert only failed assets, review repair-report.json, and pass --apply to publish with a rollback journal. See the modding help center for exact commands.'
+			action: 'See every option',
+			usage: '--help',
+			effect: 'Lists every other option, including performance measurement.'
 		}
 	];
+
+	type TSeg = string | { code: string } | { key: string } | { href: string; text: string };
+	const troubleshooting: { id: string; q: string; a: TSeg[] }[] = [
+		{
+			id: 'not-found',
+			q: 'The launcher did not find my Skyrim install',
+			a: [
+				'Automatic detection covers Steam installs. For any other location, drop your Skyrim Data folder onto the launcher window before pressing Start.'
+			]
+		},
+		{
+			id: 'noclip',
+			q: 'The engine started in noclip instead of walking',
+			a: [
+				'At startup the engine waits up to 30 seconds of game time for the ground to load. If it does not, or your starting spot is blocked, you fly freely (noclip) and the screen says why. Press ',
+				{ key: 'V' },
+				' or run ',
+				{ code: 'tcl' },
+				' to retry walking.'
+			]
+		},
+		{
+			id: 'slow-debug',
+			q: 'The engine is slow while I test a code change',
+			a: [
+				'Debug builds are slow. Run ',
+				{ code: 'cargo build --profile quick --bin engine' },
+				' for an optimized build in about 40 seconds instead of 4 to 5 minutes. Use ',
+				{ code: '--release' },
+				' for anything you measure.'
+			]
+		},
+		{
+			id: 'gpu-encoder',
+			q: 'Can conversion go faster?',
+			a: [
+				'Pass ',
+				{ code: '--texture-encoder gpu' },
+				" to the converter to encode textures on your GPU. On the author's machine this cut a full conversion from 28 minutes 8 seconds to 8 minutes 55 seconds. Distant terrain images already use the GPU by default."
+			]
+		},
+		{
+			id: 'repair-failed',
+			q: 'A few assets failed to convert',
+			a: [
+				'You do not need to rebuild the whole pack. The converter ',
+				{ code: 'repair-failed' },
+				' command re-converts only what failed, writes a preview first, and publishes with a rollback journal. See the ',
+				{ href: '/modding', text: 'modding page' },
+				' for the exact commands.'
+			]
+		}
+	];
+
+	const shownRequirements = $derived(
+		requirements.filter((r) => source === 'skyrim' || r.title !== 'Skyrim Special Edition')
+	);
+	const essentialRequirements = $derived(
+		shownRequirements.filter((r) => r.group === 'required').slice(0, 3)
+	);
+	const extraRequirements = $derived(
+		shownRequirements.filter((r) => !essentialRequirements.includes(r))
+	);
 </script>
 
-<svelte:head>
-	<title>Play Mudcrab · Player Setup Guide for Skyrim Special Edition</title>
-	<meta
-		name="description"
-		content="How to build Mudcrab, convert your Skyrim Special Edition Data folder once, and walk Tamriel in Bevy, or test with synthetic data."
-	/>
-</svelte:head>
+{#snippet segs(
+	list: Seg[]
+)}{#each list as seg, i (i)}{#if typeof seg === 'string'}{seg}{:else if 'code' in seg}<code
+				>{seg.code}</code
+			>{:else}<Link href={seg.href} variant="inline" external>{seg.text}</Link
+			>{/if}{/each}{/snippet}
 
-<main class="space-y-16 py-12 sm:py-16">
-	<header class="space-y-6 border-b border-base-300 pb-10">
-		<div use:inscribeReveal={{ immediate: true }} class="max-w-3xl space-y-3">
-			<h1 class="font-display text-[clamp(2.25rem,4.5vw,3.5rem)] font-bold text-base-content">
-				Play Mudcrab
-			</h1>
-			<p class="prose-measure text-base-content/80">
-				Build the launcher and engine from source, convert your Skyrim Special Edition install once,
-				and walk the streaming world in Bevy.
-			</p>
-		</div>
+{#snippet moreNeeds()}
+	<FeatureList>
+		{#each extraRequirements as item (item.title)}
+			<FeatureRow title={item.title}>
+				{#snippet icon()}<item.icon size={20} />{/snippet}
+				<p>{@render segs(item.detail)}</p>
+			</FeatureRow>
+		{/each}
+	</FeatureList>
+{/snippet}
 
-		<div
-			role="status"
-			use:reveal={{ immediate: true, delay: 0.1, y: 14 }}
-			class="alert border border-info/40 bg-base-200 text-base-content"
-		>
-			<Info size={20} class="shrink-0 text-info" aria-hidden="true" />
-			<div class="space-y-1 text-base leading-relaxed">
-				<p class="font-semibold text-base-content">
-					Early development: world exploration works today; RPG gameplay does not yet.
-				</p>
-				<p class="text-base-content/80">
-					The converter handles a full Skyrim SE install and the engine streams exterior cells, PBR
-					terrain, planar-reflective water, and load doors with first-person collision. Quests,
-					combat, menus, and saves are tracked on the
-					<a href="/roadmap" class="link font-medium text-accent">project roadmap</a>. Mudcrab ships
-					no Bethesda assets.
-				</p>
-			</div>
-		</div>
-	</header>
+{#snippet beforeNote()}
+	<div data-probe="before-start-body">
+		<Prose>
+			<p>Mudcrab is built from source, so you need Rust tools (free). Three things come first:</p>
+		</Prose>
+	</div>
+{/snippet}
 
-	<section class="space-y-6" aria-labelledby="prereq-heading">
-		<div use:inscribeReveal class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-			<div class="space-y-2">
-				<h2 id="prereq-heading">Before you start</h2>
-				<p class="prose-measure text-base-content/75">
-					Make sure your machine has these tools and space ready before compiling the workspace.
-				</p>
-			</div>
-			<a
-				href={REQUIREMENTS_URL}
-				target="_blank"
-				rel="noreferrer"
-				class="inline-flex link items-center gap-1.5 text-sm font-medium text-accent link-hover"
-			>
-				<span>Measured build times &amp; disk sizes</span>
-				<ArrowRight size={15} aria-hidden="true" />
-			</a>
-		</div>
+{#snippet skipLauncher()}
+	<div class="space-y-4">
+		<Prose>
+			<p>Start the engine directly on an existing asset pack.</p>
+		</Prose>
+		<CodeBlock code={directEngine} language="bash" filename="Direct engine" />
+	</div>
+{/snippet}
 
-		<div
-			use:staggerReveal={{ y: 18, step: 0.055 }}
-			class="grid gap-6 border-t border-base-300 pt-8 md:grid-cols-2 lg:grid-cols-3"
-		>
-			{#each requirements as item (item.title)}
-				<div
-					use:torchGlow={{ tone: 'frost' }}
-					class="space-y-1.5 rounded-r-box border-l-2 border-base-300 py-1 pr-2 pl-4"
+{#snippet troubleBody(answer: TSeg[])}
+	<Prose>
+		<p>
+			{#each answer as seg, i (i)}{#if typeof seg === 'string'}{seg}{:else if 'code' in seg}<code
+						>{seg.code}</code
+					>{:else if 'key' in seg}<kbd class="kbd">{seg.key}</kbd>{:else}<Link href={seg.href}
+						>{seg.text}</Link
+					>{/if}{/each}
+		</p>
+	</Prose>
+{/snippet}
+
+<Seo
+	title="Get started"
+	description="Build Mudcrab from source, convert your Skyrim Special Edition install once, and walk the world. No copy of Skyrim? Use synthetic data."
+	path="/play"
+/>
+
+<main id="main" tabindex="-1">
+	<PageHero
+		compact
+		fx="torch"
+		title="Get started"
+		image="/images/path-play.webp"
+		position="center 45%"
+		mobilePosition="66% 60%"
+	>
+		<p>Build it, convert your game once, and walk the world.</p>
+	</PageHero>
+
+	<fieldset class="mt-4">
+		<legend class="sr-only">Choose your path</legend>
+		<div class="grid gap-3 md:grid-cols-2 md:gap-4">
+			{#each choices as c (c.id)}
+				<label
+					data-theme="mudcrab"
+					class="choice choice-{c.id} relative isolate flex h-full min-h-14 cursor-pointer items-center gap-3 overflow-hidden bg-base-200/70 px-4 py-2.5 pr-12 text-left text-base-content sm:px-5 sm:pr-12"
 				>
-					<h3 class="text-base-content">{item.title}</h3>
-					<p class="text-base-content/75">{item.detail}</p>
-				</div>
+					<input
+						type="radio"
+						name="source"
+						class="sr-only"
+						checked={source === c.id}
+						onchange={() => selectSource(c.id)}
+					/>
+					<span class="block min-w-0 flex-1">
+						<span class="text-lead block font-semibold text-base-content">
+							{c.title}
+						</span>
+						<span class="text-body block text-base-content/85">{c.body}</span>
+					</span>
+					<span class="choice-tag" aria-hidden="true"></span>
+				</label>
 			{/each}
 		</div>
-	</section>
+		<p class="text-caption mt-2 text-base-content/75">
+			Your choice only changes which commands are shown below.
+		</p>
+	</fieldset>
 
-	<div use:diamondRule class="rule-diamond" aria-hidden="true"><span></span></div>
-
-	<section class="space-y-8" aria-labelledby="setup-heading">
-		<div use:inscribeReveal class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-			<div class="space-y-2">
-				<h2 id="setup-heading">Build, convert, and launch</h2>
-				<p class="prose-measure text-base-content/75">
-					Use your Skyrim Special Edition install, or switch to the synthetic data fixture if you do
-					not have the game installed.
-				</p>
-			</div>
-
-			<div
-				bind:this={sourceTabList}
-				role="tablist"
-				aria-label="Data source"
-				class="relative tabs-box tabs bg-base-200 p-1"
-			>
-				<span
-					bind:this={sourceTabIndicator}
-					aria-hidden="true"
-					class="pointer-events-none absolute top-1 bottom-1 left-0 rounded-field bg-secondary opacity-0"
-				></span>
-				<button
-					type="button"
-					role="tab"
-					id="tab-skyrim-install"
-					aria-selected={sourceTab === 'skyrim'}
-					class="tab relative z-10 text-sm font-semibold transition-colors duration-150 {sourceTab ===
-					'skyrim'
-						? 'text-secondary-content'
-						: 'text-base-content/80'}"
-					onclick={() => (sourceTab = 'skyrim')}
-				>
-					Skyrim SE install
-				</button>
-				<button
-					type="button"
-					role="tab"
-					id="tab-synthetic-data"
-					aria-selected={sourceTab === 'synthetic'}
-					class="tab relative z-10 text-sm font-semibold transition-colors duration-150 {sourceTab ===
-					'synthetic'
-						? 'text-secondary-content'
-						: 'text-base-content/80'}"
-					onclick={() => (sourceTab = 'synthetic')}
-				>
-					No Skyrim? Synthetic data
-				</button>
-			</div>
-		</div>
-
-		{#key sourceTab}
-			<div use:panelEnter={{ x: sourceTab === 'skyrim' ? -12 : 12, y: 6 }}>
-				{#if sourceTab === 'skyrim'}
-					<ol
-						use:staggerReveal={{ immediate: true, y: 14, step: 0.08 }}
-						class="list-none space-y-10 p-0"
-					>
-						<li class="grid gap-6 border-t border-base-300 pt-8 lg:grid-cols-12">
-							<div class="space-y-2 lg:col-span-5">
-								<h3>Clone the repository and build release binaries</h3>
-								<p class="text-base-content/75">
-									The launcher starts the engine binary built next to it, so compile both with the
-									same <code class="text-accent">--release</code> profile. The first build compiles Bevy
-									and bundled C/C++ libraries.
-								</p>
-							</div>
-							<div class="min-w-0 lg:col-span-7">
-								<CodeBlock code={cloneAndBuild} language="bash" filename="Terminal" />
-							</div>
-						</li>
-
-						<li class="grid gap-6 border-t border-base-300 pt-8 lg:grid-cols-12">
-							<div class="space-y-2 lg:col-span-5">
-								<h3>Open the desktop launcher and select your Data folder</h3>
-								<p class="text-base-content/75">
-									The launcher automatically finds a Steam install of Skyrim SE. If yours is
-									elsewhere, drop your Skyrim <code class="text-accent">Data</code> folder onto the
-									window. Output defaults to <code class="text-accent">modern_assets</code>.
-								</p>
-							</div>
-							<div class="min-w-0 lg:col-span-7">
-								<CodeBlock code={runLauncher} language="bash" filename="Start launcher" />
-							</div>
-						</li>
-
-						<li class="grid gap-6 border-t border-base-300 pt-8 lg:grid-cols-12">
-							<div class="space-y-2 lg:col-span-5">
-								<h3>Convert once, then press PLAY MUDCRAB</h3>
-								<p class="text-base-content/75">
-									Press <strong>Start</strong> in the launcher to run the converter. A first
-									conversion takes a while; subsequent runs reuse unchanged files via
-									<code class="text-accent">conversion-manifest.json</code>. When it finishes, press
-									<strong>PLAY MUDCRAB</strong>, or launch the engine directly from the command
-									line.
-								</p>
-							</div>
-							<div class="min-w-0 lg:col-span-7">
-								<CodeBlock code={directEngine} language="bash" filename="Direct engine launch" />
-							</div>
-						</li>
-					</ol>
-				{:else}
-					<div class="grid gap-6 border-t border-base-300 pt-8 lg:grid-cols-12">
-						<div class="space-y-3 lg:col-span-5">
-							<h3>Generate and walk a legal synthetic world</h3>
-							<p class="text-base-content/75">
-								The <code class="text-accent">dummy-content</code> crate generates a small
-								deterministic game fixture containing no copyrighted content. Its worldspace is form
-								ID <code class="text-accent">1</code> (the engine defaults to Skyrim Tamriel, so
-								pass
-								<code class="text-accent">--worldspace 1</code>).
-							</p>
-						</div>
-						<div class="min-w-0 lg:col-span-7">
-							<CodeBlock
-								code={syntheticPipeline}
-								language="bash"
-								filename="Synthetic data pipeline"
-							/>
-						</div>
-					</div>
-				{/if}
-			</div>
-		{/key}
-	</section>
-
-	<section class="space-y-6 border-t border-base-300 pt-14" aria-labelledby="controls-heading">
-		<div use:inscribeReveal class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-			<div class="space-y-2">
-				<h2 id="controls-heading">Once you are in the world</h2>
-				<p class="prose-measure text-base-content/75">
-					Interactive sessions start in first-person WALK mode with the player collision capsule
-					active.
-				</p>
-			</div>
-			<a
-				href={ENGINE_GUIDE_URL}
-				target="_blank"
-				rel="noreferrer"
-				class="inline-flex link items-center gap-1.5 text-sm font-medium text-accent link-hover"
-			>
-				<span>Full engine guide on GitHub</span>
-				<ArrowRight size={15} aria-hidden="true" />
-			</a>
-		</div>
-
-		<div
-			use:reveal={{ y: 16 }}
-			class="overflow-x-auto rounded-box border border-base-300 bg-base-200/60"
-		>
-			<table class="table">
-				<thead>
-					<tr class="border-b border-base-300 text-sm text-base-content">
-						<th>Action or flag</th>
-						<th>How to use it</th>
-						<th>Behavior</th>
-					</tr>
-				</thead>
-				<tbody use:staggerReveal={{ y: 10, step: 0.05 }} class="text-sm">
-					<tr>
-						<td class="font-semibold text-base-content">Toggle WALK / NOCLIP</td>
-						<td>
-							Press <kbd class="kbd kbd-sm">V</kbd> or run <code class="text-accent">tcl</code>
-						</td>
-						<td class="text-base-content/80">
-							Cancels a startup collision hold, switches between Rapier capsule physics and free
-							camera flight, or retries WALK placement.
-						</td>
-					</tr>
-					<tr>
-						<td class="font-semibold text-base-content">Choose starting worldspace</td>
-						<td><code class="text-accent">--worldspace &lt;id&gt;</code></td>
-						<td class="text-base-content/80">
-							Defaults to Skyrim Tamriel (<code class="text-accent">0x3c</code>). Use
-							<code class="text-accent">1</code> for the synthetic dummy-content fixture.
-						</td>
-					</tr>
-					<tr>
-						<td class="font-semibold text-base-content">Choose starting exterior cell</td>
-						<td><code class="text-accent">--grid-x &lt;cell&gt; --grid-y &lt;cell&gt;</code></td>
-						<td class="text-base-content/80">
-							Spawns at the specified exterior cell coordinates instead of cell (0, 0).
-						</td>
-					</tr>
-					<tr>
-						<td class="font-semibold text-base-content">Streaming radius &amp; Skyrim INI</td>
-						<td>
-							<code class="text-accent">--stream-radius &lt;n&gt;</code> /
-							<code class="text-accent">--ini &lt;path&gt;</code>
-						</td>
-						<td class="text-base-content/80">
-							Controls active cell streaming distance or reads Skyrim INI settings for
-							<code class="text-accent">uGridsToLoad</code> and terrain LOD distances.
-						</td>
-					</tr>
-					<tr>
-						<td class="font-semibold text-base-content">Fast iteration build</td>
-						<td><code class="text-accent">{quickProfile}</code></td>
-						<td class="text-base-content/80">
-							Builds an optimized binary into <code class="text-accent">target/quick/</code> without link-time
-							optimization in about 40 seconds for quick local testing.
-						</td>
-					</tr>
-				</tbody>
-			</table>
-		</div>
-	</section>
-
-	<section class="space-y-6 border-t border-base-300 pt-14" aria-labelledby="trouble-heading">
-		<div class="grid gap-10 lg:grid-cols-12">
-			<div use:inscribeReveal class="space-y-4 lg:col-span-4">
-				<h2 id="trouble-heading">Troubleshooting</h2>
-				<p class="text-base-content/75">
-					Common questions when building, detecting Skyrim, or starting a world session.
-				</p>
-				<div class="space-y-3 pt-2">
-					<a
-						href={DISCORD_URL}
-						target="_blank"
-						rel="noreferrer"
-						use:tactile
-						class="btn gap-2 font-semibold btn-primary"
-					>
-						<DiscordIcon size={17} />
-						<span>Ask in Discord</span>
-					</a>
-					<div class="flex flex-col gap-1.5 pt-1 text-sm">
-						<a href="/modding" class="link text-accent link-hover">
-							Converting a Mod Organizer 2 profile? Open the modding center
-						</a>
-						<a
-							href={CONVERTER_GUIDE_URL}
-							target="_blank"
-							rel="noreferrer"
-							class="link text-base-content/75 link-hover"
-						>
-							Converter CLI reference on GitHub
-						</a>
-						<a
-							href={ISSUES_URL}
-							target="_blank"
-							rel="noreferrer"
-							class="link text-base-content/75 link-hover"
-						>
-							Search or report an issue
-						</a>
-					</div>
-				</div>
-			</div>
-
-			<div use:staggerReveal={{ y: 14, step: 0.06 }} class="space-y-3 lg:col-span-8">
-				{#each troubleshooting as item, idx (item.q)}
-					{@const isOpen = openTroubleIndex === idx}
-					<div
-						class="rounded-box border bg-base-200/60 transition-colors duration-200 {isOpen
-							? 'border-primary/50'
-							: 'border-base-300'}"
-					>
-						<button
-							type="button"
-							aria-expanded={isOpen}
-							onclick={() => (openTroubleIndex = isOpen ? null : idx)}
-							class="flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-semibold text-base-content"
-						>
-							<span>{item.q}</span>
-							<ChevronDown
-								size={18}
+	<div class="mt-6 space-y-6">
+		{#snippet stepList(items: Step[])}
+			<ol class="quest-rail list-none space-y-6 p-0 sm:space-y-8">
+				{#each items as step, i (step.title)}
+					<li use:reveal={{ y: 12, duration: 0.26 }} class="grid gap-3">
+						<div class="flex gap-4">
+							<span
+								class="diamond-marker mt-1 mr-1 !h-8 !w-8 !border-(--route) !bg-base-200"
 								aria-hidden="true"
-								class="shrink-0 text-base-content/65 transition-transform duration-200 {isOpen
-									? 'rotate-180 text-primary'
-									: ''}"
-							/>
-						</button>
-						{#if isOpen}
-							<div use:disclosure class="px-5 pb-5 text-base leading-relaxed text-base-content/80">
-								<p>{item.a}</p>
+							>
+								<span>{i + 1}</span>
+							</span>
+							<div>
+								<h3 class="text-h3 text-base-content">{step.title}</h3>
+								<p class="text-body mt-1">
+									{step.body}
+									{#if step.title === 'Start the launcher'}
+										For Mod Organizer 2, see <Link href={resolve('/modding')} variant="inline"
+											>modding</Link
+										>.
+									{/if}
+								</p>
+							</div>
+						</div>
+						{#if step.code}
+							<div class="min-w-0 sm:pl-16">
+								<CodeBlock code={step.code} language="bash" filename={step.filename} />
 							</div>
 						{/if}
-					</div>
+					</li>
 				{/each}
+			</ol>
+		{/snippet}
+		<div use:holdHeight={source} class="min-w-0">
+			<div bind:this={column}>
+				<Section id="install" heading="Install and run" wrap={false}>
+					<p class="text-body mb-4 text-base-content/90">
+						Mudcrab is not playable as a full game yet:
+						<Link href={resolve('/roadmap')} variant="inline" arrow>see what is planned</Link>.
+					</p>
+					<Accordion
+						defaultValue="before"
+						items={[
+							{
+								value: 'before',
+								title: 'Before you start',
+								subtitle: `${source === 'skyrim' ? 'Skyrim SE, ' : ''}Git, Rust tools and a C/C++ compiler`,
+								snippet: beforeNote,
+								probe: 'before-start'
+							}
+						]}
+					/>
+
+					<ul
+						use:staggerReveal={{ selector: 'li', y: 12, scale: 1, step: 0.06, duration: 0.26 }}
+						class="m-0 mt-6 grid list-none grid-cols-1 divide-y divide-base-300 border-y border-secondary/40 p-0 sm:grid-cols-3 sm:gap-4 sm:divide-y-0 sm:border-y-0"
+						data-testid="prerequisite-cards"
+					>
+						{#each essentialRequirements as item (item.title)}
+							<li
+								class="flex items-start gap-3 py-3 sm:h-full sm:rounded-[var(--radius-md)] sm:border sm:border-secondary/40 sm:bg-base-200/70 sm:p-5"
+							>
+								<span class="mt-0.5 shrink-0 text-primary" aria-hidden="true">
+									<item.icon size={20} />
+								</span>
+								<div class="min-w-0">
+									<h3 class="text-h3 font-semibold text-base-content">{item.title}</h3>
+									<p class="text-body mt-0.5 break-words text-base-content/90 sm:mt-1">
+										{@render segs(item.detail)}
+									</p>
+								</div>
+							</li>
+						{/each}
+					</ul>
+
+					<div class="mt-4">
+						<Accordion
+							items={[{ value: 'more', title: 'More requirements', snippet: moreNeeds }]}
+						/>
+					</div>
+
+					<div class="route route-{source} mt-8">
+						<div data-testid="commands-skyrim" hidden={source !== 'skyrim'}>
+							{@render stepList(steps)}
+							<div use:reveal={{ y: 12, duration: 0.26 }} class="mt-6">
+								<Accordion
+									items={[{ value: 'skip', title: 'Skip the launcher', snippet: skipLauncher }]}
+								/>
+							</div>
+						</div>
+						<div data-testid="commands-synthetic" hidden={source !== 'synthetic'}>
+							{@render stepList(syntheticSteps)}
+						</div>
+					</div>
+				</Section>
+
+				<Section id="controls" heading="In the world" wrap={false}>
+					<div class="space-y-6">
+						<div use:reveal={{ y: 12, duration: 0.26 }}>
+							<Prose>
+								<p>
+									You start on foot, in first person. Press <kbd class="kbd">V</kbd> to switch between
+									walking and flying.
+								</p>
+							</Prose>
+						</div>
+
+						<div
+							use:staggerReveal={{ selector: 'li', y: 12, scale: 1, step: 0.06, duration: 0.26 }}
+						>
+							<FeatureList columns={2} class="md:grid-cols-1 lg:grid-cols-2">
+								{#each options as row (row.action)}
+									<FeatureRow title={row.action} body={row.effect}>
+										{#snippet meta()}
+											<code
+												class="text-caption rounded-[var(--radius-sm)] border border-base-300 bg-base-200 px-2 py-0.5 text-base-content"
+												>{row.usage}</code
+											>
+										{/snippet}
+									</FeatureRow>
+								{/each}
+							</FeatureList>
+						</div>
+
+						<div use:reveal={{ y: 12, duration: 0.26 }}>
+							<Link href={ENGINE_GUIDE_URL} external>Engine guide</Link>
+						</div>
+					</div>
+				</Section>
+
+				<Section id="trouble" heading="Troubleshooting" wrap={false} class="pb-0">
+					<div
+						use:staggerReveal={{ selector: '.accordion-item', y: 12, step: 0.06, duration: 0.26 }}
+						class="space-y-6"
+					>
+						<Accordion
+							type="multiple"
+							items={troubleshooting.map((item) => ({
+								value: item.id,
+								title: item.q
+							}))}
+						>
+							{#snippet contentSnippet(item)}
+								{@const entry = troubleshooting.find((t) => t.id === item.value)}
+								{#if entry}
+									{@render troubleBody(entry.a)}
+								{/if}
+							{/snippet}
+						</Accordion>
+						<div use:reveal={{ y: 12, duration: 0.26 }} class="flex flex-wrap items-center gap-6">
+							<Button href={DISCORD_URL} target="_blank" variant="primary">Ask on Discord</Button>
+						</div>
+						<p use:reveal={{ y: 12, duration: 0.26 }} class="text-body">
+							Report a problem: <Link href={ISSUES_URL} external>issue tracker</Link> or
+							<Link href="/feedback">feedback form</Link>.
+						</p>
+					</div>
+				</Section>
 			</div>
 		</div>
-	</section>
+	</div>
 </main>
+
+<style>
+	.choice {
+		border: 1px solid color-mix(in oklab, var(--color-secondary) 45%, transparent);
+		border-radius: var(--radius-sm);
+		transition:
+			scale 130ms var(--ease-standard),
+			translate 160ms var(--ease-standard),
+			box-shadow 220ms var(--ease-standard),
+			border-color 220ms var(--ease-standard);
+	}
+	.choice-skyrim {
+		--route: var(--color-primary);
+	}
+	.choice-synthetic {
+		--route: var(--color-info);
+	}
+	@media (hover: hover) {
+		.choice:hover {
+			translate: 0 -2px;
+		}
+	}
+	.choice:active {
+		translate: 0 1px;
+		scale: 0.975;
+		box-shadow: inset 0 4px 18px rgb(0 0 0 / 0.65);
+	}
+	.choice:has(input:checked) {
+		border-color: var(--color-primary);
+	}
+	.choice-tag {
+		position: absolute;
+		top: 0.75rem;
+		right: 0.85rem;
+		display: grid;
+		place-items: center;
+		width: 1.5rem;
+		height: 1.5rem;
+		border: 2px solid color-mix(in oklab, var(--color-primary) 65%, transparent);
+		border-radius: var(--radius-pill);
+	}
+	.choice-tag::after {
+		content: '';
+		width: 0.45rem;
+		height: 0.45rem;
+		border-radius: var(--radius-pill);
+		background: color-mix(in oklab, var(--color-primary) 55%, transparent);
+	}
+	.choice:has(input:checked) .choice-tag {
+		background: var(--color-primary);
+		border-color: var(--color-primary);
+	}
+	.choice:has(input:checked) .choice-tag::after {
+		width: 0.35rem;
+		height: 0.65rem;
+		margin-top: -0.15rem;
+		border-radius: 0;
+		background: transparent;
+		border: solid #080c12;
+		border-width: 0 2px 2px 0;
+		rotate: 45deg;
+	}
+	.choice:has(input:focus-visible) {
+		outline: 2px solid var(--color-primary);
+		outline-offset: 4px;
+	}
+	.route-skyrim {
+		--route: var(--color-primary);
+	}
+	.route-synthetic {
+		--route: var(--color-info);
+	}
+	.route .quest-rail::before {
+		background: linear-gradient(var(--route), transparent);
+	}
+	@media (max-width: 639px) {
+		.route .quest-rail::before {
+			display: none;
+		}
+	}
+</style>

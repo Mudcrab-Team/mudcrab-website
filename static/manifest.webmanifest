@@ -1,0 +1,29 @@
+{
+	"name": "Mudcrab",
+	"short_name": "Mudcrab",
+	"description": "Mudcrab is an open-source engine reimplementation for Skyrim Special Edition, written in Rust on Bevy. Convert your game once into modern formats and walk the world on a modern engine.",
+	"start_url": "/",
+	"scope": "/",
+	"display": "standalone",
+	"background_color": "#080c12",
+	"theme_color": "#080c12",
+	"categories": ["games", "utilities"],
+	"icons": [
+		{
+			"src": "/icons/icon-192.png",
+			"sizes": "192x192",
+			"type": "image/png"
+		},
+		{
+			"src": "/icons/icon-512.png",
+			"sizes": "512x512",
+			"type": "image/png"
+		},
+		{
+			"src": "/icons/icon-maskable-512.png",
+			"sizes": "512x512",
+			"type": "image/png",
+			"purpose": "maskable"
+		}
+	]
+}

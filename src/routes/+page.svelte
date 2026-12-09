@@ -1,427 +1,428 @@
 <script lang="ts">
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
-	import Check from '@lucide/svelte/icons/check';
-	import ChevronDown from '@lucide/svelte/icons/chevron-down';
-	import Clock from '@lucide/svelte/icons/clock';
+	import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right';
+	import Camera from '@lucide/svelte/icons/camera';
+	import DoorOpen from '@lucide/svelte/icons/door-open';
+	import Footprints from '@lucide/svelte/icons/footprints';
+	import Hammer from '@lucide/svelte/icons/hammer';
+	import Layers from '@lucide/svelte/icons/layers';
+	import Play from '@lucide/svelte/icons/play';
+	import { resolve } from '$app/paths';
+	import { reveal, staggerReveal } from '$lib/motion';
 	import {
-		diamondRule,
-		disclosure,
-		inscribeReveal,
-		reveal,
-		staggerReveal,
-		tactile,
-		torchGlow
-	} from '$lib/motion';
-	import { CONTRIBUTING_URL, DISCORD_URL, GITHUB_URL, ISSUES_URL } from '$lib/site';
+		CONTRIBUTING_URL,
+		DISCORD_URL,
+		GITHUB_URL,
+		INSTAGRAM_URL,
+		YOUTUBE_URL
+	} from '$lib/site';
+	import Badge from '../components/Badge.svelte';
+	import Button from '../components/Button.svelte';
+	import Card from '../components/Card.svelte';
+	import FeatureList from '../components/FeatureList.svelte';
+	import FeatureRow from '../components/FeatureRow.svelte';
+	import Figure from '../components/Figure.svelte';
 	import Hero from '../components/Hero.svelte';
+	import Link from '../components/Link.svelte';
+	import Prose from '../components/Prose.svelte';
+	import Section from '../components/Section.svelte';
+	import Seo from '../components/Seo.svelte';
+	import SectionHeader from '../components/SectionHeader.svelte';
 	import DiscordIcon from '../components/icons/DiscordIcon.svelte';
+	import GithubIcon from '../components/icons/GithubIcon.svelte';
 
-	let openFaqIndex = $state<number | null>(0);
-
-	const worksNow = [
-		'Full Skyrim Special Edition offline conversion: plugins to SQLite, meshes to glTF 2.0, textures to KTX2, and Papyrus bytecode to Luau.',
-		'Continuous exterior cell streaming around the player from an R-tree spatial index, with load doors that fade through black.',
-		'Multi-layer PBR terrain and planar-reflective water, with camera-relative world coordinates.',
-		'First-person walking with Rapier 3D collision and a V or tcl noclip fallback.',
-		'Read-only Mod Organizer 2 profile overlays converted in place on top of your Data folder.',
-		'Optional wgpu GPU texture encoding, GPU terrain LOD atlases by default, and incremental repair-failed runs with a rollback journal.',
-		'Synthetic game data from dummy-content so contributors can test the full pipeline without owning Skyrim.'
+	const showcase = [
+		{
+			src: '/images/showcase-02.webp',
+			pr: 1011,
+			caption: 'A thatched roof, pine trees and snowy mountains on a bright day',
+			alt: 'A thatched roof in the foreground, with pine trees and snowy mountains behind.'
+		},
+		{
+			src: '/images/showcase-04.webp',
+			pr: 1110,
+			caption: 'Whiterun at dusk, with warm window lights',
+			alt: 'Whiterun from the air at dusk, with warm window lights under a brown-pink sky.'
+		}
 	];
 
-	const comingNext = [
-		'Isolated crates/scripting Luau JIT runtime with async HTTP and WebSocket APIs, .d.lua editor types, and Scaleform .gfx to Bevy 0.19 bsn! UI.',
-		'Rapier 3D Havok .hkx colliders, glTF skeletal animation blending, combat systems, quests, inventory, and sub-second save snapshots.',
-		'Hardware ray-traced global illumination, DLSS 3 and FSR 3 frame generation, co-op multiplayer, Android ARM64, WebGPU, and OpenXR VR.'
+	const principles = [
+		{
+			title: 'Plays like the original',
+			body: 'The goal is full 1:1 parity, so the game looks, plays and feels like the Skyrim you know. That target comes before anything else.'
+		},
+		{
+			title: 'Enhancements stay optional',
+			body: "Features built on Bevy's modern renderer install like any other mod. Leave them out for the original experience. Ray-traced lighting is planned for Phase 5."
+		},
+		{
+			title: 'Your mods come with you',
+			body: 'Mods that do not need SKSE (the Skyrim Script Extender) are supported. SKSE plugins are not supported yet; broader support will be explored after release.'
+		}
 	];
 
-	const phases = [
+	const worksToday = [
+		{
+			icon: Hammer,
+			title: 'Convert your install',
+			detail:
+				'Models become glTF (open 3D models), textures become KTX2 (compressed GPU textures), scripts become Luau, and game data a SQLite database. Your original files stay untouched.'
+		},
+		{
+			icon: Footprints,
+			title: 'Walk the world',
+			detail: 'First person with collision, the open world streaming around you.'
+		},
+		{
+			icon: DoorOpen,
+			title: 'Pass through doors',
+			detail: 'Load doors fade through black while the destination loads.'
+		},
+		{
+			icon: Layers,
+			title: 'Bring a mod profile',
+			detail: 'A Mod Organizer 2 profile is overlaid on your Data folder, in place.'
+		}
+	];
+
+	type PhaseState = 'acceptance' | 'planned';
+	const phases: { name: string; summary: string; state: PhaseState }[] = [
 		{
 			name: 'Asset modernization pipeline',
-			detail:
-				'Convert .esm, .bsa, .nif, .dds, and .pex into SQLite, glTF 2.0, KTX2, and Luau with incremental repair.',
-			active: true
+			summary: 'Convert every Skyrim SE format into modern equivalents.',
+			state: 'acceptance'
 		},
 		{
-			name: 'Core engine and Vercidium renderer',
-			detail: 'Stream Tamriel cells via an R-tree index with batched indirect draw calls on Bevy.',
-			active: true
+			name: 'Core engine and renderer',
+			summary: 'Stream the world and draw static geometry efficiently on Bevy.',
+			state: 'acceptance'
 		},
 		{
-			name: 'Luau runtime, bsn! UI, and launcher',
-			detail:
-				'Run sandboxed Luau scripts, transpile Flash menus to Bevy UI, and ship the setup wizard.',
-			active: false
+			name: 'Scripting, UI and launcher',
+			summary: 'Sandboxed Luau, native Bevy menus, and a setup wizard.',
+			state: 'planned'
 		},
 		{
-			name: 'Gameplay, physics, and persistence',
-			detail: 'Complete Rapier 3D physics, animation blending, combat, and save-state snapshots.',
-			active: false
+			name: 'Gameplay, physics and saves',
+			summary: 'Animation blending, combat, quests, and save-state snapshots.',
+			state: 'planned'
 		},
 		{
-			name: 'Ray tracing, VR, and co-op',
-			detail:
-				'Add ray-traced lighting, DLSS and FSR3 frame generation, co-op multiplayer, Android ARM64, and OpenXR VR.',
-			active: false
+			name: 'Ray tracing, platforms and co-op',
+			summary: 'Ray-traced lighting, co-op multiplayer, Android and OpenXR VR.',
+			state: 'planned'
 		}
 	];
 
-	const pipeline = [
+	const roads = [
 		{
-			title: 'Skyrim SE Data and MO2',
-			detail:
-				'Read-only .esm, .esp, and .esl plugins, BSA/BA2 archives, NIF meshes, DDS textures, PEX scripts, and optional MO2 profile overlays.'
+			href: '/play' as const,
+			title: 'Set out on foot',
+			body: 'Convert your Skyrim install once, then explore it in first person.',
+			action: 'Get started'
 		},
 		{
-			title: 'Offline converter',
-			detail:
-				'Parses records, resolves load-order overrides, and encodes meshes and textures on CPU or GPU.'
-		},
-		{
-			title: 'Modern asset pack',
-			detail:
-				'A SQLite world database, glTF 2.0 models, KTX2 textures, transpiled Luau scripts, and conversion-manifest.json.'
-		},
-		{
-			title: 'Bevy engine runtime',
-			detail:
-				'Streams cells around the camera and draws static geometry in compact indirect batches.'
-		}
-	];
-
-	const faqs = [
-		{
-			q: 'Is Skyrim playable as a full game in Mudcrab today?',
-			a: 'Not yet. Mudcrab is in early development: the converter handles a full Skyrim Special Edition install and the engine streams the converted world for you to walk through. Quests, combat, menus, and saves are planned in Phases 3 and 4.'
-		},
-		{
-			q: 'Do I need a legally owned copy of Skyrim Special Edition?',
-			a: 'Yes. Mudcrab distributes no Bethesda textures, meshes, audio, or plugins. Point the launcher at your Steam or GOG Skyrim Special Edition folder, or generate synthetic test data with dummy-content if you want to contribute without owning the game.'
-		},
-		{
-			q: 'Which Skyrim mods work with Mudcrab?',
-			a: 'Mudcrab supports mods that do not require SKSE. The converter reads Mod Organizer 2 profiles in place, layers plugin records into SQLite by load order, converts loose NIF and DDS files, and transpiles Papyrus bytecode to Luau. Broader SKSE support will be explored after release.'
-		},
-		{
-			q: 'How long does asset conversion take?',
-			a: 'The desktop default preserves native BC1 to BC7 blocks where possible, and an optional wgpu GPU encoder cut a full Skyrim SE conversion from 28 minutes 8 seconds to 8 minutes 55 seconds on its author machine. Later runs reuse unchanged assets through conversion-manifest.json.'
+			href: '/modding' as const,
+			title: 'Bring your load order',
+			body: 'Convert a Mod Organizer 2 profile in place, check format support, and repair failed assets without rebuilding the world.',
+			action: 'Modding guide'
 		}
 	];
 </script>
 
-<svelte:head>
-	<title>Mudcrab · Open-Source Rust and Bevy Engine for Skyrim Special Edition</title>
-	<meta
-		name="description"
-		content="Mudcrab is an open-source Rust and Bevy engine reimplementation for Skyrim Special Edition. Convert your install once, walk the streaming world, or build mods with MO2 and Luau."
-	/>
-</svelte:head>
+<Seo
+	title="Mudcrab · An open-source engine for Skyrim Special Edition"
+	description="Mudcrab is an open-source engine reimplementation for Skyrim Special Edition, written in Rust on Bevy. Convert your game once into modern formats and walk the world on a modern engine."
+	path="/"
+/>
 
-<Hero />
+<main id="main" tabindex="-1">
+	<Hero />
 
-<main class="mx-auto max-w-[var(--content-wide)] px-4 sm:px-6 lg:px-8">
-	<section id="paths" class="scroll-mt-20 py-16 sm:py-24" aria-labelledby="paths-heading">
-		<div use:inscribeReveal class="max-w-2xl space-y-3">
-			<h2 id="paths-heading">Start as a player or a modder</h2>
-			<p class="prose-measure text-base-content/75">
-				Pick the guide that fits what you came to do. Both paths use the same offline converter and
-				keep your original Skyrim Data folder untouched.
-			</p>
-		</div>
-
-		<div
-			use:staggerReveal={{ y: 26, scale: 0.98, step: 0.11 }}
-			class="mt-10 grid gap-8 lg:grid-cols-2"
-		>
-			<a
-				id="path-card-play"
-				href="/play"
-				use:tactile={{ hoverY: -4, pressScale: 0.99 }}
-				use:torchGlow={{ tone: 'ember' }}
-				class="group flex flex-col overflow-hidden rounded-box border border-base-300 bg-base-200 no-underline transition-colors duration-200 ease-out hover:border-secondary"
-			>
-				<div class="relative aspect-[16/10] w-full overflow-hidden bg-base-300">
-					<img
-						src="/images/path-play.webp"
-						alt="A lone traveler carrying a warm torch along a snowy stone road toward a Nordic watchtower"
-						width="1200"
-						height="896"
+	<Section
+		id="engine"
+		heading="Showcase"
+		lead="Real frames from the Mudcrab engine, taken from the project's pull requests."
+	>
+		<div class="grid gap-6 sm:grid-cols-2">
+			{#each showcase as shot, i (shot.src)}
+				<div use:reveal={{ y: 24, delay: i * 0.06 }}>
+					<Figure
+						src={shot.src}
+						alt={shot.alt}
+						width="1600"
+						height="900"
+						aspect="16/9"
 						loading="lazy"
-						class="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
-					/>
-				</div>
-				<div class="flex flex-1 flex-col justify-between gap-6 p-6 sm:p-8">
-					<div class="space-y-3">
-						<h3 class="font-display text-2xl font-bold text-base-content">
-							Walk a converted Skyrim today
-						</h3>
-						<p class="text-base-content/80">
-							Point the launcher at your Steam or GOG install, convert once, and explore the
-							streaming world with first-person collision. No Skyrim copy? Generate synthetic data
-							in a couple of minutes.
-						</p>
-						<ul class="space-y-1.5 pt-2 text-base-content/75">
-							<li>Requires Rust, a C/C++ compiler, and 20 to 30 GB of disk space</li>
-							<li>Vulkan, DirectX 12, or Metal GPU with BC texture support</li>
-							<li>Step-by-step launcher commands, controls, and troubleshooting</li>
-						</ul>
-					</div>
-					<span class="inline-flex items-center gap-2 font-semibold text-accent">
-						<span>Open the player setup guide</span>
-						<ArrowRight
-							size={17}
-							aria-hidden="true"
-							class="transition-transform duration-150 ease-out group-hover:translate-x-1"
-						/>
-					</span>
-				</div>
-			</a>
-
-			<a
-				id="path-card-mod"
-				href="/modding"
-				use:tactile={{ hoverY: -4, pressScale: 0.99 }}
-				use:torchGlow={{ tone: 'frost' }}
-				class="group flex flex-col overflow-hidden rounded-box border border-base-300 bg-base-200 no-underline transition-colors duration-200 ease-out hover:border-secondary"
-			>
-				<div class="relative aspect-[16/10] w-full overflow-hidden bg-base-300">
-					<img
-						src="/images/path-mod.webp"
-						alt="A Nordic stone workshop at night with parchment schematics on a wooden bench and warm forge embers"
-						width="1200"
-						height="896"
-						loading="lazy"
-						class="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
-					/>
-				</div>
-				<div class="flex flex-1 flex-col justify-between gap-6 p-6 sm:p-8">
-					<div class="space-y-3">
-						<h3 class="font-display text-2xl font-bold text-base-content">
-							Bring your load order or script in Luau
-						</h3>
-						<p class="text-base-content/80">
-							Convert Mod Organizer 2 profiles in place, inspect how records layer in SQLite, repair
-							failed assets without rebuilding the world, and write sandboxed Luau scripts.
-						</p>
-						<ul class="space-y-1.5 pt-2 text-base-content/75">
-							<li>Format reference for .esm, .bsa, .nif, .dds, .pex, and Scaleform UI</li>
-							<li>CLI recipes for MO2 overlays, GPU encoding, and repair-failed</li>
-							<li>Luau async HTTP examples and Bevy bsn! UI widget trees</li>
-						</ul>
-					</div>
-					<span class="inline-flex items-center gap-2 font-semibold text-accent">
-						<span>Open the modding help center</span>
-						<ArrowRight
-							size={17}
-							aria-hidden="true"
-							class="transition-transform duration-150 ease-out group-hover:translate-x-1"
-						/>
-					</span>
-				</div>
-			</a>
-		</div>
-	</section>
-
-	<div use:diamondRule class="rule-diamond" aria-hidden="true"><span></span></div>
-
-	<section class="py-16 sm:py-24" aria-labelledby="pipeline-heading">
-		<div class="grid gap-12 lg:grid-cols-12 lg:items-start">
-			<div use:inscribeReveal class="space-y-4 lg:col-span-5">
-				<h2 id="pipeline-heading">Convert once, stream modern formats</h2>
-				<p class="prose-measure text-base-content/80">
-					Inspired by engine reimplementations like OpenMW, Mudcrab is built from the ground up for
-					1:1 parity with Skyrim Special Edition. The converter does the heavy work offline so the
-					Bevy runtime only reads formats a modern GPU and database understand directly.
-				</p>
-				<p class="prose-measure text-base-content/75">
-					On top of 1:1 parity, Mudcrab adds optional enhancements built on Bevy's modern engine
-					features. Install them like any other mod, or leave them out for the original experience.
-				</p>
-				<p class="text-sm text-base-content/70">
-					Workspace crates: <code class="text-accent">launcher</code>,
-					<code class="text-accent">converter</code>, <code class="text-accent">engine</code>,
-					<code class="text-accent">shared</code>, <code class="text-accent">mo2</code>, and
-					<code class="text-accent">dummy-content</code>.
-				</p>
-			</div>
-
-			<ol
-				use:staggerReveal={{ x: -12, y: 10, step: 0.08 }}
-				class="grid list-none gap-6 p-0 sm:grid-cols-2 lg:col-span-7"
-			>
-				{#each pipeline as stage (stage.title)}
-					<li
-						use:torchGlow={{ tone: 'frost' }}
-						class="space-y-2 rounded-box border border-base-300 bg-base-200/60 p-5"
 					>
-						<h3 class="text-base-content">{stage.title}</h3>
-						<p class="text-base-content/75">{stage.detail}</p>
+						{#snippet caption()}
+							<span class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+								<span>{shot.caption}</span>
+								<Link href={`${GITHUB_URL}/pull/${shot.pr}`} external>PR #{shot.pr}</Link>
+							</span>
+						{/snippet}
+					</Figure>
+				</div>
+			{/each}
+		</div>
+		<div class="mt-4">
+			<Link href={`${GITHUB_URL}/pulls?q=is%3Apr+is%3Amerged`} external>View on GitHub</Link>
+		</div>
+	</Section>
+
+	<Section
+		id="status"
+		heading="What you can do today"
+		lead="Mudcrab is early: quests, combat and saving do not work yet."
+	>
+		{#snippet action()}
+			<Link href={resolve('/roadmap')} arrow>See what comes next</Link>
+		{/snippet}
+		<div use:staggerReveal={{ y: 14 }}>
+			<FeatureList columns={2}>
+				{#each worksToday as item (item.title)}
+					<FeatureRow title={item.title} body={item.detail}>
+						{#snippet icon()}
+							<item.icon size={24} />
+						{/snippet}
+					</FeatureRow>
+				{/each}
+			</FeatureList>
+		</div>
+	</Section>
+
+	<Section
+		id="guides"
+		heading="Choose your path"
+		lead="Two ways to start depending on how you use Skyrim."
+	>
+		<div class="grid gap-6 lg:grid-cols-2">
+			{#each roads as road, i (road.href)}
+				<div use:reveal={{ y: 24, delay: i * 0.06 }}>
+					<Card variant="feature" title={road.title} description={road.body}>
+						{#snippet footer()}
+							<Button href={resolve(road.href)} variant={i === 0 ? 'primary' : 'secondary'}>
+								{road.action}
+								{#snippet trailing()}
+									<ArrowRight size={17} />
+								{/snippet}
+							</Button>
+						{/snippet}
+					</Card>
+				</div>
+			{/each}
+		</div>
+	</Section>
+
+	<div class="sky text-base-content">
+		<Section
+			id="road"
+			heading="The road ahead"
+			lead="Gold waystones are built and in testing; the rest are planned."
+		>
+			{#snippet action()}
+				<Link href={resolve('/roadmap')} arrow>Full roadmap</Link>
+			{/snippet}
+			<ol
+				class="m-0 grid list-none gap-6 p-0 sm:grid-cols-5 sm:gap-4 lg:gap-8"
+				aria-label="Development phases"
+			>
+				{#each phases as phase, i (phase.name)}
+					<li
+						use:reveal={{ y: 12, duration: 0.25, delay: i * 0.05 }}
+						class={['waystone relative', { built: phases[i + 1]?.state === 'acceptance' }]}
+						style="--i: {i}"
+					>
+						<a
+							href={`${resolve('/roadmap')}?phase=${i + 1}#phases`}
+							class="group flex min-h-12 items-start gap-6 pb-4 no-underline sm:flex-col sm:gap-0 sm:pr-2 sm:pb-0"
+						>
+							<span
+								class="star relative z-10 {phase.state === 'acceptance' ? 'is-lit' : ''}"
+								aria-hidden="true"
+							></span>
+							<span class="block space-y-2 text-balance sm:pt-6">
+								<h3
+									class="text-h3 leading-snug font-semibold text-balance group-hover:text-primary"
+								>
+									<span class="sr-only">Phase {i + 1}: </span>{phase.name}
+								</h3>
+								<span class="text-body block text-balance text-base-content/85"
+									>{phase.summary}</span
+								>
+								<Badge
+									tone={phase.state === 'acceptance' ? 'acceptance' : 'planned'}
+									uppercase={false}
+									class="mt-1"
+								>
+									{phase.state === 'acceptance' ? 'In testing' : 'Planned'}
+								</Badge>
+							</span>
+						</a>
 					</li>
 				{/each}
 			</ol>
-		</div>
-	</section>
+		</Section>
+	</div>
 
-	<div use:diamondRule class="rule-diamond" aria-hidden="true"><span></span></div>
-
-	<section class="py-16 sm:py-24" aria-labelledby="status-heading">
-		<div use:inscribeReveal class="max-w-2xl space-y-3">
-			<h2 id="status-heading">Where Mudcrab is today</h2>
-			<p class="prose-measure text-base-content/75">
-				Status: early development. The converter handles a full Skyrim SE install and the engine
-				streams the converted world for you to walk through.
-			</p>
-		</div>
-
-		<div class="mt-10 grid gap-10 lg:grid-cols-2">
-			<div class="space-y-4">
-				<h3>Working in the repository now</h3>
-				<ul use:staggerReveal={{ x: -10, y: 8, step: 0.05 }} class="list-none space-y-3 p-0">
-					{#each worksNow as item (item)}
-						<li class="flex items-start gap-3 text-base-content/85">
-							<Check size={18} class="mt-1 shrink-0 text-success" aria-hidden="true" />
-							<span>{item}</span>
-						</li>
+	<div class="border-y border-base-300/60 bg-base-200/70 text-base-content">
+		<Section id="principles" heading="Parity first">
+			<div use:staggerReveal>
+				<FeatureList columns={3}>
+					{#each principles as item (item.title)}
+						<FeatureRow title={item.title} body={item.body} />
 					{/each}
-				</ul>
+				</FeatureList>
 			</div>
+		</Section>
+	</div>
 
-			<div class="space-y-4">
-				<h3>In progress across Phases 3 to 5</h3>
-				<ul use:staggerReveal={{ x: -10, y: 8, step: 0.05 }} class="list-none space-y-3 p-0">
-					{#each comingNext as item (item)}
-						<li class="flex items-start gap-3 text-base-content/80">
-							<Clock size={18} class="mt-1 shrink-0 text-primary" aria-hidden="true" />
-							<span>{item}</span>
-						</li>
-					{/each}
-				</ul>
-			</div>
-		</div>
-
-		<div class="mt-14 space-y-6 border-t border-base-300 pt-10">
-			<div use:reveal class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-				<h3>Five milestones from converter to co-op</h3>
-				<a
-					href="/roadmap"
-					class="inline-flex link items-center gap-1.5 font-semibold text-accent link-hover"
-				>
-					<span>Explore the live project board</span>
-					<ArrowRight size={16} aria-hidden="true" />
-				</a>
-			</div>
-
-			<ul
-				use:staggerReveal={{ y: 18, step: 0.07 }}
-				class="steps steps-vertical w-full lg:steps-horizontal"
-			>
-				{#each phases as phase (phase.name)}
-					<li class="step {phase.active ? 'step-secondary' : ''}">
-						<div class="space-y-1 py-2 text-left lg:px-2 lg:text-center">
-							<div class="font-semibold text-base-content">{phase.name}</div>
-							<p class="text-sm text-base-content/70">{phase.detail}</p>
-						</div>
-					</li>
-				{/each}
-			</ul>
-		</div>
-	</section>
-
-	<section
-		use:reveal={{ y: 22, scale: 0.985, blur: 3 }}
-		use:torchGlow={{ tone: 'ember' }}
-		class="my-6 rounded-box border border-base-300 bg-neutral px-6 py-12 text-neutral-content sm:px-10 sm:py-14"
-		aria-labelledby="community-heading"
-	>
-		<div class="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
-			<div class="max-w-2xl space-y-3">
-				<h2 id="community-heading" class="text-neutral-content">Built in the open</h2>
-				<p class="prose-measure text-neutral-content/85">
-					Converter fixes, rendering work, tests, and documentation are welcome. Follow development,
-					ask modding questions, or pick up an issue with the team.
-				</p>
-				<div class="flex flex-wrap gap-x-6 gap-y-2 pt-1 text-sm">
-					<a
-						href={GITHUB_URL}
-						target="_blank"
-						rel="noreferrer"
-						class="link text-neutral-content link-hover"
-					>
-						Browse Mudcrab-Team/mudcrab on GitHub
-					</a>
-					<a
-						href={CONTRIBUTING_URL}
-						target="_blank"
-						rel="noreferrer"
-						class="link text-neutral-content link-hover"
-					>
-						Read CONTRIBUTING.md
-					</a>
-					<a
-						href={ISSUES_URL}
-						target="_blank"
-						rel="noreferrer"
-						class="link text-neutral-content link-hover"
-					>
-						Open or search issues
-					</a>
+	<section id="community" aria-labelledby="community-heading" class="section-y wrap scroll-mt-24">
+		<div class="grid items-stretch gap-8 lg:grid-cols-12">
+			<div class="flex flex-col justify-between gap-4 lg:col-span-6">
+				<div class="space-y-4">
+					<SectionHeader
+						id="community-heading"
+						title="Built in the open"
+						description="Converter fixes, rendering work, tests and documentation are welcome."
+					/>
+					<Prose>
+						<p>
+							You do not need a copy of Skyrim to contribute. Build and test with synthetic data,
+							help with documentation, or join the conversation.
+						</p>
+					</Prose>
+				</div>
+				<div>
+					<Button href={DISCORD_URL} target="_blank" variant="secondary" size="lg">
+						{#snippet leading()}
+							<DiscordIcon size={19} />
+						{/snippet}
+						Join the Discord
+						{#snippet trailing()}
+							<ArrowUpRight size={15} strokeWidth={1.75} aria-hidden="true" />
+						{/snippet}
+					</Button>
 				</div>
 			</div>
-
-			<div class="shrink-0">
-				<a
-					href={DISCORD_URL}
-					target="_blank"
-					rel="noreferrer"
-					use:tactile
-					class="btn gap-2.5 font-semibold btn-lg btn-primary"
-				>
-					<DiscordIcon size={19} />
-					<span>Join the Discord community</span>
-				</a>
-			</div>
-		</div>
-	</section>
-
-	<section class="py-16 sm:py-24" aria-labelledby="faq-heading">
-		<div class="grid gap-10 lg:grid-cols-12">
-			<div use:inscribeReveal class="space-y-3 lg:col-span-4">
-				<h2 id="faq-heading">Frequently asked questions</h2>
-				<p class="text-base-content/75">
-					Ownership, mod compatibility, and what to expect when you build Mudcrab today.
-				</p>
-			</div>
-
-			<div use:staggerReveal={{ y: 14, step: 0.06 }} class="space-y-3 lg:col-span-8">
-				{#each faqs as faq, index (faq.q)}
-					{@const isOpen = openFaqIndex === index}
-					<div
-						class="rounded-box border bg-base-200/60 transition-colors duration-200 {isOpen
-							? 'border-primary/50'
-							: 'border-base-300'}"
-					>
-						<button
-							type="button"
-							aria-expanded={isOpen}
-							onclick={() => (openFaqIndex = isOpen ? null : index)}
-							class="flex w-full items-center justify-between gap-4 px-5 py-4 text-left font-semibold text-base-content"
-						>
-							<span>{faq.q}</span>
-							<ChevronDown
-								size={18}
-								aria-hidden="true"
-								class="shrink-0 text-base-content/65 transition-transform duration-200 {isOpen
-									? 'rotate-180 text-primary'
-									: ''}"
-							/>
-						</button>
-						{#if isOpen}
-							<div use:disclosure class="px-5 pb-5 text-base leading-relaxed text-base-content/80">
-								<p>{faq.a}</p>
-							</div>
-						{/if}
-					</div>
-				{/each}
+			<div class="lg:col-span-6 lg:self-end">
+				<ul class="m-0 list-none border-t border-secondary/40 p-0">
+					<li class="flex min-h-14 items-center border-b border-base-300 py-2">
+						<Link href={GITHUB_URL} external>
+							<span class="inline-flex items-center gap-2">
+								<GithubIcon size={16} /> GitHub repository
+							</span>
+						</Link>
+					</li>
+					<li class="flex min-h-14 items-center border-b border-base-300 py-2">
+						<Link href={CONTRIBUTING_URL} external>
+							<span class="inline-flex items-center gap-2">
+								<Hammer size={16} aria-hidden="true" /> Contributing guide
+							</span>
+						</Link>
+					</li>
+					<li class="flex min-h-14 items-center border-b border-secondary/40 py-2">
+						<Link href={resolve('/feedback')} arrow>Report mod compatibility or bugs</Link>
+					</li>
+				</ul>
+				<div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
+					<span class="text-small text-base-content/75">Follow updates</span>
+					<ul class="m-0 flex list-none flex-wrap items-center gap-x-6 gap-y-2 p-0">
+						<li>
+							<Link href={YOUTUBE_URL} variant="muted" class="min-h-12" external>
+								<span class="inline-flex items-center gap-2">
+									<Play size={16} aria-hidden="true" /> YouTube
+								</span>
+							</Link>
+						</li>
+						<li>
+							<Link href={INSTAGRAM_URL} variant="muted" class="min-h-12" external>
+								<span class="inline-flex items-center gap-2">
+									<Camera size={16} aria-hidden="true" /> Instagram
+								</span>
+							</Link>
+						</li>
+					</ul>
+				</div>
 			</div>
 		</div>
 	</section>
 </main>
+
+<style>
+	.waystone:not(:last-child)::before {
+		content: '';
+		position: absolute;
+		left: 1.25rem;
+		top: 1.25rem;
+		bottom: -1rem;
+		border-left: 2px dashed var(--color-secondary);
+		transform-origin: top;
+	}
+	.waystone.built:not(:last-child)::before {
+		border-left: 3px solid var(--color-primary);
+	}
+	@media (min-width: 640px) {
+		.waystone:not(:last-child)::before {
+			left: 1.25rem;
+			top: calc(1.45rem - 1px);
+			bottom: auto;
+			width: calc(100% + 1rem);
+			border-left: 0 !important;
+			border-top: 2px dashed var(--color-secondary);
+			transform-origin: left;
+		}
+		.waystone.built:not(:last-child)::before {
+			border-top: 3px solid var(--color-primary);
+		}
+	}
+	@media (min-width: 1024px) {
+		.waystone:not(:last-child)::before {
+			width: calc(100% + 2rem);
+		}
+	}
+	:global([data-theme='mudcrab-light']) .sky {
+		background-color: var(--color-base-200);
+		background-image: var(--tex-page);
+		background-size: 512px;
+	}
+	.sky {
+		background-color: #080c12;
+		background-image:
+			radial-gradient(1px 1px at 20% 30%, rgb(233 231 224 / 0.7), transparent),
+			radial-gradient(1.5px 1.5px at 70% 65%, rgb(233 231 224 / 0.55), transparent),
+			radial-gradient(1px 1px at 40% 80%, rgb(233 231 224 / 0.45), transparent),
+			radial-gradient(1px 1px at 85% 15%, rgb(233 231 224 / 0.6), transparent),
+			radial-gradient(1.5px 1.5px at 55% 12%, rgb(146 193 218 / 0.6), transparent),
+			radial-gradient(ellipse 60% 45% at 30% 20%, rgb(52 85 122 / 0.55), transparent 70%),
+			radial-gradient(ellipse 50% 40% at 80% 75%, rgb(74 125 156 / 0.28), transparent 70%);
+		background-size:
+			190px 170px,
+			260px 230px,
+			310px 290px,
+			230px 260px,
+			370px 310px,
+			100% 100%,
+			100% 100%;
+	}
+	.star {
+		flex: 0 0 auto;
+		width: 2.5rem;
+		height: 2.5rem;
+		margin-top: 0.2rem;
+		border: 1px solid var(--color-info);
+		background: var(--color-base-200);
+		transform: rotate(45deg);
+		box-shadow:
+			0 0 0 5px var(--color-base-200),
+			0 0 0 6px color-mix(in oklab, var(--color-secondary) 60%, transparent);
+	}
+	.star.is-lit {
+		border-color: #fff2da;
+		background: var(--color-primary);
+		box-shadow:
+			0 0 0 5px var(--color-base-200),
+			0 0 0 6px var(--color-primary),
+			0 0 28px 8px color-mix(in oklab, var(--color-primary) 55%, transparent);
+	}
+</style>

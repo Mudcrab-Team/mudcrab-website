@@ -1,482 +1,558 @@
 <script lang="ts">
-	import AlertTriangle from '@lucide/svelte/icons/alert-triangle';
-	import ArrowRight from '@lucide/svelte/icons/arrow-right';
-	import { onMount } from 'svelte';
+	import Archive from '@lucide/svelte/icons/archive';
+	import Box from '@lucide/svelte/icons/box';
+	import Database from '@lucide/svelte/icons/database';
+	import FolderOpen from '@lucide/svelte/icons/folder-open';
+	import Hammer from '@lucide/svelte/icons/hammer';
+	import Image from '@lucide/svelte/icons/image';
+	import Mountain from '@lucide/svelte/icons/mountain';
+	import Package from '@lucide/svelte/icons/package';
+	import { resolve } from '$app/paths';
+	import { ambient, drawIn } from '$lib/motion';
 	import {
-		animateIndicator,
-		inscribeReveal,
-		parallax,
-		reveal,
-		staggerReveal,
-		tactile
-	} from '$lib/motion';
-	import { CONVERTER_GUIDE_URL, DISCORD_URL, MODDING_SPECS_URL } from '$lib/site';
+		CONVERTER_GUIDE_URL,
+		DISCORD_URL,
+		MODDING_SPECS_URL,
+		ROADMAP_PHASE_URLS
+	} from '$lib/site';
+	import Accordion from '../../components/Accordion.svelte';
 	import CodeBlock from '../../components/CodeBlock.svelte';
-	import DiscordIcon from '../../components/icons/DiscordIcon.svelte';
+	import FeatureList from '../../components/FeatureList.svelte';
+	import FeatureRow from '../../components/FeatureRow.svelte';
+	import Figure from '../../components/Figure.svelte';
+	import Link from '../../components/Link.svelte';
+	import PageHero from '../../components/PageHero.svelte';
+	import Prose from '../../components/Prose.svelte';
+	import Section from '../../components/Section.svelte';
+	import Seo from '../../components/Seo.svelte';
+	import SectionHeader from '../../components/SectionHeader.svelte';
+	import SectionNav from '../../components/SectionNav.svelte';
+	import Tabs from '../../components/Tabs.svelte';
 
 	const sections = [
-		{ id: 'compatibility', label: 'Format compatibility' },
-		{ id: 'mo2', label: 'MO2 profiles & SQLite' },
-		{ id: 'luau', label: 'Luau & Papyrus' },
-		{ id: 'repair', label: 'Repair & debug' },
-		{ id: 'ui', label: 'Scaleform to bsn!' }
-	] as const;
+		{ id: 'compatibility', label: 'What converts', short: 'Converts' },
+		{ id: 'mo2', label: 'Mod Organizer 2', short: 'MO2' },
+		{ id: 'repair', label: 'Repair and later', short: 'Repair' }
+	];
 
-	let activeSection = $state<string>(sections[0].id);
-	let sidebarNav = $state<HTMLUListElement | undefined>();
-	let sidebarIndicator = $state<HTMLSpanElement | undefined>();
-	let mobileNav = $state<HTMLDivElement | undefined>();
-	let mobileIndicator = $state<HTMLSpanElement | undefined>();
-
-	$effect(() => {
-		const id = activeSection;
-		if (sidebarNav && sidebarIndicator) {
-			const activeLink = sidebarNav.querySelector<HTMLElement>(`a[href="#${id}"]`);
-			animateIndicator(sidebarIndicator, activeLink, 'y');
-		}
-		if (mobileNav && mobileIndicator) {
-			const activeTab = mobileNav.querySelector<HTMLElement>(`a[href="#${id}"]`);
-			animateIndicator(mobileIndicator, activeTab, 'x');
-		}
-	});
-
-	const compatibilityRows = [
+	const words = [
 		{
-			format: '.esm / .esp / .esl',
-			handling:
-				'Merged into SQLite (skyrim_world.db) by plugins.txt load order, with exterior R-tree and interior cell_id indexes',
-			status: 'Supported',
-			badge: 'badge-success'
+			term: 'Plugin',
+			meaning:
+				'An .esm, .esp or .esl file that adds or changes things in the game world, such as places, items and characters.'
 		},
 		{
-			format: '.bsa / .ba2 archives & loose files',
-			handling:
-				'Extracted via SHA-256 deduplicated cache and layered in archive and MO2 priority order',
-			status: 'Supported',
-			badge: 'badge-success'
+			term: 'Archive',
+			meaning: 'A .bsa or .ba2 bundle that packs many game files into one.'
 		},
 		{
-			format: '.nif meshes',
-			handling: 'Converted offline to glTF 2.0 (.glb) with PBR materials, bounds, and skinning',
-			status: 'Supported',
-			badge: 'badge-success'
+			term: '3D model and texture',
+			meaning:
+				'A .nif file is a 3D model; a .dds file is a picture wrapped onto it. Mudcrab turns them into glTF and KTX2.'
 		},
 		{
-			format: '.dds textures',
-			handling:
-				'Native BC1 to BC7 copied to KTX2; uncompressed RGB(A) encoded to BC7 on CPU or UASTC via --texture-encoder gpu',
-			status: 'Supported',
-			badge: 'badge-success'
+			term: 'LOD',
+			meaning: 'Level of detail: simpler stand-in models and textures shown for far-away things.'
 		},
 		{
-			format: '.pex Papyrus bytecode',
-			handling:
-				'Lowered to deterministic Luau state machines backed by papyrus_runtime.luau; isolated crates/scripting VM in Phase 3',
-			status: 'In progress',
-			badge: 'badge-warning'
+			term: 'Load order',
+			meaning: 'The order your plugins are applied in. Later ones override earlier ones.'
 		},
 		{
-			format: '.swf / .gfx Scaleform UI',
-			handling: 'Transpiled offline into Bevy 0.19 bsn! widget trees and Luau handlers',
-			status: 'Phase 3',
-			badge: 'badge-info'
+			term: 'Mod Organizer 2',
+			meaning:
+				'A mod manager that keeps each mod in its own folder and groups your choices into profiles.'
 		},
 		{
-			format: 'SKSE native .dll plugins',
-			handling: 'Not loaded; broader SKSE support will be explored after release',
-			status: 'Post-release',
-			badge: 'badge-ghost text-base-content/85'
+			term: 'Papyrus and Luau',
+			meaning:
+				"Papyrus is Skyrim's scripting language. Mudcrab translates it into Luau, another scripting language."
+		},
+		{
+			term: 'SKSE',
+			meaning: 'Skyrim Script Extender, an add-on that some mods require.'
 		}
 	];
 
-	const mo2Cli = `# Convert an MO2 profile layered on top of Skyrim Data
-cargo run --release -p converter --bin converter -- \\
-  "C:\\Steam\\steamapps\\common\\Skyrim Special Edition\\Data" \\
-  modern_assets \\
-  --mo2-instance "C:\\Modding\\MO2" \\
-  --mo2-profile "Default" \\
-  --texture-encoder gpu`;
+	let mo2Way = $state('launcher');
 
-	const sqliteQuery = `-- How Mudcrab resolves winning plugin overrides by load order
-SELECT * FROM refr_objects
-WHERE form_id = ?
-ORDER BY load_order DESC
-LIMIT 1;`;
-
-	const luauMod = `-- Phase 3 native Luau mod with async web access and Engine bindings
-local HTTP = Engine.HTTP
-local Weather = Engine.Weather
-local openWeatherApiKey = "<YOUR_OPENWEATHER_API_KEY>"
-
-function onGameLoaded()
-    local url = "https://api.openweathermap.org/data/2.5/weather?q=Tokyo&appid=" .. openWeatherApiKey
-    HTTP.getAsync(url, function(response)
-        if response.status == 200 then
-            local data = response.json()
-            local condition = data.weather[1].main
-            if condition == "Rain" then
-                Weather.setActiveWeather("SkyrimRainyOvercast")
-                Engine.Debug.notification("Syncing Skyrim weather to local rain")
-            end
-        end
-    end)
-end`;
-
-	const repairCli = `# 1. Check converted output manifest and verify file hashes
-cargo run --release -p converter --bin converter -- check modern_assets --full
-
-# 2. Preview failed-asset repairs (writes repair-report.json, leaves pack unchanged)
-cargo run --release -p converter --bin converter -- \\
-  repair-failed "<Skyrim Data>" modern_assets \\
-  --mo2-instance "<MO2 instance>" --mo2-profile "<Profile>"
-
-# 3. Publish validated repairs with a rollback journal
-cargo run --release -p converter --bin converter -- \\
-  repair-failed "<Skyrim Data>" modern_assets \\
-  --mo2-instance "<MO2 instance>" --mo2-profile "<Profile>" --apply`;
-
-	const uiTranspile = `// Phase 3: Generated Bevy 0.19 bsn! UI tree from Scaleform InventoryMenu.gfx
-use bevy::prelude::*;
-
-pub fn spawn_inventory_menu(mut commands: Commands) {
-    commands.spawn(bsn! {
-        Node {
-            width: Val::Percent(100.0),
-            height: Val::Percent(100.0),
-            justify_content: JustifyContent::SpaceBetween,
-            ..default()
-        } [
-            Node {
-                width: Val::Px(400.0),
-                flex_direction: FlexDirection::Column,
-                ..default()
-            } [
-                Text::new("INVENTORY"),
-                ButtonNode [ Text::new("Iron Longsword") ]
-            ]
-        ]
-    });
-}`;
-
-	onMount(() => {
-		const observer = new IntersectionObserver(
-			(entries) => {
-				for (const entry of entries) {
-					if (entry.isIntersecting) {
-						activeSection = entry.target.id;
-						break;
-					}
-				}
-			},
-			{ rootMargin: '-20% 0px -65% 0px' }
-		);
-
-		for (const s of sections) {
-			const el = document.getElementById(s.id);
-			if (el) observer.observe(el);
+	const works = [
+		{
+			name: 'Plugins',
+			text: 'Plugin files (.esm, .esp, .esl) that add to the game, merged in your load order into one world database.'
+		},
+		{
+			name: 'Archives',
+			text: 'Archives (.bsa, .ba2) layered in priority order, including Mod Organizer 2 priority and loose files.'
+		},
+		{
+			name: '3D models',
+			text: 'Static and animated-body models (.nif) become glTF 2.0, a common open 3D format.'
+		},
+		{
+			name: 'Textures',
+			text: 'Textures (.dds) wrapped onto models become KTX2, a compact format for graphics cards. Formats your card already reads are copied unchanged.'
 		}
-		return () => observer.disconnect();
-	});
+	];
+
+	const limits = [
+		{
+			name: 'Scripts (.pex)',
+			text: 'Translated from Papyrus to Luau scripts, but nothing runs them until Phase 3.'
+		},
+		{
+			name: 'Animations (.hkx)',
+			text: 'Selected character idle and walking animations convert. Blending is planned for Phase 4.'
+		},
+		{
+			name: 'Menus (.swf, .gfx)',
+			text: 'Not yet. Planned for Phase 3.'
+		},
+		{
+			name: 'Script extender (SKSE)',
+			text: 'Not supported. Broader SKSE support will be explored after release.'
+		}
+	];
+
+	const pipeline = [
+		{
+			label: 'Input',
+			title: 'Your Data',
+			detail: 'Skyrim Data folder and an optional MO2 profile, read in place.'
+		},
+		{
+			label: 'Convert',
+			title: 'Converter',
+			detail: 'Runs offline, ahead of play. Re-runs reuse unchanged assets.'
+		},
+		{
+			label: 'Pack',
+			title: 'Asset pack',
+			detail: 'Game data, models, textures and scripts.'
+		},
+		{
+			label: 'Engine',
+			title: 'Bevy engine',
+			detail: 'In development. Streams the converted world today.'
+		}
+	];
+
+	const phase3 = [
+		'Scripts that actually run, in a sandbox without access to your files, with live reloading.',
+		'Web requests from scripts without stalling the game.',
+		"Skyrim's menus rebuilt as native menus."
+	];
+
+	const mo2Steps = [
+		'In the Mudcrab launcher, choose MO2 profile as the source instead of Skyrim Data.',
+		"Open the launcher's MO2 settings panel and drop the instance folder that contains ModOrganizer.ini.",
+		"Select a detected profile from the dropdown. MO2's active profile is selected by default. Your Skyrim Data folder is still required as the base.",
+		'Close the settings panel, then drop an output folder if you do not want the default modern_assets.',
+		'Press Start.'
+	];
+
+	const head = `cargo run --release \\
+  -p converter \\
+  --bin converter -- \\`;
+	const mo2Flags = `  --mo2-instance "<MO2 instance>" \\
+  --mo2-profile "<profile>"`;
+
+	const mo2Cli = `${head}
+  "<Skyrim Data>" modern_assets \\
+${mo2Flags}`;
+
+	const checkCli = `${head}
+  check modern_assets --full`;
+
+	const previewCli = `${head}
+  repair-failed \\
+  "<Skyrim Data>" modern_assets \\
+${mo2Flags}`;
+
+	const publishCli = `${previewCli} \\
+  --apply`;
+
+	const repairSteps = [
+		{
+			value: 'check',
+			label: 'Check',
+			note: 'Validate the existing pack.',
+			code: checkCli
+		},
+		{
+			value: 'preview',
+			label: 'Preview',
+			note: 'Stage the repair, then read repair-report.json. The published pack is left as it is.',
+			code: previewCli
+		},
+		{
+			value: 'apply',
+			label: 'Publish',
+			note: 'Validate hashes and publish with a rollback journal.',
+			code: publishCli
+		}
+	];
+	let repair = $state('check');
+
+	const icons = [FolderOpen, Hammer, Package, Mountain];
+	const formatIcons: Record<string, typeof Box> = {
+		Plugins: Database,
+		Archives: Archive,
+		'3D models': Box,
+		Textures: Image
+	};
 </script>
 
-<svelte:head>
-	<title>Modding Help Center · Mudcrab Engine</title>
-	<meta
-		name="description"
-		content="Modding help for Mudcrab: Mod Organizer 2 profile conversion, SQLite plugin layering, Luau scripting, Bevy bsn! UI, and failed conversion repair."
-	/>
-</svelte:head>
+<Seo
+	title="Modding"
+	description="Bring your Skyrim Special Edition mods to Mudcrab: format support, Mod Organizer 2 profile conversion, repairing a conversion, and the planned Luau scripting runtime."
+	path="/modding"
+/>
 
-<main class="py-12 sm:py-16">
-	<header class="grid gap-8 border-b border-base-300 pb-12 lg:grid-cols-12 lg:items-center">
-		<div use:inscribeReveal={{ immediate: true }} class="space-y-4 lg:col-span-7">
-			<h1 class="font-display text-[clamp(2.25rem,4.5vw,3.5rem)] font-bold text-base-content">
-				Modding help and format reference
-			</h1>
-			<p class="prose-measure text-base-content/80">
-				Everything modders and mod-list authors need to layer Skyrim Special Edition plugins,
-				convert Mod Organizer 2 profiles, repair failed assets, and script with Luau.
-			</p>
-			<div class="flex flex-wrap items-center gap-4 pt-2">
-				<a
-					href={DISCORD_URL}
-					target="_blank"
-					rel="noreferrer"
-					use:tactile
-					class="btn gap-2 font-semibold btn-primary"
-				>
-					<DiscordIcon size={17} />
-					<span>Ask in Discord</span>
-				</a>
-				<a
-					href={MODDING_SPECS_URL}
-					target="_blank"
-					rel="noreferrer"
-					class="inline-flex link items-center gap-1.5 text-sm font-medium text-accent link-hover"
-				>
-					<span>Read full modding specs on GitHub</span>
-					<ArrowRight size={15} aria-hidden="true" />
-				</a>
-			</div>
-		</div>
-
-		<div
-			use:reveal={{ immediate: true, delay: 0.1, scale: 0.97 }}
-			class="overflow-hidden rounded-box border border-base-300 lg:col-span-5"
-		>
-			<img
-				use:parallax={{ offset: 18 }}
-				src="/images/path-mod.webp"
-				alt="A Nordic stone workshop with parchment schematics on a wooden bench and warm forge embers"
-				width="1200"
-				height="896"
-				class="aspect-[16/10] w-full scale-105 object-cover"
-			/>
-		</div>
-	</header>
-
-	<nav
-		aria-label="Modding sections"
-		class="sticky top-16 z-20 -mx-4 overflow-x-auto border-b border-base-300 bg-base-100/95 px-4 py-2 backdrop-blur-md lg:hidden"
-	>
-		<div bind:this={mobileNav} class="relative tabs-box tabs flex-nowrap gap-1 bg-base-200 p-1">
-			<span
-				bind:this={mobileIndicator}
-				aria-hidden="true"
-				class="pointer-events-none absolute top-1 bottom-1 left-0 rounded-field bg-secondary opacity-0"
-			></span>
-			{#each sections as s (s.id)}
-				<a
-					href="#{s.id}"
-					class="tab relative z-10 shrink-0 text-sm font-medium transition-colors duration-150 {activeSection ===
-					s.id
-						? 'text-secondary-content'
-						: 'text-base-content/80'}"
-				>
-					{s.label}
-				</a>
-			{/each}
-		</div>
-	</nav>
-
-	<div class="mt-10 grid gap-12 lg:grid-cols-12">
-		<aside
-			use:reveal={{ immediate: true, delay: 0.16, x: -12, y: 0 }}
-			class="hidden lg:col-span-3 lg:block"
-		>
-			<div class="sticky top-24 space-y-6">
-				<nav aria-label="On this page">
-					<ul
-						bind:this={sidebarNav}
-						class="menu relative w-full gap-1 border-l border-base-300 p-0 pl-3"
-					>
-						<span
-							bind:this={sidebarIndicator}
-							aria-hidden="true"
-							class="pointer-events-none absolute top-0 -left-px w-0.5 rounded-full bg-primary opacity-0"
-						></span>
-						{#each sections as s (s.id)}
-							<li>
-								<a
-									href="#{s.id}"
-									class="text-sm font-medium transition-colors duration-150 {activeSection === s.id
-										? 'text-base-content'
-										: 'text-base-content/75'}"
-								>
-									{s.label}
-								</a>
-							</li>
-						{/each}
-					</ul>
-				</nav>
-
-				<div class="space-y-2 border-t border-base-300 pt-4 text-sm">
-					<a
-						href={CONVERTER_GUIDE_URL}
-						target="_blank"
-						rel="noreferrer"
-						class="block link text-accent link-hover"
-					>
-						Converter guide on GitHub
-					</a>
-					<a href="/play" class="block link text-base-content/75 link-hover">
-						Player setup guide
-					</a>
-				</div>
-			</div>
-		</aside>
-
-		<div class="min-w-0 space-y-16 lg:col-span-9">
-			<section id="compatibility" class="scroll-mt-24 space-y-5" aria-labelledby="compat-heading">
-				<div use:inscribeReveal class="space-y-2">
-					<h2 id="compat-heading">Mod format compatibility</h2>
-					<p class="prose-measure text-base-content/75">
-						Mudcrab converts legacy Skyrim files offline into GPU-ready formats and resolves plugin
-						overrides inside SQLite.
-					</p>
-				</div>
-
-				<div class="overflow-x-auto rounded-box border border-base-300 bg-base-200/50">
-					<table class="table table-zebra">
-						<thead>
-							<tr class="border-b border-base-300 text-sm text-base-content">
-								<th>Source format</th>
-								<th>How Mudcrab handles it</th>
-								<th>Status</th>
-							</tr>
-						</thead>
-						<tbody use:staggerReveal={{ y: 10, step: 0.045 }}>
-							{#each compatibilityRows as row (row.format)}
-								<tr class="border-b border-base-300/70">
-									<td class="font-mono text-sm font-semibold text-base-content">{row.format}</td>
-									<td class="text-sm text-base-content/80">{row.handling}</td>
-									<td>
-										<span class="badge badge-soft badge-sm font-semibold {row.badge}">
-											{row.status}
-										</span>
-									</td>
-								</tr>
-							{/each}
-						</tbody>
-					</table>
-				</div>
-			</section>
-
-			<section
-				id="mo2"
-				class="scroll-mt-24 space-y-6 border-t border-base-300 pt-14"
-				aria-labelledby="mo2-heading"
-			>
-				<div use:inscribeReveal class="space-y-3">
-					<h2 id="mo2-heading">Overlay Mod Organizer 2 profiles in place</h2>
-					<p class="prose-measure text-base-content/80">
-						In the launcher, switch source mode to <strong>MO2 profile</strong>, open MO2 settings,
-						and drop the folder containing <code class="text-accent">ModOrganizer.ini</code>. Select
-						your profile from the dropdown while keeping your base Skyrim Data folder configured.
-					</p>
-					<ul class="list-disc space-y-2 pl-5 text-base-content/80">
-						<li>
-							MO2 instances must declare a supported Skyrim <code class="text-accent">gameName</code
-							>.
-						</li>
-						<li>
-							Configured directories may resolve through junctions, while profile, enabled-mod, and
-							asset reparse points are rejected for safety.
-						</li>
-						<li>
-							Changes to MO2 window settings or disabled mods do not invalidate the whole cache;
-							only winning assets and plugin changes re-run.
-						</li>
-					</ul>
-				</div>
-
-				<div use:reveal={{ y: 16, delay: 0.08 }} class="space-y-4">
-					<CodeBlock code={mo2Cli} language="bash" filename="CLI MO2 conversion" />
-					<CodeBlock code={sqliteQuery} language="sql" filename="SQLite mod layering query" />
-				</div>
-			</section>
-
-			<section
-				id="luau"
-				class="scroll-mt-24 space-y-6 border-t border-base-300 pt-14"
-				aria-labelledby="luau-heading"
-			>
-				<div use:inscribeReveal class="space-y-3">
-					<h2 id="luau-heading">Sandboxed Luau replaces single-threaded Papyrus</h2>
-					<p class="prose-measure text-base-content/80">
-						Today, legacy <code class="text-accent">.pex</code> bytecode inside archives or
-						<code class="text-accent">Scripts/</code> folders transpiles into deterministic Luau
-						modules backed by
-						<code class="text-accent">crates/shared/src/papyrus_runtime.luau</code>.
-					</p>
-					<ul class="list-disc space-y-2 pl-5 text-base-content/80">
-						<li>
-							Phase 3 isolates script execution in <code class="text-accent">crates/scripting</code>
-							with safe engine bindings and no arbitrary OS filesystem access.
-						</li>
-						<li>
-							Async HTTP and WebSockets will let mods fetch live weather, leaderboards, or local LLM
-							dialogue. For authenticated APIs such as OpenWeather, supply your own key by replacing
-							<code class="text-accent">&lt;YOUR_OPENWEATHER_API_KEY&gt;</code> in your local mod configuration.
-						</li>
-						<li>
-							Hot-reloading and <code class="text-accent">mudcrab.d.lua</code> editor type
-							definitions (<code class="text-accent">luarocks install mudcrab-types</code>) are part
-							of the Phase 3 modder workflow.
-						</li>
-					</ul>
-				</div>
-
-				<div use:reveal={{ y: 16, delay: 0.08 }}>
-					<CodeBlock code={luauMod} language="luau" filename="scripts/LiveWeatherSync.lua" />
-				</div>
-			</section>
-
-			<section
-				id="repair"
-				class="scroll-mt-24 space-y-6 border-t border-base-300 pt-14"
-				aria-labelledby="repair-heading"
-			>
-				<div use:inscribeReveal class="space-y-3">
-					<h2 id="repair-heading">Repair failed conversions without rebuilding the world</h2>
-					<p class="prose-measure text-base-content/80">
-						When a mod pack has corrupt meshes or interrupted textures, use
-						<code class="text-accent">repair-failed</code> to stage only failed inputs and their
-						texture or skeleton dependencies in
-						<code class="text-accent">.repair-&lt;pid&gt;-&lt;timestamp&gt;</code>, leaving the rest
-						of your pack intact.
-					</p>
-					<div
-						role="alert"
-						class="alert border border-warning/40 bg-base-200 text-base text-base-content"
-					>
-						<AlertTriangle size={18} class="shrink-0 text-warning" aria-hidden="true" />
-						<span>
-							Match your original <code class="text-accent">--texture-encoder</code> flags when
-							repairing, and close the running engine before
-							<code class="text-accent">--apply</code>.
+{#snippet mo2LauncherPanel()}
+	<div class="grid gap-8 lg:grid-cols-2 lg:items-stretch">
+		<div class="flex flex-col justify-between gap-4">
+			<ol class="quest-rail mo2-rail m-0 list-none space-y-6 p-0">
+				{#each mo2Steps as step, i (i)}
+					<li class="flex items-start gap-4">
+						<span class="flex w-10 shrink-0 justify-center pt-1" aria-hidden="true">
+							<span class="diamond-marker">
+								<span>{i + 1}</span>
+							</span>
 						</span>
-					</div>
-					<p class="prose-measure text-base-content/75">
-						BodySlide and Outfit Studio files under <code class="text-accent">CalienteTools</code>
-						are automatically excluded as authoring data and logged under
-						<code class="text-accent">excluded_inputs</code> in the manifest.
-					</p>
-				</div>
+						<Prose><p>{step}</p></Prose>
+					</li>
+				{/each}
+			</ol>
+			<div class="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2">
+				<p class="text-body">
+					Build the launcher: <Link href={resolve('/play')}>Get started</Link>
+				</p>
+				<Link href={CONVERTER_GUIDE_URL} external>Full MO2 steps</Link>
+			</div>
+		</div>
+		<Figure
+			src="/images/showcase-05.webp"
+			width="1600"
+			height="900"
+			aspect="16/9"
+			class="h-full"
+			imgClass="h-full flex-1 object-cover"
+			alt="Inside a timber hall rendered by the Mudcrab engine (work-in-progress interior lighting): tables with food, shelves with candles, a double door and a wooden floor with rugs."
+		>
+			{#snippet caption()}
+				<span>
+					Converted interior scene rendered by the Mudcrab engine (<Link
+						href="https://github.com/Mudcrab-Team/mudcrab/pull/1110"
+						external
+					>
+						PR #1110
+					</Link>); character and interior rendering are still a work in progress.
+				</span>
+			{/snippet}
+		</Figure>
+	</div>
+{/snippet}
 
-				<div use:reveal={{ y: 16, delay: 0.08 }}>
-					<CodeBlock code={repairCli} language="bash" filename="Validate & repair pack" />
-				</div>
-			</section>
+{#snippet mo2CliPanel()}
+	<div class="space-y-4">
+		<Prose>
+			<p>
+				Replace the three values in angle brackets with your own. The result is written to
+				<code>modern_assets</code>. In PowerShell, replace each trailing <code>\</code> with a backtick.
+			</p>
+		</Prose>
+		<CodeBlock code={mo2Cli} language="bash" filename="Convert with an MO2 profile" />
+		<Link href={CONVERTER_GUIDE_URL} external>Full MO2 steps</Link>
+	</div>
+{/snippet}
 
-			<section
-				id="ui"
-				class="scroll-mt-24 space-y-6 border-t border-base-300 pt-14"
-				aria-labelledby="ui-heading"
-			>
-				<div use:inscribeReveal class="space-y-3">
-					<h2 id="ui-heading">Native Bevy UI instead of Scaleform Flash</h2>
-					<p class="prose-measure text-base-content/80">
-						Original Skyrim menus rely on Adobe Flash (<code class="text-accent">.swf</code> and
-						<code class="text-accent">.gfx</code>) and ActionScript 2.0. In Phase 3, Mudcrab
-						eliminates embedded browser or Flash runtimes completely.
-					</p>
-					<ul class="list-disc space-y-2 pl-5 text-base-content/80">
-						<li>
-							Flash shapes, buttons, and containers transpile offline into Bevy 0.19
-							<code class="text-accent">bsn!</code> declarative widget trees.
-						</li>
-						<li>
-							ActionScript UI callbacks transpile to Luau handlers so one scripting runtime drives
-							both UI and gameplay.
-						</li>
-					</ul>
-				</div>
+{#snippet glossaryBody()}
+	<dl class="text-body grid gap-x-10 sm:grid-cols-2">
+		{#each words as w (w.term)}
+			<div class="py-3">
+				<dt class="font-semibold text-base-content">{w.term}</dt>
+				<dd class="text-base-content/85">{w.meaning}</dd>
+			</div>
+		{/each}
+	</dl>
+{/snippet}
 
-				<div use:reveal={{ y: 16, delay: 0.08 }}>
-					<CodeBlock code={uiTranspile} language="rust" filename="src/ui/inventory_menu.rs" />
-				</div>
-			</section>
+{#snippet repairTabBody(step: (typeof repairSteps)[number])}
+	<div class="space-y-4">
+		<Prose><p>{step.note}</p></Prose>
+		<CodeBlock code={step.code} language="bash" filename="{step.label} command" />
+	</div>
+{/snippet}
+
+{#snippet repairDetailsBody()}
+	<div class="space-y-4">
+		<Prose>
+			<p>
+				<code>repair-failed</code> redoes only the files that failed. It shows a preview first; add
+				<code>--apply</code> to publish.
+			</p>
+			<ul>
+				<li>
+					Use the same configuration as the original conversion, including any
+					<code>--texture-encoder</code> options.
+				</li>
+				<li>Close the engine first: repair takes an exclusive lock on the output.</li>
+				<li>
+					For MO2, the profile name and enabled-mod list must match the original conversion. If the
+					enabled mods changed, run a normal conversion first.
+				</li>
+				<li>Omit the MO2 flags if you converted a physical Data folder.</li>
+			</ul>
+		</Prose>
+		<Tabs bind:value={repair} items={repairSteps.map((r) => ({ value: r.value, label: r.label }))}>
+			{#snippet contentSnippet(item)}
+				{@const step = repairSteps.find((r) => r.value === item.value) ?? repairSteps[0]}
+				{@render repairTabBody(step)}
+			{/snippet}
+		</Tabs>
+	</div>
+{/snippet}
+
+{#snippet phase3Body()}
+	<div class="space-y-4">
+		<Prose>
+			<p>Planned, not built. It aims to add:</p>
+			<ul>
+				{#each phase3 as item (item)}
+					<li>{item}</li>
+				{/each}
+			</ul>
+		</Prose>
+		<div class="flex flex-wrap gap-x-8 gap-y-2">
+			<Link href={ROADMAP_PHASE_URLS[2]} external>Phase 3 plan</Link>
+			<Link href={MODDING_SPECS_URL} external>Modding details</Link>
 		</div>
 	</div>
+{/snippet}
+
+<main id="main" tabindex="-1" class="pb-12 lg:pb-16">
+	<PageHero
+		compact
+		scrim
+		fx="embers"
+		title="Modding"
+		image="/images/path-mod.webp"
+		position="center 62%"
+		mobilePosition="74% center"
+	>
+		<p>
+			Convert your Skyrim load order, including a Mod Organizer 2 profile, into the modern formats
+			Mudcrab reads. There are no prebuilt downloads yet, so you build the converter from source
+			first.
+		</p>
+	</PageHero>
+
+	<SectionNav {sections} />
+
+	<Section id="compatibility" heading="What converts">
+		<div class="mb-8 space-y-6">
+			<Prose>
+				<p class="text-lead">
+					These formats convert today, and you can walk the converted world. Mudcrab is not a
+					playable game yet.
+				</p>
+			</Prose>
+			<FeatureList columns={3}>
+				<FeatureRow
+					title="Reads in place"
+					body="Original Skyrim Data folder and MO2 profile are left untouched."
+				/>
+				<FeatureRow
+					title="Open formats"
+					body="Outputs glTF 2.0 models, KTX2 textures, and one world database."
+				/>
+				<FeatureRow title="Incremental runs" body="Re-runs skip unchanged assets automatically." />
+			</FeatureList>
+		</div>
+		<FeatureList columns={2}>
+			{#each works as row (row.name)}
+				{@const Icon = formatIcons[row.name]}
+				<FeatureRow title={row.name} body={row.text}>
+					{#snippet icon()}
+						<Icon size={24} />
+					{/snippet}
+				</FeatureRow>
+			{/each}
+		</FeatureList>
+
+		<div class="mt-8">
+			<ol
+				use:drawIn
+				class="pipeline m-0 grid list-none grid-cols-1 gap-6 p-0 md:grid-cols-4"
+				aria-label="Conversion pipeline"
+			>
+				{#each pipeline as stage, i (stage.title)}
+					{@const Icon = icons[i]}
+					{@const isLast = i === pipeline.length - 1}
+					<li style="--i: {i}" class="stage relative flex items-start gap-4 md:flex-col md:pr-4">
+						<span
+							class={[
+								'relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-primary',
+								isLast ? 'bg-primary/20' : 'bg-base-100'
+							]}
+							aria-hidden="true"
+						>
+							<Icon size={22} class="text-primary" />
+						</span>
+						{#if !isLast}
+							<span use:ambient class="flow" aria-hidden="true"><i></i></span>
+						{/if}
+						<div class="min-w-0">
+							<p class={['text-h3 font-semibold', isLast ? 'text-primary' : 'text-base-content']}>
+								<span class="sr-only">{stage.label}: </span>{stage.title}
+							</p>
+							<p class="text-body mt-1 text-base-content/85">{stage.detail}</p>
+						</div>
+					</li>
+				{/each}
+			</ol>
+		</div>
+
+		<div class="mt-4">
+			<Link href={CONVERTER_GUIDE_URL} external>Converter guide</Link>
+		</div>
+
+		<div class="mt-8 space-y-4">
+			<SectionHeader id="limits-heading" title="Limits and gaps" />
+			<ul
+				class="m-0 grid list-none grid-cols-1 gap-x-8 border-y border-secondary/40 p-0 lg:grid-cols-2"
+				aria-labelledby="limits-heading"
+			>
+				{#each limits as row (row.name)}
+					<li
+						class="flex items-start gap-3 border-b border-base-300 py-3 last:border-b-0 lg:[&:nth-last-child(-n+2)]:border-b-0"
+					>
+						<span class="mt-2 h-2 w-2 shrink-0 rotate-45 bg-primary" aria-hidden="true"></span>
+						<p class="text-body text-base-content/90">
+							<strong class="font-semibold text-base-content">{row.name}:</strong>
+							{' '}{row.text}
+						</p>
+					</li>
+				{/each}
+			</ul>
+		</div>
+	</Section>
+
+	<Section
+		id="mo2"
+		heading="Mod Organizer 2"
+		lead="Mods are read in place; nothing is copied out of your MO2 instance. Have ready your Skyrim Data folder, your MO2 instance folder (with ModOrganizer.ini) and the profile name."
+	>
+		<Tabs
+			bind:value={mo2Way}
+			items={[
+				{ value: 'launcher', label: 'Launcher', snippet: mo2LauncherPanel },
+				{ value: 'cli', label: 'Command line', snippet: mo2CliPanel }
+			]}
+		/>
+
+		<div class="mt-8">
+			<Accordion
+				items={[{ value: 'glossary', title: 'What do these words mean?', snippet: glossaryBody }]}
+			/>
+		</div>
+	</Section>
+
+	<Section id="repair" heading="Repair and later">
+		<div class="space-y-4">
+			<Prose>
+				<p>
+					<code>repair-failed</code> redoes only the files that failed. It shows a preview first, so
+					nothing changes until you add <code>--apply</code> to publish.
+				</p>
+			</Prose>
+			<CodeBlock code={previewCli} language="bash" filename="Preview repair" />
+		</div>
+
+		<div class="mt-8">
+			<Accordion
+				type="multiple"
+				items={[
+					{ value: 'repair-files', title: 'Repair failed files', snippet: repairDetailsBody },
+					{ value: 'phase-3', title: 'Coming in Phase 3', snippet: phase3Body }
+				]}
+			/>
+		</div>
+
+		<p class="text-body mt-6">
+			Stuck on a load order? <Link href={DISCORD_URL} external>Ask on Discord</Link> · Something broken?
+			<Link href="/feedback">Tell us</Link>
+		</p>
+	</Section>
 </main>
+
+<style>
+	.mo2-rail::before {
+		left: 1.25rem;
+	}
+	/* The pipeline lights one waystone after another, then light keeps running along it. */
+	:global(.pipeline[data-draw='pending']) .stage > * {
+		opacity: 0;
+	}
+	:global(.pipeline[data-draw='run']) .stage > * {
+		animation: light 400ms var(--ease-standard) both;
+		animation-delay: calc(var(--i) * 220ms);
+	}
+	@keyframes light {
+		from {
+			opacity: 0;
+			translate: -14px 0;
+		}
+	}
+	.flow {
+		position: absolute;
+		left: calc(1.5rem - 1px);
+		top: 3rem;
+		bottom: -1.5rem;
+		width: 2px;
+		overflow: hidden;
+		background: color-mix(in oklab, var(--color-primary) 55%, transparent);
+	}
+	.flow i {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(transparent, var(--color-primary), transparent);
+		animation: run-down 20s linear 3;
+		animation-delay: calc(var(--i) * 0.55s);
+		translate: 0 -100%;
+	}
+	@media (min-width: 768px) {
+		.flow {
+			left: 3rem;
+			right: -1.5rem;
+			top: calc(1.5rem - 1px);
+			bottom: auto;
+			width: auto;
+			height: 2px;
+		}
+		.flow i {
+			background: linear-gradient(90deg, transparent, var(--color-primary), transparent);
+			animation-name: run-across;
+			translate: -100% 0;
+		}
+	}
+	@keyframes run-down {
+		to {
+			translate: 0 100%;
+		}
+	}
+	@keyframes run-across {
+		to {
+			translate: 100% 0;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.flow i,
+		:global(.pipeline[data-draw='run']) .stage > * {
+			animation: none;
+			opacity: 1;
+			translate: none;
+		}
+	}
+</style>

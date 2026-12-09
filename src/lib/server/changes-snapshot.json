@@ -1,0 +1,95 @@
+{
+	"savedAt": "2026-12-04T18:00:00Z",
+	"changes": [
+		{
+			"number": 1185,
+			"title": "fix(engine): force tier-4 object LOD for large-reference block overlap",
+			"url": "https://github.com/Mudcrab-Team/mudcrab/pull/1185",
+			"mergedAt": "2026-12-04T18:28:54Z"
+		},
+		{
+			"number": 1187,
+			"title": "feat(converter): report per-worldspace terrain LOD coverage",
+			"url": "https://github.com/Mudcrab-Team/mudcrab/pull/1187",
+			"mergedAt": "2026-12-04T18:24:58Z"
+		},
+		{
+			"number": 586,
+			"title": "feat(engine): opt-in Tracy profiling feature (#275)",
+			"url": "https://github.com/Mudcrab-Team/mudcrab/pull/586",
+			"mergedAt": "2026-12-04T17:45:25Z"
+		},
+		{
+			"number": 1201,
+			"title": "feat(converter): measure and compact tier-4 object LOD vertices (#912)",
+			"url": "https://github.com/Mudcrab-Team/mudcrab/pull/1201",
+			"mergedAt": "2026-12-04T17:10:12Z"
+		},
+		{
+			"number": 1200,
+			"title": "feat(engine): stream and render retail DistantTree LOD (#901)",
+			"url": "https://github.com/Mudcrab-Team/mudcrab/pull/1200",
+			"mergedAt": "2026-12-04T17:09:58Z"
+		},
+		{
+			"number": 1178,
+			"title": "fix(engine): pin grid-fitted sun shadows for acceptance screenshots",
+			"url": "https://github.com/Mudcrab-Team/mudcrab/pull/1178",
+			"mergedAt": "2026-12-03T06:49:01Z"
+		},
+		{
+			"number": 794,
+			"title": "feat(engine): fade the sun shadow, no LOD shadows, receiver-only fog",
+			"url": "https://github.com/Mudcrab-Team/mudcrab/pull/794",
+			"mergedAt": "2026-12-03T06:48:56Z"
+		},
+		{
+			"number": 1188,
+			"title": "fix(converter): bake raw terrain LOD albedo without sRGB round-trip",
+			"url": "https://github.com/Mudcrab-Team/mudcrab/pull/1188",
+			"mergedAt": "2026-12-03T05:21:54Z"
+		},
+		{
+			"number": 1186,
+			"title": "fix(engine): remove invented water and bounds defaults",
+			"url": "https://github.com/Mudcrab-Team/mudcrab/pull/1186",
+			"mergedAt": "2026-12-03T05:21:49Z"
+		},
+		{
+			"number": 1181,
+			"title": "fix: inherit WRLD PNAM defaults and apply NAMA object LOD",
+			"url": "https://github.com/Mudcrab-Team/mudcrab/pull/1181",
+			"mergedAt": "2026-12-03T05:21:44Z"
+		},
+		{
+			"number": 1103,
+			"title": "feat(engine): close SPEC-1 near-lighting gaps under the skyrim profile",
+			"url": "https://github.com/Mudcrab-Team/mudcrab/pull/1103",
+			"mergedAt": "2026-11-29T05:33:47Z"
+		},
+		{
+			"number": 1147,
+			"title": "fix(engine): raise the open-file limit at startup",
+			"url": "https://github.com/Mudcrab-Team/mudcrab/pull/1147",
+			"mergedAt": "2026-11-29T03:05:42Z"
+		},
+		{
+			"number": 1137,
+			"title": "fix(engine): scale player capsule and eye height by race and NPC height",
+			"url": "https://github.com/Mudcrab-Team/mudcrab/pull/1137",
+			"mergedAt": "2026-11-29T01:34:40Z"
+		},
+		{
+			"number": 1139,
+			"title": "fix(converter): keep Papyrus array lengths across None slots",
+			"url": "https://github.com/Mudcrab-Team/mudcrab/pull/1139",
+			"mergedAt": "2026-11-29T01:09:32Z"
+		},
+		{
+			"number": 1136,
+			"title": "perf(engine): open startup catalogs in parallel and fuse SQL scans",
+			"url": "https://github.com/Mudcrab-Team/mudcrab/pull/1136",
+			"mergedAt": "2026-11-29T01:09:26Z"
+		}
+	]
+}
