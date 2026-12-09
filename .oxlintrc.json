@@ -1,0 +1,31 @@
+{
+	"$schema": "./node_modules/oxlint/configuration_schema.json",
+	"plugins": ["typescript", "import", "vitest"],
+	"categories": {
+		"correctness": "error",
+		"suspicious": "warn"
+	},
+	"overrides": [
+		{
+			"files": ["**/*.test.ts", "tests/**/*.spec.ts"],
+			"rules": {
+				"vitest/no-focused-tests": "error",
+				"vitest/no-disabled-tests": "error",
+				"vitest/require-mock-type-parameters": "off",
+				"no-console": "error"
+			}
+		}
+	],
+	"ignorePatterns": [
+		".svelte-kit/**",
+		"build/**",
+		"static/**",
+		"worker-configuration.d.ts",
+		"playwright-report/**",
+		"test-results/**",
+		"blob-report/**",
+		"coverage/**",
+		"reports/**",
+		".stryker-tmp/**"
+	]
+}
