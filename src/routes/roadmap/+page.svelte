@@ -240,7 +240,7 @@
 						<a
 							href={card.url}
 							target="_blank"
-							rel="noreferrer"
+							rel="noopener noreferrer"
 							class="select-row group flex min-h-14 items-center gap-3 py-3 pr-2 pl-4 text-base-content no-underline transition-colors hover:bg-secondary/15"
 						>
 							<Icon size={20} class="hidden shrink-0 text-primary sm:block" aria-hidden="true" />

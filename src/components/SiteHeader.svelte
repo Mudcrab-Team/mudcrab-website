@@ -125,42 +125,48 @@
 		</nav>
 
 		<div class="navbar-end w-auto flex-1 gap-1">
-			<Button
-				variant="ghost"
-				iconOnly
-				href={GITHUB_URL}
-				target="_blank"
-				label="Mudcrab on GitHub (opens in new tab)"
-				class="hidden text-current sm:inline-flex"
-			>
-				<GithubIcon size={19} />
-			</Button>
-			<Button
-				variant="ghost"
-				iconOnly
-				href={DISCORD_URL}
-				target="_blank"
-				label="Mudcrab Discord server (opens in new tab)"
-				class="hidden text-current sm:inline-flex"
-			>
-				<DiscordIcon size={19} />
-			</Button>
+			<span class="hidden sm:inline-flex">
+				<Button
+					variant="ghost"
+					iconOnly
+					href={GITHUB_URL}
+					target="_blank"
+					label="Mudcrab on GitHub (opens in new tab)"
+					class="text-current"
+				>
+					<GithubIcon size={19} />
+				</Button>
+			</span>
+			<span class="hidden sm:inline-flex">
+				<Button
+					variant="ghost"
+					iconOnly
+					href={DISCORD_URL}
+					target="_blank"
+					label="Mudcrab Discord server (opens in new tab)"
+					class="text-current"
+				>
+					<DiscordIcon size={19} />
+				</Button>
+			</span>
 			{#if actions}{@render actions()}{/if}
-			<Button
-				bind:ref={toggleBtnEl}
-				variant="ghost"
-				iconOnly
-				class="text-current lg:hidden"
-				label={menuOpen ? 'Close menu' : 'Open menu'}
-				aria-expanded={menuOpen}
-				aria-controls="mobile-site-menu"
-				onclick={() => (menuOpen = !menuOpen)}
-			>
-				{#if menuOpen}<X size={22} aria-hidden="true" />{:else}<Menu
-						size={22}
-						aria-hidden="true"
-					/>{/if}
-			</Button>
+			<span class="lg:hidden">
+				<Button
+					bind:ref={toggleBtnEl}
+					variant="ghost"
+					iconOnly
+					class="text-current"
+					label={menuOpen ? 'Close menu' : 'Open menu'}
+					aria-expanded={menuOpen}
+					aria-controls="mobile-site-menu"
+					onclick={() => (menuOpen = !menuOpen)}
+				>
+					{#if menuOpen}<X size={22} aria-hidden="true" />{:else}<Menu
+							size={22}
+							aria-hidden="true"
+						/>{/if}
+				</Button>
+			</span>
 		</div>
 	</div>
 
