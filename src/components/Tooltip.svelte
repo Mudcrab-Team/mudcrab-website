@@ -49,13 +49,13 @@
 			box-shadow var(--duration-normal) var(--ease-standard);
 	}
 	:global(.tooltip-trigger:hover) {
-		border-color: var(--color-accent);
+		border-color: var(--color-accent-strong);
 		color: var(--color-text);
 	}
 	:global(.tooltip-trigger:focus-visible) {
 		border-color: var(--color-border-focus);
 		box-shadow: var(--focus-ring);
-		color: var(--color-accent);
+		color: var(--color-accent-strong);
 	}
 	:global(.tooltip-content) {
 		z-index: var(--z-tooltip);

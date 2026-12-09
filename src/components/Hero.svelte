@@ -1,236 +1,172 @@
 <script lang="ts">
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
-	import { animate, scroll } from 'motion';
-	import { onMount } from 'svelte';
-	import { EASE_CARVED, EASE_DECEL, prefersReducedMotion, tactile } from '$lib/motion';
+	import { resolve } from '$app/paths';
+	import { buildResponsiveSrcset } from '$lib/images';
+	import { EASE } from '$lib/motion';
+	import Button from './Button.svelte';
+	import Link from './Link.svelte';
+	import Mist from './Mist.svelte';
 
-	let heroSection = $state<HTMLElement | undefined>();
-	let heroParallax = $state<HTMLDivElement | undefined>();
-	let heroCopy = $state<HTMLDivElement | undefined>();
-	let heroTitle = $state<HTMLHeadingElement | undefined>();
-	let heroRule = $state<HTMLDivElement | undefined>();
-	let heroDesc = $state<HTMLParagraphElement | undefined>();
-	let heroCtaGroup = $state<HTMLDivElement | undefined>();
-	let reducedMotion = $state(false);
-
-	onMount(() => {
-		reducedMotion = prefersReducedMotion();
-		if (reducedMotion || !heroSection) return;
-		const disposers: VoidFunction[] = [];
-
-		if (heroParallax) {
-			animate(heroParallax, { scale: [1.05, 1.01] }, { duration: 1.1, ease: EASE_CARVED });
-			disposers.push(
-				scroll(animate(heroParallax, { y: [0, 56] }, { ease: 'linear' }), {
-					target: heroSection,
-					offset: ['start start', 'end start']
-				})
-			);
-		}
-
-		if (heroCopy) {
-			disposers.push(
-				scroll(animate(heroCopy, { y: [0, -20], opacity: [1, 0.35] }, { ease: 'linear' }), {
-					target: heroSection,
-					offset: ['start start', '80% start']
-				})
-			);
-		}
-
-		if (heroTitle) {
-			animate(
-				heroTitle,
-				{ opacity: [0, 1], y: [20, 0], scale: [0.99, 1] },
-				{ duration: 0.75, delay: 0.08, ease: EASE_DECEL }
-			);
-		}
-
-		if (heroRule) {
-			animate(
-				heroRule,
-				{ opacity: [0, 1], scaleX: [0, 1] },
-				{ duration: 0.55, delay: 0.22, ease: EASE_CARVED }
-			);
-		}
-
-		if (heroDesc) {
-			animate(
-				heroDesc,
-				{ opacity: [0, 1], y: [14, 0] },
-				{ duration: 0.55, delay: 0.28, ease: EASE_CARVED }
-			);
-		}
-
-		if (heroCtaGroup) {
-			animate(
-				heroCtaGroup,
-				{ opacity: [0, 1], y: [12, 0] },
-				{ duration: 0.48, delay: 0.36, ease: EASE_DECEL }
-			);
-		}
-
-		return () => {
-			for (const stop of disposers) stop();
-		};
-	});
-
-	let px = $state(0);
-	let py = $state(0);
-
-	function handlePointerMove(event: PointerEvent) {
-		if (event.pointerType !== 'mouse') return;
-		const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
-		px = (event.clientX - rect.left) / rect.width - 0.5;
-		py = (event.clientY - rect.top) / rect.height - 0.5;
-	}
-
-	function handlePointerLeave() {
-		px = 0;
-		py = 0;
-	}
+	const easeCss = `cubic-bezier(${EASE.join(',')})`;
+	const heroSrc = '/images/showcase-03.webp';
+	const heroSrcset = buildResponsiveSrcset(heroSrc);
 </script>
 
-<section
-	bind:this={heroSection}
-	class="hero-stage relative flex min-h-[94svh] w-full items-end overflow-hidden bg-[#0b0d10] pt-24 pb-16 sm:pb-24"
+<svelte:head>
+	{#if heroSrcset}
+		<link
+			rel="preload"
+			as="image"
+			href={heroSrc}
+			imagesrcset={heroSrcset}
+			imagesizes="100vw"
+			fetchpriority="high"
+		/>
+	{/if}
+</svelte:head>
+
+<div
+	role="region"
+	data-theme="mudcrab"
+	style:--ease={easeCss}
+	class="material relative isolate flex flex-col overflow-hidden pb-6 text-base-content md:min-h-[max(36rem,100svh)] md:justify-end md:pt-28 md:pb-16"
 	aria-labelledby="hero-title"
-	style="--px: {px}; --py: {py};"
-	onpointermove={handlePointerMove}
-	onpointerleave={handlePointerLeave}
 >
-	<div bind:this={heroParallax} class="pointer-events-none absolute inset-[-3%]" aria-hidden="true">
-		<div class="hero-backdrop pointer-events-none absolute inset-0 overflow-hidden">
-			{#if reducedMotion}
+	<div class="stage -z-20">
+		<div class="media">
+			<picture class="block h-full w-full">
+				{#if heroSrcset}
+					<source type="image/webp" srcset={heroSrcset} sizes="100vw" />
+				{/if}
 				<img
-					src="/images/hero-mudcrab-poster.webp"
-					alt="A misty Skyrim mountain valley with dragon talons holding a gentleman mudcrab"
-					width="1920"
-					height="1080"
+					src={heroSrc}
+					srcset={heroSrcset}
+					sizes="100vw"
+					alt="Whiterun on its hill below snow-capped mountains, rendered in the Mudcrab engine"
+					width="1600"
+					height="900"
 					fetchpriority="high"
-					class="hero-media h-full w-full object-cover object-[68%_center]"
+					decoding="async"
+					class="art"
 				/>
-			{:else}
-				<video
-					autoplay
-					muted
-					playsinline
-					preload="auto"
-					poster="/images/hero-mudcrab-poster.webp"
-					width="1920"
-					height="1080"
-					class="hero-media h-full w-full object-cover object-[68%_center]"
-				>
-					<source src="/video/hero-mudcrab.webm" type="video/webm" />
-					<source src="/video/hero-mudcrab.mp4" type="video/mp4" />
-				</video>
-			{/if}
+			</picture>
+		</div>
+		<div class="grade" aria-hidden="true">
+			<div class="veil absolute inset-0"></div>
+			<div class="town-lift absolute inset-0"></div>
+			<Mist />
 		</div>
 	</div>
 
-	<div
-		class="pointer-events-none absolute inset-0"
-		style="background: linear-gradient(to top, var(--color-base-100) 0%, rgb(11 13 16 / 0.88) 18%, rgb(11 13 16 / 0.42) 56%, rgb(11 13 16 / 0.58) 100%), linear-gradient(to right, rgb(11 13 16 / 0.88) 0%, rgb(11 13 16 / 0.45) 52%, transparent 100%);"
-		aria-hidden="true"
-	></div>
-
-	<div
-		bind:this={heroCopy}
-		data-theme="mudcrab"
-		class="relative z-10 mx-auto w-full max-w-[var(--content-wide)] bg-transparent px-4 sm:px-6 lg:px-8"
-	>
-		<div class="max-w-3xl space-y-6">
-			<h1
-				bind:this={heroTitle}
-				id="hero-title"
-				class="font-display text-[clamp(2.85rem,6.6vw,5.75rem)] font-bold tracking-tight text-base-content"
-			>
-				Skyrim, rebuilt on a modern engine
+	<div class="wrap relative">
+		<div class="w-fit max-w-full [text-shadow:0_2px_22px_rgb(0_0_0/0.9)]">
+			<h1 id="hero-title">
+				<span class="enter text-display block tracking-[0.04em]" style="--delay: 0ms">Mudcrab</span
+				>
+				<span
+					class="enter text-h2 mt-4 block max-w-[24ch] leading-tight tracking-[0.06em] text-balance"
+					style="--delay: 60ms">Rebuilding Skyrim on a modern engine</span
+				>
 			</h1>
-
-			<div bind:this={heroRule} class="hero-rule" aria-hidden="true"></div>
-
-			<p bind:this={heroDesc} class="max-w-xl text-base leading-relaxed text-base-content/85">
-				An open-source Rust and Bevy engine for Skyrim Special Edition. Convert your install once
-				and explore a streaming Tamriel.
-			</p>
-
-			<div bind:this={heroCtaGroup} class="pt-1">
-				<a
-					id="hero-get-started"
-					href="#paths"
-					use:tactile={{ hoverY: -2, pressScale: 0.975 }}
-					class="hero-btn btn gap-2 font-semibold btn-lg btn-primary"
-				>
-					<span>Get started</span>
-					<ArrowRight size={18} class="hero-btn-arrow" aria-hidden="true" />
-				</a>
-			</div>
+		</div>
+		<p
+			style="--delay: 110ms"
+			class="enter text-lead mt-4 max-w-[34rem] [text-shadow:0_1px_14px_rgb(0_0_0/0.95)] md:mt-6"
+		>
+			An open-source engine for Skyrim Special Edition, written in Rust on Bevy. Early development:
+			not yet playable as a game.
+		</p>
+		<div
+			class="mt-4 flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-6 md:mt-8"
+		>
+			<Button href={resolve('/play')} variant="primary" size="lg" class="w-full sm:w-auto">
+				Try Mudcrab
+				{#snippet trailing()}
+					<ArrowRight size={19} aria-hidden="true" />
+				{/snippet}
+			</Button>
+			<Link href="#status" arrow>See what works today</Link>
 		</div>
 	</div>
-</section>
+</div>
 
 <style>
-	.hero-stage {
-		--px: 0;
-		--py: 0;
-	}
-
-	.hero-backdrop {
-		transform: translate3d(calc(var(--px) * -14px), calc(var(--py) * -10px), 0);
-		transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
-		will-change: transform;
-	}
-
-	.hero-media {
-		transform: scale(1.015);
-		will-change: transform;
-	}
-
-	.hero-rule {
-		width: 5.5rem;
-		height: 2px;
-		border-radius: 999px;
-		background: linear-gradient(
-			90deg,
-			var(--color-primary, #c9984a),
-			var(--color-accent, #8cb5ca),
-			transparent
+	.town-lift {
+		opacity: 0;
+		background: radial-gradient(
+			ellipse 46% 52% at 68% 55%,
+			rgb(8 12 20 / 0.85) 0%,
+			rgb(8 12 20 / 0.45) 55%,
+			transparent 85%
 		);
-		transform-origin: left center;
 	}
-
-	.hero-btn {
-		transition:
-			box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-			transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+	/* On load: title (+0ms), tagline (+60ms), and copy (+110ms) settle while CTAs are immediately ready and town detail lifts. */
+	@media (prefers-reduced-motion: no-preference) {
+		.enter {
+			animation: enter 240ms var(--ease, var(--ease-standard)) var(--delay, 0ms) both;
+		}
+		.town-lift {
+			animation: lift-town 560ms var(--ease, var(--ease-standard)) 140ms both;
+		}
 	}
-
-	.hero-btn:hover {
-		transform: translateY(-2px);
-		box-shadow: 0 12px 28px rgb(11 13 16 / 0.55);
+	@keyframes enter {
+		from {
+			transform: translateY(8px);
+		}
 	}
-
-	.hero-btn:active {
-		transform: translateY(0) scale(0.98);
-		transition-duration: 0.1s;
+	@keyframes lift-town {
+		from {
+			opacity: 1;
+		}
+		to {
+			opacity: 0;
+		}
 	}
-
-	:global(.hero-btn-arrow) {
-		transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+	.stage,
+	.media,
+	.grade {
+		position: absolute;
+		inset: 0;
 	}
-
-	.hero-btn:hover :global(.hero-btn-arrow) {
-		transform: translateX(4px);
+	/* Wide screens: the footage starts under the header so the scene stays clear of it. */
+	@media (min-width: 768px) {
+		.stage {
+			top: 4.5rem;
+		}
 	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.hero-backdrop,
-		.hero-media,
-		.hero-rule,
-		.hero-btn {
-			animation: none !important;
-			transition: none !important;
-			transform: none !important;
+	.stage {
+		isolation: isolate;
+	}
+	.art {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: 30% 40%;
+		filter: saturate(1.1) contrast(1.05);
+	}
+	/* Pulls the footage toward the night blue of the painted art */
+	.veil {
+		background:
+			linear-gradient(180deg, rgb(8 12 20 / 0.85) 0%, transparent 55%),
+			linear-gradient(90deg, rgb(8 12 20 / 0.82) 0%, rgb(8 12 20 / 0.45) 45%, transparent 72%),
+			linear-gradient(0deg, #080c12 0%, rgb(8 12 20 / 0.68) 14%, transparent 38%);
+	}
+	/* Phones: a tall band framing Whiterun above the title, melting into the dark ground. */
+	@media (max-width: 767px) {
+		.stage {
+			position: relative;
+			inset: auto;
+			height: min(90vw, 24rem);
+			margin-top: 4.5rem;
+			mask-image: linear-gradient(black 58%, transparent);
+		}
+		.art {
+			object-position: 60% 35%;
+		}
+		.veil {
+			background:
+				linear-gradient(180deg, rgb(8 12 20 / 0.85) 0%, transparent 55%),
+				linear-gradient(0deg, #080c12 0%, rgb(8 12 18 / 0.72) 22%, transparent 50%);
 		}
 	}
 </style>

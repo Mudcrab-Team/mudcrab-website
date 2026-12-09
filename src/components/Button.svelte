@@ -1,6 +1,5 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { tactile } from '$lib/motion';
 
 	type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'button';
 	type Size = 'sm' | 'md' | 'lg';
@@ -13,10 +12,15 @@
 		target,
 		disabled = false,
 		loading = false,
+		iconOnly = false,
+		ref = $bindable<HTMLElement | null>(null),
 		label,
+		onclick,
+		class: className = '',
 		children,
 		leading,
-		trailing
+		trailing,
+		...rest
 	}: {
 		variant?: Variant;
 		size?: Size;
@@ -25,10 +29,15 @@
 		target?: string;
 		disabled?: boolean;
 		loading?: boolean;
+		iconOnly?: boolean;
+		ref?: HTMLElement | null;
 		label?: string;
+		onclick?: (event: MouseEvent) => void;
+		class?: string;
 		children?: Snippet;
 		leading?: Snippet;
 		trailing?: Snippet;
+		[key: string]: unknown;
 	} = $props();
 </script>
 
@@ -46,28 +55,34 @@
 
 {#if href}
 	<a
-		class="button {variant} {size}"
-		class:icon-only={variant === 'button'}
+		bind:this={ref}
+		{...rest}
+		class={[
+			`button ${variant} ${size} ${className}`,
+			{ 'icon-only': iconOnly || variant === 'button' }
+		]}
 		{href}
 		{target}
-		rel={target === '_blank' ? 'noreferrer' : undefined}
-		aria-label={variant === 'button' ? label : undefined}
+		rel={target === '_blank' ? 'noopener noreferrer' : undefined}
+		aria-label={label ?? (rest['aria-label'] as string | undefined)}
 		aria-busy={loading}
-		use:tactile={{ hoverY: -1.5, pressScale: 0.97 }}
+		{onclick}
 	>
 		{@render content()}
 	</a>
 {:else}
 	<button
-		class="button {variant} {size}"
-		class:icon-only={variant === 'button'}
+		bind:this={ref}
+		{...rest}
+		class={[
+			`button ${variant} ${size} ${className}`,
+			{ 'icon-only': iconOnly || variant === 'button' }
+		]}
 		{type}
 		disabled={disabled || loading}
-		aria-label={variant === 'button' ? label : undefined}
+		aria-label={label ?? (rest['aria-label'] as string | undefined)}
 		aria-busy={loading}
-		use:tactile={disabled || loading
-			? { hoverY: 0, pressScale: 1 }
-			: { hoverY: -1.5, pressScale: 0.97 }}
+		{onclick}
 	>
 		{@render content()}
 	</button>
@@ -79,50 +94,54 @@
 		align-items: center;
 		justify-content: center;
 		gap: 0.6rem;
-		min-height: 2.5rem;
-		padding: 0.65rem 1rem;
+		min-height: 3rem;
+		padding: 0.65rem 1.25rem;
 		border: 1px solid var(--color-border-strong);
 		border-radius: var(--radius-sm);
 		background: transparent;
 		color: var(--color-text);
-		font-size: var(--text-xs);
+		font-size: var(--text-body);
 		font-weight: 600;
 		letter-spacing: 0.1em;
 		line-height: 1;
+		white-space: nowrap;
 		text-decoration: none;
 		text-transform: uppercase;
 		cursor: pointer;
 		transition:
-			background var(--duration-normal) var(--ease-standard),
-			border-color var(--duration-normal) var(--ease-standard),
-			color var(--duration-normal) var(--ease-standard),
-			transform var(--duration-normal) var(--ease-standard);
+			background var(--duration-fast) var(--ease-standard),
+			border-color var(--duration-fast) var(--ease-standard),
+			color var(--duration-fast) var(--ease-standard),
+			transform var(--duration-fast) var(--ease-standard),
+			box-shadow var(--duration-fast) var(--ease-standard);
 	}
 
 	.button:hover:not(:disabled) {
-		border-color: var(--color-accent);
+		border-color: var(--color-accent-strong);
 		background: var(--color-surface-hover);
-		transform: translateY(-1px);
+		box-shadow: var(--shadow-sm);
+		transform: translateY(-1.5px);
 	}
 
 	.button:active:not(:disabled) {
-		transform: translateY(0);
+		box-shadow: none;
+		transform: translateY(0) scale(0.98);
 	}
 
 	.primary {
-		border-color: var(--color-accent);
-		background: var(--color-accent);
-		color: var(--color-accent-ink);
+		border-color: var(--color-primary);
+		background: var(--color-primary);
+		color: var(--color-primary-content);
 	}
 
 	.primary:hover:not(:disabled) {
-		border-color: var(--color-accent-hover);
-		background: var(--color-accent-hover);
+		border-color: var(--color-primary);
+		background: color-mix(in oklab, var(--color-primary) 88%, white);
 	}
 
 	.ghost {
 		border-color: transparent;
-		color: var(--color-accent);
+		color: var(--color-accent-strong);
 	}
 
 	.ghost:hover:not(:disabled) {
@@ -139,27 +158,27 @@
 	}
 
 	.icon-only {
-		width: 2.5rem;
-		min-width: 2.5rem;
+		width: 3rem;
+		min-width: 3rem;
 		padding: 0;
 		border-radius: var(--radius-md);
 	}
 
 	.sm {
-		min-height: 2rem;
+		min-height: 3rem;
 		padding: 0.5rem 0.75rem;
 	}
 	.lg {
-		min-height: 3rem;
-		padding: 0.8rem 1.25rem;
+		min-height: 3.5rem;
+		padding: 0.8rem 1.5rem;
 	}
 	.icon-only.sm {
-		width: 2rem;
-		min-width: 2rem;
-	}
-	.icon-only.lg {
 		width: 3rem;
 		min-width: 3rem;
+	}
+	.icon-only.lg {
+		width: 3.5rem;
+		min-width: 3.5rem;
 	}
 
 	.icon,
@@ -209,6 +228,13 @@
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
+		.button {
+			transition: none;
+		}
+		.button:hover:not(:disabled),
+		.button:active:not(:disabled) {
+			transform: none;
+		}
 		.spinner {
 			animation: none;
 			border-right-color: currentColor;

@@ -28,7 +28,9 @@
 		aria-describedby={description ? `${id}-description` : undefined}
 		class="switch"
 	>
-		<span class="thumb" aria-hidden="true"></span>
+		<span class="track" aria-hidden="true">
+			<span class="thumb"></span>
+		</span>
 	</Switch.Root>
 	<div class="copy">
 		<label id={`${id}-label`} for={id}>{label}</label>
@@ -39,7 +41,7 @@
 <style>
 	.switch-field {
 		display: flex;
-		align-items: flex-start;
+		align-items: center;
 		gap: 0.75rem;
 		min-width: 0;
 	}
@@ -47,28 +49,36 @@
 		display: inline-flex;
 		flex: 0 0 auto;
 		align-items: center;
+		min-width: 3rem;
+		min-height: 3rem;
+		padding: 0;
+		border: 0;
+		outline: none;
+		background: transparent;
+		cursor: pointer;
+	}
+	.track {
+		display: inline-flex;
+		align-items: center;
 		width: 2.75rem;
 		height: 1.5rem;
-		margin-top: 0.05rem;
 		padding: 0.15rem;
 		border: 1px solid var(--color-border-strong);
-		border-radius: 999px;
-		outline: none;
+		border-radius: var(--radius-pill);
 		background: var(--color-surface);
-		cursor: pointer;
 		transition:
 			border-color var(--duration-normal) var(--ease-standard),
 			background var(--duration-normal) var(--ease-standard),
 			box-shadow var(--duration-normal) var(--ease-standard);
 	}
-	:global(.switch:hover:not(:disabled)) {
+	:global(.switch:hover:not(:disabled)) .track {
 		border-color: var(--color-accent);
 	}
-	:global(.switch:focus-visible) {
+	:global(.switch:focus-visible) .track {
 		border-color: var(--color-border-focus);
 		box-shadow: var(--focus-ring);
 	}
-	:global(.switch[data-state='checked']) {
+	:global(.switch[data-state='checked']) .track {
 		justify-content: flex-end;
 		border-color: var(--color-accent);
 		background: var(--color-accent);
@@ -81,7 +91,7 @@
 		display: block;
 		width: 1.1rem;
 		height: 1.1rem;
-		border-radius: 50%;
+		border-radius: var(--radius-pill);
 		background: var(--color-text-muted);
 		box-shadow: var(--shadow-sm);
 		transition:

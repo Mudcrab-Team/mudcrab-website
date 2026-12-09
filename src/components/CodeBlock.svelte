@@ -2,8 +2,7 @@
 	import Check from '@lucide/svelte/icons/check';
 	import Clipboard from '@lucide/svelte/icons/clipboard';
 	import hljs from 'highlight.js/lib/core';
-	import { animate } from 'motion';
-	import { DURATION, EASE_EMPHASIZED, prefersReducedMotion, tactile } from '$lib/motion';
+	import Button from './Button.svelte';
 	import bash from 'highlight.js/lib/languages/bash';
 	import css from 'highlight.js/lib/languages/css';
 	import javascript from 'highlight.js/lib/languages/javascript';
@@ -42,75 +41,93 @@
 
 	let copied = $state(false);
 	let copyTimer: ReturnType<typeof setTimeout> | undefined;
-	let copyBtn = $state<HTMLButtonElement | undefined>();
 
 	let highlightedCode = $derived.by(() => {
 		try {
-			return hljs.highlight(code, { language }).value;
+			return hljs
+				.highlight(code, { language })
+				.value.replace(/(&lt;[A-Za-z][^&<]*?&gt;)/g, '<span class="ph">$1</span>')
+				.replace(/(^|[\s>])(--[a-z][\w-]*)/g, '$1<span class="flag">$2</span>');
 		} catch {
 			return code.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 		}
 	});
 
+	/** One block per line. Narrow screens wrap at spaces only; long URLs break after / and - (display only; Copy uses the raw string). */
+	const lines = $derived(
+		highlightedCode
+			.replace(/https?:\/\/[^\s<]+/g, (u) => u.replace(/(?<!\/)\/(?!\/)|-/g, '$&<wbr>'))
+			.replace(/(\s)(-\w)(?=\s)/g, '$1<span class="whitespace-nowrap">$2</span>')
+			.split('\n')
+			.map((l) => `<span class="line">${l || ' '}</span>`)
+			.join('')
+	);
+
 	async function copyCode() {
+		copied = true;
+		if (copyTimer) clearTimeout(copyTimer);
+		copyTimer = setTimeout(() => {
+			copied = false;
+		}, 1500);
 		try {
 			await navigator.clipboard.writeText(code);
-			copied = true;
-			if (copyBtn && !prefersReducedMotion()) {
-				animate(
-					copyBtn,
-					{ scale: [0.92, 1.06, 1] },
-					{ duration: DURATION.quick + 0.1, ease: EASE_EMPHASIZED }
-				);
-			}
-			if (copyTimer) clearTimeout(copyTimer);
-			copyTimer = setTimeout(() => {
-				copied = false;
-			}, 1800);
 		} catch {
 			copied = false;
 		}
 	}
 </script>
 
-<div
-	class="w-full overflow-hidden rounded-box border border-base-300 bg-base-200 text-base-content"
->
+<div class="w-full min-w-0 border-l-2 border-primary bg-base-200 text-base-content shadow-lg">
 	<div
-		class="flex min-h-10 items-center justify-between gap-3 border-b border-base-300 bg-base-300/45 px-4 py-2"
+		class="flex min-h-10 items-center justify-between gap-4 border-b border-base-300 bg-base-100/55 px-4 py-2"
 	>
-		<div class="flex min-w-0 items-center gap-3 text-sm">
+		<div class="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2 text-base">
 			{#if filename}
-				<span class="truncate font-medium text-base-content">{filename}</span>
+				<span class="font-medium break-words text-base-content">{filename}</span>
 			{/if}
-			<span class="text-sm font-medium text-accent">{language}</span>
+			{#if !filename}<span
+					class="rounded-sm border border-secondary/40 bg-secondary/10 px-2 font-mono text-sm text-base-content/90"
+					>{language}</span
+				>{/if}
 		</div>
 		{#if copyable}
-			<button
-				bind:this={copyBtn}
-				type="button"
+			<Button
+				variant="secondary"
+				size="sm"
 				onclick={copyCode}
-				use:tactile={{ hoverY: 0, pressScale: 0.94 }}
-				aria-label={copied ? 'Code copied' : 'Copy code'}
-				class="btn gap-1.5 btn-ghost text-sm font-medium text-base-content/75 btn-xs hover:bg-base-300 hover:text-base-content"
+				label={copied ? 'Code copied' : 'Copy code'}
+				class="w-28 gap-2 border-base-content/20 px-3 text-sm font-medium tracking-normal text-base-content/90 normal-case hover:bg-base-300 hover:text-base-content"
 			>
 				{#if copied}
-					<Check size={14} aria-hidden="true" class="text-success" />
+					<Check size={14} aria-hidden="true" class="text-info" />
 					<span>Copied</span>
 				{:else}
 					<Clipboard size={14} aria-hidden="true" />
 					<span>Copy</span>
 				{/if}
-			</button>
+			</Button>
 		{/if}
 	</div>
-	<pre class="m-0 max-h-[26rem] overflow-x-auto p-4 font-mono text-sm leading-relaxed"><code
-			>{@html highlightedCode}</code
-		></pre>
-	{#if copied}<span class="sr-only" role="status">Code copied to clipboard.</span>{/if}
+	<!-- svelte-ignore a11y_no_noninteractive_tabindex (keyboard users scroll long commands) -->
+	<div class="relative">
+		<pre
+			tabindex="0"
+			aria-label={filename ? `${filename}, ${language} code` : `${language} code`}
+			class="m-0 p-4 font-mono text-base leading-relaxed [overflow-wrap:anywhere] [word-break:normal] whitespace-pre-wrap sm:p-4"><code
+				>{@html lines}</code
+			></pre>
+	</div>
+	<span class="sr-only" role="status" aria-live="polite"
+		>{copied ? 'Code copied to clipboard.' : ''}</span
+	>
 </div>
 
 <style>
+	:global(pre .line) {
+		display: block;
+		padding-left: 2ch;
+		text-indent: -2ch;
+	}
 	:global(.hljs-comment),
 	:global(.hljs-quote) {
 		color: var(--color-text-subtle);
@@ -124,16 +141,16 @@
 	:global(.hljs-title),
 	:global(.hljs-section),
 	:global(.hljs-attribute) {
-		color: var(--color-success);
+		color: color-mix(in oklab, var(--color-primary) 70%, var(--color-base-content));
 	}
 	:global(.hljs-number),
 	:global(.hljs-variable),
 	:global(.hljs-template-variable) {
-		color: var(--color-primary);
+		color: var(--color-info);
 	}
 	:global(.hljs-built_in),
 	:global(.hljs-type),
 	:global(.hljs-symbol) {
-		color: var(--color-accent);
+		color: var(--color-info);
 	}
 </style>

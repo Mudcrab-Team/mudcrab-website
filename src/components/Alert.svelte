@@ -9,17 +9,17 @@
 		tone = 'info',
 		title,
 		dismissible = false,
+		visible = $bindable(true),
 		onDismiss,
 		children
 	}: {
 		tone?: 'info' | 'success' | 'warning' | 'danger';
 		title?: string;
 		dismissible?: boolean;
+		visible?: boolean;
 		onDismiss?: () => void;
 		children: Snippet;
 	} = $props();
-
-	let visible = $state(true);
 
 	function dismiss() {
 		visible = false;
@@ -51,7 +51,7 @@
 {/if}
 
 <style>
-	:global(.alert) {
+	.alert {
 		display: flex;
 		align-items: flex-start;
 		gap: 0.8rem;
@@ -60,16 +60,17 @@
 		background: var(--color-surface);
 		color: var(--color-text-muted);
 	}
-	:global(.alert.info) {
-		border-color: var(--color-accent-muted);
+	.alert.info {
+		border-color: color-mix(in srgb, var(--color-info) 45%, var(--color-border));
+		background: var(--color-info-surface);
 	}
-	:global(.alert.success) {
+	.alert.success {
 		border-color: color-mix(in srgb, var(--color-success) 45%, var(--color-border));
 	}
-	:global(.alert.warning) {
+	.alert.warning {
 		border-color: color-mix(in srgb, var(--color-warning) 45%, var(--color-border));
 	}
-	:global(.alert.danger) {
+	.alert.danger {
 		border-color: color-mix(in srgb, var(--color-danger) 45%, var(--color-border));
 	}
 	.icon {
@@ -77,15 +78,15 @@
 		flex: 0 0 auto;
 		place-items: center;
 		margin-top: 0.1rem;
-		color: var(--color-accent);
+		color: var(--color-info);
 	}
-	:global(.alert.success) .icon {
+	.alert.success .icon {
 		color: var(--color-success);
 	}
-	:global(.alert.warning) .icon {
+	.alert.warning .icon {
 		color: var(--color-warning);
 	}
-	:global(.alert.danger) .icon {
+	.alert.danger .icon {
 		color: var(--color-danger);
 	}
 	.copy {
@@ -107,9 +108,9 @@
 		display: grid;
 		flex: 0 0 auto;
 		place-items: center;
-		width: 1.75rem;
-		height: 1.75rem;
-		margin: -0.25rem -0.35rem 0 0;
+		width: 2.75rem;
+		height: 2.75rem;
+		margin: -0.55rem -0.6rem 0 0;
 		padding: 0;
 		border: 0;
 		outline: none;
@@ -126,6 +127,6 @@
 	}
 	.dismiss:focus-visible {
 		box-shadow: var(--focus-ring);
-		color: var(--color-accent);
+		color: var(--color-accent-strong);
 	}
 </style>

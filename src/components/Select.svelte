@@ -152,7 +152,8 @@
 		align-items: center;
 		justify-content: space-between;
 		width: 100%;
-		height: 2.65rem;
+		height: 3rem;
+		min-height: 3rem;
 		padding: 0.65rem 0.8rem;
 		border: 1px solid var(--color-border-strong);
 		border-radius: var(--radius-sm);
@@ -224,7 +225,7 @@
 		opacity: 0.45;
 	}
 	:global(.indicator) {
-		color: var(--color-accent);
+		color: var(--color-accent-strong);
 	}
 	.mobile-trigger .placeholder {
 		color: var(--color-text-subtle);
@@ -261,8 +262,8 @@
 	}
 	:global(.mobile-picker-close) {
 		display: grid;
-		width: 2.25rem;
-		height: 2.25rem;
+		width: 2.75rem;
+		height: 2.75rem;
 		flex: 0 0 auto;
 		place-items: center;
 		padding: 0;
@@ -314,7 +315,7 @@
 		opacity: 0.45;
 	}
 	.mobile-picker-indicator {
-		color: var(--color-accent);
+		color: var(--color-accent-strong);
 	}
 	.field p {
 		max-width: none;

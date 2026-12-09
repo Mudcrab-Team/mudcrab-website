@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96">
+<defs>
+<linearGradient id="h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8794a3"/><stop offset=".3" stop-color="#47525f"/><stop offset=".75" stop-color="#252d37"/><stop offset="1" stop-color="#0b0f14"/></linearGradient>
+<linearGradient id="p" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9aa6b4"/><stop offset=".45" stop-color="#46515e"/><stop offset="1" stop-color="#161c24"/></linearGradient>
+<radialGradient id="r" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffe0a6"/><stop offset=".45" stop-color="#d38c26"/><stop offset="1" stop-color="#4a2e08"/></radialGradient>
+<path id="bar" d="M0 0H96V10H0Z"/>
+</defs>
+<use href="#bar" fill="url(#h)"/>
+<use href="#bar" fill="url(#h)" transform="rotate(90 48 48)"/>
+<use href="#bar" fill="url(#h)" transform="rotate(180 48 48)"/>
+<use href="#bar" fill="url(#h)" transform="rotate(270 48 48)"/>
+<g id="c"><path d="M0 0H24V10L10 10V24H0Z" fill="url(#p)" stroke="#07090d"/><circle cx="5.5" cy="5.5" r="2.8" fill="url(#r)"/></g>
+<use href="#c" transform="rotate(90 48 48)"/><use href="#c" transform="rotate(180 48 48)"/><use href="#c" transform="rotate(270 48 48)"/>
+<rect x="9.5" y="9.5" width="77" height="77" fill="none" stroke="#05070a"/>
+</svg>

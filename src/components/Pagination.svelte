@@ -14,9 +14,23 @@
 		label?: string;
 	} = $props();
 
-	const visiblePages = $derived(
-		Array.from({ length: Math.max(0, totalPages) }, (_, index) => index + 1)
-	);
+	type PageToken = number | 'ellipsis-start' | 'ellipsis-end';
+
+	const visiblePages = $derived.by((): PageToken[] => {
+		const total = Math.max(0, totalPages);
+		if (total <= 7) {
+			return Array.from({ length: total }, (_, index) => index + 1);
+		}
+		const current = Math.min(Math.max(1, page), total);
+		const start = Math.max(2, current - 1);
+		const end = Math.min(total - 1, current + 1);
+		const tokens: PageToken[] = [1];
+		if (start > 2) tokens.push('ellipsis-start');
+		for (let i = start; i <= end; i += 1) tokens.push(i);
+		if (end < total - 1) tokens.push('ellipsis-end');
+		tokens.push(total);
+		return tokens;
+	});
 
 	function goTo(nextPage: number) {
 		if (nextPage >= 1 && nextPage <= totalPages) page = nextPage;
@@ -51,22 +65,24 @@
 		{/if}
 
 		<div class="pagination-pages" aria-label="Pages">
-			{#each visiblePages as pageNumber}
-				{#if href}
+			{#each visiblePages as token (token)}
+				{#if typeof token !== 'number'}
+					<span class="pagination-ellipsis" aria-hidden="true">…</span>
+				{:else if href}
 					<a
 						class="pagination-page"
-						class:current={pageNumber === page}
-						href={href(pageNumber)}
-						aria-current={pageNumber === page ? 'page' : undefined}
-						onclick={() => goTo(pageNumber)}>{pageNumber}</a
+						class:current={token === page}
+						href={href(token)}
+						aria-current={token === page ? 'page' : undefined}
+						onclick={() => goTo(token)}>{token}</a
 					>
 				{:else}
 					<button
 						class="pagination-page"
-						class:current={pageNumber === page}
+						class:current={token === page}
 						type="button"
-						aria-current={pageNumber === page ? 'page' : undefined}
-						onclick={() => goTo(pageNumber)}>{pageNumber}</button
+						aria-current={token === page ? 'page' : undefined}
+						onclick={() => goTo(token)}>{token}</button
 					>
 				{/if}
 			{/each}
@@ -109,15 +125,25 @@
 	}
 	.pagination-pages {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.35rem;
+	}
+	.pagination-ellipsis {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 1.75rem;
+		min-height: 2.75rem;
+		color: var(--color-text-subtle);
+		font: 600 var(--text-xs) var(--font-body);
 	}
 	.pagination-control,
 	.pagination-page {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		min-height: 2.25rem;
+		min-height: 2.75rem;
 		border: 1px solid var(--color-border-strong);
 		border-radius: var(--radius-sm);
 		outline: none;
@@ -135,12 +161,12 @@
 		padding: 0.5rem 0.7rem;
 	}
 	.pagination-page {
-		width: 2.25rem;
-		padding: 0;
+		min-width: 2.75rem;
+		padding: 0 0.45rem;
 	}
 	.pagination-control:hover:not(:disabled):not(.is-disabled),
 	.pagination-page:hover:not(.current) {
-		border-color: var(--color-accent);
+		border-color: var(--color-accent-strong);
 		background: var(--color-surface-hover);
 		color: var(--color-text);
 	}

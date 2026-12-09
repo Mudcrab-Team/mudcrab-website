@@ -27,8 +27,10 @@
 		justify-items: center;
 		gap: 0.85rem;
 		padding: clamp(2rem, 6vw, 4rem) 1.5rem;
-		border: 1px dashed var(--color-border-strong);
-		background: var(--color-surface);
+		border: 1px solid var(--color-border-strong);
+		border-radius: var(--radius-md);
+		background: var(--tex-panel) 0 0 / 512px, var(--color-surface);
+		box-shadow: inset 0 1px 0 color-mix(in oklab, var(--color-base-content) 6%, transparent);
 		text-align: center;
 	}
 	.empty-icon {
@@ -39,7 +41,7 @@
 		border: 1px solid var(--color-accent-muted);
 		border-radius: 50%;
 		background: var(--color-info-surface);
-		color: var(--color-accent);
+		color: var(--color-accent-strong);
 	}
 	.empty-state h3 {
 		font-size: var(--text-lg);

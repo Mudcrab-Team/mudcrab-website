@@ -267,7 +267,8 @@
 	}
 	:global(.combobox-input) {
 		width: 100%;
-		height: 2.65rem;
+		height: 3rem;
+		min-height: 3rem;
 		padding: 0.65rem 2.55rem 0.65rem 2.25rem;
 		border: 1px solid var(--color-border-strong);
 		border-radius: var(--radius-sm);
@@ -334,7 +335,7 @@
 		cursor: pointer;
 	}
 	:global(.combobox-trigger:focus-visible) {
-		color: var(--color-accent);
+		color: var(--color-accent-strong);
 	}
 	:global(.combobox-trigger:disabled) {
 		cursor: not-allowed;
@@ -376,7 +377,7 @@
 		opacity: 0.45;
 	}
 	:global(.combobox-indicator) {
-		color: var(--color-accent);
+		color: var(--color-accent-strong);
 	}
 	.empty,
 	.field > p {
@@ -400,7 +401,8 @@
 		grid-template-columns: 1rem minmax(0, 1fr) 1rem;
 		align-items: center;
 		width: 100%;
-		height: 2.65rem;
+		height: 3rem;
+		min-height: 3rem;
 		gap: 0.65rem;
 		padding: 0.65rem 0.75rem;
 		border: 1px solid var(--color-border-strong);
@@ -471,8 +473,8 @@
 	}
 	:global(.mobile-combobox-close) {
 		display: grid;
-		width: 2.25rem;
-		height: 2.25rem;
+		width: 2.75rem;
+		height: 2.75rem;
 		place-items: center;
 		padding: 0;
 		border: 1px solid transparent;
@@ -545,7 +547,7 @@
 		color: var(--color-text);
 	}
 	.mobile-combobox-item.selected :global(svg) {
-		color: var(--color-accent);
+		color: var(--color-accent-strong);
 	}
 	.mobile-combobox-item:disabled {
 		cursor: not-allowed;

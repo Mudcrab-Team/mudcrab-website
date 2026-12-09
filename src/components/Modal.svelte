@@ -38,7 +38,7 @@
 			interactOutsideBehavior={closeOnOutsideClick ? 'close' : 'ignore'}
 			onclick={closeFooterAction}
 		>
-			<div use:panelEnter={{ y: 14, scale: 0.95, duration: 0.34 }}>
+			<div class="modal-panel" use:panelEnter={{ y: 14, scale: 0.95, duration: 0.34 }}>
 				<div class="modal-heading">
 					<div>
 						<Dialog.Title class="modal-title">{title}</Dialog.Title>
@@ -95,16 +95,20 @@
 		top: 50%;
 		left: 50%;
 		z-index: calc(var(--z-modal) + 1);
-		display: grid;
 		width: min(calc(100vw - 2rem), 34rem);
-		max-height: calc(100vh - 2rem);
-		grid-template-rows: auto auto auto;
+		max-height: calc(100dvh - 2rem);
 		transform: translate(-50%, -50%);
 		border: 1px solid var(--color-border-strong);
 		border-radius: var(--radius-md);
 		outline: none;
 		background: var(--color-surface-raised);
 		box-shadow: var(--shadow-lg);
+		overflow: hidden;
+	}
+	.modal-panel {
+		display: grid;
+		max-height: calc(100dvh - 2rem);
+		grid-template-rows: auto minmax(0, 1fr) auto;
 	}
 	.modal-heading {
 		display: flex;
@@ -118,7 +122,7 @@
 		margin: 0;
 		color: var(--color-text);
 		font: 600 var(--text-lg) var(--font-display);
-		letter-spacing: var(--tracking-tight);
+		letter-spacing: var(--tracking-display);
 	}
 	:global(.modal-description) {
 		margin-top: 0.45rem;
@@ -129,9 +133,9 @@
 		display: grid;
 		flex: 0 0 auto;
 		place-items: center;
-		width: 2rem;
-		height: 2rem;
-		margin: -0.35rem -0.35rem 0 0;
+		width: 2.75rem;
+		height: 2.75rem;
+		margin: -0.5rem -0.5rem 0 0;
 		padding: 0;
 		border: 0;
 		border-radius: var(--radius-sm);
@@ -146,7 +150,7 @@
 	}
 	:global(.modal-close:focus-visible) {
 		box-shadow: var(--focus-ring);
-		color: var(--color-accent);
+		color: var(--color-accent-strong);
 	}
 	.modal-body {
 		min-height: 0;
@@ -160,7 +164,7 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		min-height: 2.35rem;
+		min-height: 2.75rem;
 		padding: 0.6rem 0.9rem;
 		border: 1px solid var(--color-border-strong);
 		border-radius: var(--radius-sm);

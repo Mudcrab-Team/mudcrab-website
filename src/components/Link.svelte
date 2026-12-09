@@ -11,6 +11,7 @@
 		external = false,
 		arrow = false,
 		underline = true,
+		class: className = '',
 		children
 	}: {
 		href: string;
@@ -18,16 +19,16 @@
 		external?: boolean;
 		arrow?: boolean;
 		underline?: boolean;
+		class?: string;
 		children: Snippet;
 	} = $props();
 </script>
 
 <a
-	class="link {variant}"
-	class:no-underline={!underline}
+	class={[`link ${variant} ${className}`, { 'no-underline': !underline }]}
 	{href}
 	target={external ? '_blank' : undefined}
-	rel={external ? 'noreferrer' : undefined}
+	rel={external ? 'noopener noreferrer' : undefined}
 >
 	<span>{@render children()}</span>
 	{#if external}
@@ -43,13 +44,17 @@
 		align-items: center;
 		gap: 0.45rem;
 		width: fit-content;
-		color: var(--color-accent);
-		font-size: var(--text-sm);
+		color: var(--color-link);
+		font-size: var(--text-body);
 		line-height: 1.4;
 		text-underline-offset: 0.25em;
 		transition:
 			color var(--duration-normal) var(--ease-standard),
 			gap var(--duration-normal) var(--ease-standard);
+	}
+
+	.default {
+		min-height: 3rem;
 	}
 
 	.link:hover {
@@ -74,12 +79,20 @@
 	}
 
 	.inline {
-		color: var(--color-text);
+		display: inline;
+		width: auto;
+		color: var(--color-link);
 		font-weight: 500;
 	}
 
+	.inline :global(.link-icon) {
+		display: inline;
+		vertical-align: -0.15em;
+		margin-left: 0.2em;
+	}
+
 	.inline:hover {
-		color: var(--color-accent);
+		color: var(--color-accent-hover);
 	}
 
 	.no-underline {

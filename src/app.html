@@ -4,12 +4,12 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="text-scale" content="scale" />
-		<script>
+		<script nonce="%sveltekit.nonce%">
 			(() => {
 				try {
 					let saved = localStorage.getItem('mudcrab-theme');
-					if (saved === 'nordic-frost') saved = 'frost';
-					if (saved === 'mudcrab' || saved === 'frost') {
+					if (saved === 'nordic-frost' || saved === 'frost') saved = 'mudcrab-light';
+					if (saved === 'mudcrab' || saved === 'mudcrab-light') {
 						document.documentElement.setAttribute('data-theme', saved);
 					}
 				} catch {

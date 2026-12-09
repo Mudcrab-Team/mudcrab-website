@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { imageDimensions } from '$lib/images';
 	import { tactile, torchGlow } from '$lib/motion';
 
 	type Variant = 'default' | 'feature' | 'media' | 'interactive';
@@ -12,6 +13,8 @@
 		description,
 		image,
 		imageAlt,
+		compact = false,
+		class: className = '',
 		children,
 		footer
 	}: {
@@ -22,14 +25,17 @@
 		description?: string;
 		image?: string;
 		imageAlt?: string;
+		compact?: boolean;
+		class?: string;
 		children?: Snippet;
 		footer?: Snippet;
 	} = $props();
+
+	const dims = $derived(image ? imageDimensions(image) : undefined);
 </script>
 
 <article
-	class="card {variant}"
-	class:has-image={image}
+	class={[`card ${variant} ${className}`, { 'has-image': image, compact }]}
 	use:tactile={variant === 'interactive'
 		? { hoverY: -3, pressScale: 0.99 }
 		: { hoverY: 0, pressScale: 1 }}
@@ -38,7 +44,14 @@
 	{#if href}
 		<a class="card-link" {href} aria-label={title}>
 			<div class="card-content">
-				{#if image}<img src={image} alt={imageAlt ?? title ?? ''} loading="lazy" />{/if}
+				{#if image}<img
+						src={image}
+						alt={imageAlt ?? title ?? ''}
+						width={dims?.width}
+						height={dims?.height}
+						loading="lazy"
+						decoding="async"
+					/>{/if}
 				{#if variant === 'media' && children}<div class="media-content">
 						{@render children()}
 					</div>{/if}
@@ -54,7 +67,14 @@
 		</a>
 	{:else}
 		<div class="card-content">
-			{#if image}<img src={image} alt={imageAlt ?? title ?? ''} loading="lazy" />{/if}
+			{#if image}<img
+					src={image}
+					alt={imageAlt ?? title ?? ''}
+					width={dims?.width}
+					height={dims?.height}
+					loading="lazy"
+					decoding="async"
+				/>{/if}
 			{#if variant === 'media' && children}<div class="media-content">
 					{@render children()}
 				</div>{/if}
@@ -74,22 +94,26 @@
 <style>
 	.card {
 		position: relative;
+		display: flex;
+		flex-direction: column;
+		height: 100%;
 		overflow: hidden;
-		border: 1px solid var(--color-border);
+		border: 1px solid var(--color-border-strong);
 		border-radius: var(--radius-md);
-		background: linear-gradient(
-			145deg,
-			color-mix(in srgb, var(--color-surface-raised) 95%, transparent),
-			color-mix(in srgb, var(--color-background-soft) 95%, transparent)
-		);
-		box-shadow: var(--shadow-sm);
+		background: var(--tex-panel) 0 0 / 512px, var(--color-surface);
+		box-shadow:
+			inset 0 1px 0 color-mix(in oklab, var(--color-base-content) 6%, transparent),
+			var(--shadow-sm);
 	}
 
 	.card-content {
-		height: 100%;
+		flex: 1 1 auto;
 	}
 	.card-body {
 		padding: 1.35rem;
+	}
+	.compact .card-body {
+		padding-block: 0.75rem;
 	}
 	.card h3 {
 		margin: 0.45rem 0 0.7rem;
@@ -100,6 +124,11 @@
 	}
 	.card .eyebrow {
 		margin: 0;
+		font-size: var(--text-caption);
+		color: var(--color-base-content);
+		font-weight: 600;
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
 	}
 	.card img {
 		display: block;
@@ -124,6 +153,9 @@
 	}
 	.slot-content {
 		margin-top: 1rem;
+	}
+	.slot-content:first-child {
+		margin-top: 0;
 	}
 
 	.feature {
@@ -161,7 +193,7 @@
 		outline-offset: -4px;
 	}
 	.card-link:hover h3 {
-		color: var(--color-accent);
+		color: var(--color-accent-strong);
 	}
 	.card-link h3 {
 		transition: color var(--duration-normal) var(--ease-standard);

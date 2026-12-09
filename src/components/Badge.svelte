@@ -1,23 +1,27 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 
-	type Tone = 'neutral' | 'accent' | 'success' | 'warning' | 'danger';
+	type Tone = 'neutral' | 'accent' | 'success' | 'warning' | 'danger' | 'acceptance' | 'planned';
 	type Size = 'sm' | 'md';
 
 	let {
 		tone = 'neutral',
 		size = 'sm',
+		uppercase = true,
+		class: className = '',
 		children,
 		icon
 	}: {
 		tone?: Tone;
 		size?: Size;
+		uppercase?: boolean;
+		class?: string;
 		children: Snippet;
 		icon?: Snippet;
 	} = $props();
 </script>
 
-<span class="badge {tone} {size}">
+<span class={['badge', tone, size, className, { 'no-upper': !uppercase }]}>
 	{#if icon}<span class="icon" aria-hidden="true">{@render icon()}</span>{/if}
 	<span>{@render children()}</span>
 </span>
@@ -40,6 +44,11 @@
 		white-space: nowrap;
 	}
 
+	.no-upper {
+		letter-spacing: normal;
+		text-transform: none;
+	}
+
 	.sm {
 		min-height: 1.5rem;
 		padding: 0.35rem 0.6rem;
@@ -55,9 +64,9 @@
 		color: var(--color-text-muted);
 	}
 	.accent {
-		border-color: color-mix(in srgb, var(--color-accent), transparent 45%);
-		color: var(--color-accent);
-		background: color-mix(in srgb, var(--color-accent), transparent 92%);
+		border-color: color-mix(in srgb, var(--color-accent-strong), transparent 45%);
+		color: var(--color-accent-strong);
+		background: color-mix(in srgb, var(--color-accent-strong), transparent 90%);
 	}
 	.success {
 		border-color: color-mix(in srgb, var(--color-success), transparent 45%);
@@ -73,6 +82,16 @@
 		border-color: color-mix(in srgb, var(--color-danger), transparent 45%);
 		color: var(--color-danger);
 		background: color-mix(in srgb, var(--color-danger), transparent 92%);
+	}
+	.acceptance {
+		border-color: var(--color-primary);
+		color: var(--color-text);
+		background: color-mix(in oklab, var(--color-primary) 18%, transparent);
+	}
+	.planned {
+		border-color: var(--color-secondary);
+		color: var(--color-text-muted);
+		background: transparent;
 	}
 
 	.icon {

@@ -1,6 +1,9 @@
 <script lang="ts">
+	import type { HTMLInputAttributes } from 'svelte/elements';
+
 	let {
 		id = 'text-input',
+		name,
 		label,
 		value = $bindable(''),
 		placeholder,
@@ -8,9 +11,18 @@
 		description,
 		error,
 		disabled = false,
-		required = false
+		required = false,
+		maxlength,
+		minlength,
+		autocomplete,
+		inputmode,
+		autocorrect,
+		autocapitalize,
+		spellcheck,
+		leading
 	}: {
 		id?: string;
+		name?: string;
 		label: string;
 		value?: string;
 		placeholder?: string;
@@ -19,6 +31,14 @@
 		error?: string;
 		disabled?: boolean;
 		required?: boolean;
+		maxlength?: number;
+		minlength?: number;
+		autocomplete?: HTMLInputAttributes['autocomplete'];
+		inputmode?: HTMLInputAttributes['inputmode'];
+		autocorrect?: 'on' | 'off';
+		autocapitalize?: 'none' | 'sentences' | 'words' | 'characters';
+		spellcheck?: boolean;
+		leading?: import('svelte').Snippet;
 	} = $props();
 
 	let descriptionId = $derived(description ? `${id}-description` : undefined);
@@ -30,16 +50,30 @@
 	<label for={id}
 		>{label}{#if required}<span class="required" aria-hidden="true">*</span>{/if}</label
 	>
-	<input
-		{id}
-		{type}
-		{placeholder}
-		bind:value
-		{disabled}
-		{required}
-		aria-invalid={error ? 'true' : undefined}
-		aria-describedby={describedBy}
-	/>
+	<div class="input-wrap">
+		{#if leading}
+			<span class="input-leading" aria-hidden="true">{@render leading()}</span>
+		{/if}
+		<input
+			{id}
+			{name}
+			{type}
+			{placeholder}
+			bind:value
+			{disabled}
+			{required}
+			{maxlength}
+			{minlength}
+			{autocomplete}
+			{inputmode}
+			{autocorrect}
+			{autocapitalize}
+			{spellcheck}
+			class:has-leading={Boolean(leading)}
+			aria-invalid={error ? 'true' : undefined}
+			aria-describedby={describedBy}
+		/>
+	</div>
 	{#if description && !error}<p id={descriptionId}>{description}</p>{/if}
 	{#if error}<p class="error" id={errorId}>{error}</p>{/if}
 </div>
@@ -61,8 +95,8 @@
 	}
 	input {
 		width: 100%;
-		height: 2.65rem;
-		min-height: 2.65rem;
+		height: 3rem;
+		min-height: 3rem;
 		padding: 0.65rem 0.8rem;
 		border: 1px solid var(--color-border-strong);
 		border-radius: var(--radius-sm);
@@ -73,6 +107,21 @@
 		transition:
 			border-color var(--duration-normal) var(--ease-standard),
 			box-shadow var(--duration-normal) var(--ease-standard);
+	}
+	.input-wrap {
+		position: relative;
+		display: flex;
+		align-items: center;
+	}
+	.input-leading {
+		position: absolute;
+		left: 0.8rem;
+		display: inline-flex;
+		color: var(--color-text-muted);
+		pointer-events: none;
+	}
+	input.has-leading {
+		padding-left: 2.5rem;
 	}
 	input::placeholder {
 		color: var(--color-text-subtle);

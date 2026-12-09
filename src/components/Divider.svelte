@@ -50,7 +50,7 @@
 		place-items: center;
 		border: 1px solid var(--color-border-strong);
 		background: var(--color-background);
-		color: var(--color-accent);
+		color: var(--color-accent-strong);
 		font: 0.9rem var(--font-display);
 		transform: rotate(45deg);
 	}

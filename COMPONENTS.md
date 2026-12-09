@@ -62,6 +62,74 @@ Eyebrow, title, description, and optional action used to start sections.
 | `align`       | `'left' \| 'center'` | `'left'`    | Text alignment.                |
 | `action`      | `Snippet`            | `undefined` | Optional action slot.          |
 
+#### `Section.svelte`
+
+Page section wrapper combining `--section-y` vertical rhythm, `scroll-mt-24`, `aria-labelledby`, and `SectionHeader`.
+
+| Attribute  | Type                 | Default     | Description                                |
+| ---------- | -------------------- | ----------- | ------------------------------------------ |
+| `id`       | `string`             | `undefined` | Section anchor id and heading id prefix.   |
+| `heading`  | `string`             | required    | Section heading passed to `SectionHeader`. |
+| `eyebrow`  | `string`             | `undefined` | Optional eyebrow label.                    |
+| `lead`     | `string`             | `undefined` | Optional lead paragraph.                   |
+| `align`    | `'left' \| 'center'` | `'left'`    | Header alignment.                          |
+| `wrap`     | `boolean`            | `true`      | Applies `.wrap` container.                 |
+| `class`    | `string`             | `''`        | Additional class names.                    |
+| `action`   | `Snippet`            | `undefined` | Optional header action slot.               |
+| `children` | `Snippet`            | required    | Section body.                              |
+
+#### `Prose.svelte`
+
+Constrained reading measure (`65ch` narrow, `76ch` wide) with `text-body` scale and vertical rhythm.
+
+| Attribute  | Type                 | Default    | Description             |
+| ---------- | -------------------- | ---------- | ----------------------- |
+| `measure`  | `'narrow' \| 'wide'` | `'narrow'` | Max-width preset.       |
+| `class`    | `string`             | `''`       | Additional class names. |
+| `children` | `Snippet`            | required   | Prose content.          |
+
+#### `Figure.svelte`
+
+Framed image with uniform `--radius-md` radius, border, lazy loading, optional link, and caption or overlay scrim.
+
+| Attribute | Type                                  | Default     | Description                        |
+| --------- | ------------------------------------- | ----------- | ---------------------------------- |
+| `src`     | `string`                              | required    | Image URL.                         |
+| `alt`     | `string`                              | required    | Accessible image description.      |
+| `width`   | `number \| string`                    | `undefined` | Intrinsic width.                   |
+| `height`  | `number \| string`                    | `undefined` | Intrinsic height.                  |
+| `aspect`  | `'21/9' \| '16/9' \| '4/3' \| 'auto'` | `'16/9'`    | Aspect ratio preset.               |
+| `loading` | `'lazy' \| 'eager'`                   | `'lazy'`    | Native loading strategy.           |
+| `href`    | `string`                              | `undefined` | Optional wrapping link.            |
+| `overlay` | `boolean`                             | `false`     | Renders caption over bottom scrim. |
+| `caption` | `Snippet`                             | `undefined` | Optional caption content.          |
+
+#### `FeatureList.svelte` and `FeatureRow.svelte`
+
+Flat, divided feature list and row primitive without nested boxed cards.
+
+| Attribute  | Type          | Default     | Description                            |
+| ---------- | ------------- | ----------- | -------------------------------------- |
+| `columns`  | `1 \| 2 \| 3` | `1`         | `FeatureList` responsive column count. |
+| `title`    | `string`      | required    | `FeatureRow` heading.                  |
+| `body`     | `string`      | `undefined` | `FeatureRow` supporting text.          |
+| `icon`     | `Snippet`     | `undefined` | Optional leading icon slot.            |
+| `trailing` | `Snippet`     | `undefined` | Optional trailing metadata/badge slot. |
+| `children` | `Snippet`     | `undefined` | Rich row content.                      |
+
+#### `LinkRow.svelte`
+
+Full-width, `min-h-12` interactive link row with optional description and internal/external arrow.
+
+| Attribute     | Type      | Default     | Description                       |
+| ------------- | --------- | ----------- | --------------------------------- |
+| `href`        | `string`  | required    | Link destination.                 |
+| `label`       | `string`  | required    | Primary row label.                |
+| `description` | `string`  | `undefined` | Optional supporting description.  |
+| `external`    | `boolean` | `false`     | Opens in new tab with `noopener`. |
+| `leading`     | `Snippet` | `undefined` | Optional leading icon slot.       |
+| `trailing`    | `Snippet` | `undefined` | Optional trailing slot.           |
+
 #### `Divider.svelte`
 
 Ornamental or plain section divider.
@@ -222,12 +290,14 @@ Single or multiple expandable content sections.
 
 Tabbed content with responsive overflow behavior.
 
-| Attribute     | Type                         | Default        | Description                       |
-| ------------- | ---------------------------- | -------------- | --------------------------------- |
-| `items`       | `TabItem[]`                  | required       | `{ value, label, content }` tabs. |
-| `value`       | `string`                     | `undefined`    | Bindable active tab.              |
-| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Tab layout.                       |
-| `activation`  | `'automatic' \| 'manual'`    | `'automatic'`  | Keyboard activation behavior.     |
+| Attribute        | Type                         | Default        | Description                                             |
+| ---------------- | ---------------------------- | -------------- | ------------------------------------------------------- |
+| `items`          | `TabItem[]`                  | required       | `{ value, label, content?, snippet?, disabled? }` tabs. |
+| `value`          | `string`                     | `undefined`    | Bindable active tab.                                    |
+| `orientation`    | `'horizontal' \| 'vertical'` | `'horizontal'` | Tab layout.                                             |
+| `activation`     | `'automatic' \| 'manual'`    | `'automatic'`  | Keyboard activation behavior.                           |
+| `class`          | `string`                     | `''`           | Additional class names.                                 |
+| `contentSnippet` | `Snippet<[TabItem]>`         | `undefined`    | Optional snippet to render each tab panel dynamically.  |
 
 #### `Alert.svelte`
 
