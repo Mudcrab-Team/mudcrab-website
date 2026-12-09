@@ -29,6 +29,7 @@ jobs:
           path: coverage/lcov.info
           retention-days: 7
       - run: bun run build
+      - run: bun run check:wrangler
       - run: bun run size
 
   e2e:
