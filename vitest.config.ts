@@ -18,7 +18,15 @@ export default defineConfig({
 				'src/routes/**/+server.ts',
 				'src/hooks.server.ts'
 			],
-			exclude: ['src/**/*.test.ts', 'src/**/*.d.ts', 'src/**/types.ts', 'src/**/*.json'],
+			exclude: [
+				'src/**/*.test.ts',
+				'src/**/*.d.ts',
+				'src/**/types.ts',
+				'src/**/*.json',
+				'src/lib/index.ts',
+				'src/lib/assets/**',
+				'src/lib/motion.ts'
+			],
 			reporter: ['text', 'html', 'lcov'],
 			reportsDirectory: 'coverage',
 			thresholds: {
