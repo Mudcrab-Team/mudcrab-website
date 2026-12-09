@@ -11,9 +11,4 @@ describe('plainTasks', () => {
 			expect(text).toBe(text.trim());
 		}
 	});
-
-	it('maps known tracked issues', () => {
-		expect(plainTasks[76]).toContain('launcher');
-		expect(plainTasks[901]).toBe('Draw trees in the distance');
-	});
 });

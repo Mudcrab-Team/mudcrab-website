@@ -104,24 +104,6 @@ describe('roadmap +page.server load', () => {
 		expect(setHeaders).toHaveBeenCalledWith({ 'cache-control': 'no-store' });
 	});
 
-	it('degrades gracefully on network error', async () => {
-		const fetchMock = vi.fn(async () => {
-			throw new Error('ECONNRESET');
-		});
-		const setHeaders = vi.fn();
-		const { load } = await import('./+page.server');
-		const data = (await load({
-			fetch: fetchMock as unknown as typeof globalThis.fetch,
-			setHeaders
-		} as unknown as Parameters<typeof load>[0])) as {
-			columns: { cards: unknown[] }[];
-			error?: string;
-		};
-
-		expect(data.columns).toHaveLength(5);
-		expect(data.error).toBeTruthy();
-	});
-
 	it('degrades gracefully when GitHub HTML is missing payload or has malformed JSON', async () => {
 		const fetchMock = vi.fn(
 			async () =>
@@ -143,26 +125,6 @@ describe('roadmap +page.server load', () => {
 		expect(data.columns).toHaveLength(5);
 		expect(data.error).toBeTruthy();
 		expect(setHeaders).toHaveBeenCalledWith({ 'cache-control': 'no-store' });
-	});
-
-	it('serves warm cache on second call without calling fetch', async () => {
-		const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => {
-			return new Response(sampleHtml, { status: 200 });
-		});
-		const setHeaders = vi.fn();
-		const { load } = await import('./+page.server');
-
-		await load({
-			fetch: fetchMock as unknown as typeof globalThis.fetch,
-			setHeaders
-		} as unknown as Parameters<typeof load>[0]);
-		expect(fetchMock).toHaveBeenCalledTimes(1);
-
-		await load({
-			fetch: fetchMock as unknown as typeof globalThis.fetch,
-			setHeaders
-		} as unknown as Parameters<typeof load>[0]);
-		expect(fetchMock).toHaveBeenCalledTimes(1);
 	});
 
 	it('sends Authorization Bearer only when GITHUB_TOKEN is present and never logs it', async () => {

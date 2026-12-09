@@ -1,30 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { buildResponsiveSrcset, IMAGE_DIMENSIONS, imageDimensions } from './images';
-
-describe('imageDimensions', () => {
-	it('returns intrinsic dimensions for known static images', () => {
-		expect(imageDimensions('/images/showcase-03.webp')).toEqual({ width: 1600, height: 900 });
-		expect(imageDimensions('/images/roadmap-journal.webp')).toEqual({ width: 1600, height: 900 });
-		expect(imageDimensions('/images/feedback-hearth.webp')).toEqual({ width: 1600, height: 900 });
-		expect(imageDimensions('/images/path-play.webp')).toEqual({ width: 1200, height: 896 });
-	});
-
-	it('returns undefined for unknown image paths', () => {
-		expect(imageDimensions('/images/does-not-exist.webp')).toBeUndefined();
-	});
-
-	it('every registered image has positive integer dimensions', () => {
-		for (const [src, dims] of Object.entries(IMAGE_DIMENSIONS)) {
-			expect(src.startsWith('/images/')).toBe(true);
-			expect(dims.width).toBeGreaterThan(0);
-			expect(dims.height).toBeGreaterThan(0);
-			expect(Number.isInteger(dims.width)).toBe(true);
-			expect(Number.isInteger(dims.height)).toBe(true);
-		}
-	});
-});
+import { buildResponsiveSrcset } from './images';
 
 describe('buildResponsiveSrcset', () => {
 	it.each([

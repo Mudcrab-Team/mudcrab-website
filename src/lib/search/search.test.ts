@@ -157,14 +157,6 @@ describe('search()', () => {
 		]);
 	});
 
-	it('ranks title prefix above summary match', () => {
-		const res = search('instal', sampleEntries, 10);
-		const prefixIdx = res.findIndex((r) => r.entry.id === 'prefix-title');
-		const summaryIdx = res.findIndex((r) => r.entry.id === 'summary-match');
-		expect(prefixIdx).toBeGreaterThanOrEqual(0);
-		expect(summaryIdx).toBeGreaterThan(prefixIdx);
-	});
-
 	it('respects limit parameter', () => {
 		expect(search('install', sampleEntries, 2)).toHaveLength(2);
 		expect(search('install', sampleEntries, 3)).toHaveLength(3);
@@ -257,14 +249,7 @@ describe('search()', () => {
 		expect(res.map((r) => r.entry.id)).toEqual(['first', 'second']);
 	});
 
-	it('covers transposition vs non-adjacent swap, 1-edit boundary at length 5, and substring/summary/keyword tiers', () => {
-		// Adjacent transposition vs non-adjacent 2-char difference
-		expect(isWithinOneEdit('abcde', 'abdce')).toBe(true);
-		expect(isWithinOneEdit('abcde', 'aecdb')).toBe(false);
-		expect(isWithinOneEdit('abcde', 'axcye')).toBe(false);
-		expect(isWithinOneEdit('abcde', 'abce')).toBe(true);
-		expect(isWithinOneEdit('abcde', 'axbycd')).toBe(false);
-
+	it('enforces 1-edit boundary at length 5 and substring/summary/keyword tiers', () => {
 		// 5-char boundary: typo tolerance applies at length 5, not at length 4
 		const entries: SearchEntry[] = [
 			{

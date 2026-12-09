@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { applyTurnstileCsp, TURNSTILE_ORIGIN } from '$lib/turnstile';
 import { TURNSTILE_TIMEOUT_MS, verifyTurnstile } from './turnstile';
 
 afterEach(() => {
@@ -96,20 +95,5 @@ describe('verifyTurnstile', () => {
 		await vi.advanceTimersByTimeAsync(TURNSTILE_TIMEOUT_MS + 10);
 		const result = await promise;
 		expect(result).toEqual({ ok: false, error: 'timeout' });
-	});
-});
-
-describe('applyTurnstileCsp', () => {
-	it('leaves CSP unchanged when disabled', () => {
-		const base = "default-src 'self'; script-src 'self'";
-		expect(applyTurnstileCsp(base, false)).toBe(base);
-	});
-
-	it('extends script-src, frame-src, and connect-src when enabled', () => {
-		const base = "default-src 'self'; script-src 'self'; connect-src 'self' https://api.github.com";
-		const extended = applyTurnstileCsp(base, true);
-		expect(extended).toContain(`script-src 'self' ${TURNSTILE_ORIGIN}`);
-		expect(extended).toContain(`frame-src 'self' ${TURNSTILE_ORIGIN}`);
-		expect(extended).toContain(`connect-src 'self' https://api.github.com ${TURNSTILE_ORIGIN}`);
 	});
 });

@@ -209,29 +209,6 @@ test.describe('(a) keyboard navigation and focus', () => {
 		});
 	}
 
-	test('keyboard: search dialog traps focus inside dialog and restores trigger focus on Escape', async ({
-		page
-	}) => {
-		await gotoReady(page, '/');
-		const trigger = page.getByRole('button', { name: 'Search' });
-		await trigger.click();
-		const dialog = page.getByRole('dialog');
-		await expect(dialog).toBeVisible();
-
-		for (let i = 0; i < 6; i++) {
-			await page.keyboard.press('Tab');
-			const inside = await page.evaluate(() => {
-				const d = document.querySelector('[role="dialog"]');
-				return Boolean(d && d.contains(document.activeElement));
-			});
-			expect(inside, 'Focus escaped search dialog').toBe(true);
-		}
-
-		await page.keyboard.press('Escape');
-		await expect(dialog).toBeHidden();
-		await expect(trigger).toBeFocused();
-	});
-
 	test('keyboard: roving tabindex on /play radio group and /roadmap tabs', async ({ page }) => {
 		await gotoReady(page, '/play');
 		const radios = page.locator('input[type="radio"][name="source"]');

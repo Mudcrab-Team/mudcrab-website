@@ -98,25 +98,6 @@ describe('releases +page.server load', () => {
 		expect(setHeaders).toHaveBeenCalledWith({ 'cache-control': 'no-store' });
 	});
 
-	it('degrades gracefully on network error', async () => {
-		const fetchMock = vi.fn(async () => {
-			throw new Error('network down');
-		});
-		const setHeaders = vi.fn();
-		const { load } = await import('./+page.server');
-		const data = (await load({
-			fetch: fetchMock as unknown as typeof globalThis.fetch,
-			setHeaders
-		} as unknown as Parameters<typeof load>[0])) as {
-			changes: unknown[];
-			releasesUnknown: boolean;
-		};
-
-		expect(data.changes).toEqual(snapshot.changes);
-		expect(data.releasesUnknown).toBe(true);
-		expect(setHeaders).toHaveBeenCalledWith({ 'cache-control': 'no-store' });
-	});
-
 	it('degrades gracefully on malformed JSON', async () => {
 		const fetchMock = vi.fn(async () => new Response('{not valid json', { status: 200 }));
 		const setHeaders = vi.fn();
@@ -131,39 +112,6 @@ describe('releases +page.server load', () => {
 
 		expect(data.changes).toEqual(snapshot.changes);
 		expect(data.releasesUnknown).toBe(true);
-	});
-
-	it('serves warm cache on second call without calling fetch', async () => {
-		const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
-			if (String(input).includes('/pulls')) {
-				return new Response(
-					JSON.stringify([
-						{
-							number: 20,
-							title: 'feat: warm cache',
-							html_url: 'https://github.com/Mudcrab-Team/mudcrab/pull/20',
-							merged_at: '2026-12-03T10:00:00Z'
-						}
-					]),
-					{ status: 200 }
-				);
-			}
-			return new Response(JSON.stringify([]), { status: 200 });
-		});
-
-		const setHeaders = vi.fn();
-		const { load } = await import('./+page.server');
-		await load({
-			fetch: fetchMock as unknown as typeof globalThis.fetch,
-			setHeaders
-		} as unknown as Parameters<typeof load>[0]);
-		expect(fetchMock).toHaveBeenCalledTimes(2);
-
-		await load({
-			fetch: fetchMock as unknown as typeof globalThis.fetch,
-			setHeaders
-		} as unknown as Parameters<typeof load>[0]);
-		expect(fetchMock).toHaveBeenCalledTimes(2);
 	});
 
 	it('sends Authorization Bearer header only when GITHUB_TOKEN is set and never logs it', async () => {

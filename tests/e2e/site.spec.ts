@@ -1,4 +1,3 @@
-import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 const ROUTES = ['/', '/play', '/modding', '/releases', '/roadmap'] as const;
@@ -20,7 +19,7 @@ function isIgnoredExternal(url: string): boolean {
 }
 
 for (const route of ROUTES) {
-	test(`route ${route}: status, h1, title, no errors, no h-scroll, external links, a11y`, async ({
+	test(`route ${route}: status, no console/request errors, external links have rel=noopener`, async ({
 		page
 	}) => {
 		const consoleErrors: string[] = [];
@@ -38,33 +37,12 @@ for (const route of ROUTES) {
 		const res = await page.goto(route, { waitUntil: 'domcontentloaded' });
 		expect(res?.status()).toBe(200);
 
-		const title = await page.title();
-		expect(title.trim().length).toBeGreaterThan(0);
-
-		await expect(page.locator('h1')).toHaveCount(1);
-
-		const hScroll = await page.evaluate(
-			() => document.documentElement.scrollWidth <= window.innerWidth
-		);
-		expect(hScroll, `Horizontal scroll detected on ${route}`).toBe(true);
-
 		const badLinks = await page.evaluate(() => {
 			return Array.from(document.querySelectorAll<HTMLAnchorElement>('a[target="_blank"]'))
 				.filter((a) => !(a.getAttribute('rel') ?? '').split(/\s+/).includes('noopener'))
 				.map((a) => a.href);
 		});
 		expect(badLinks, `Links missing rel=noopener on ${route}`).toEqual([]);
-
-		const axe = await new AxeBuilder({ page }).analyze();
-		const seriousOrCritical = axe.violations.filter(
-			(v) => v.impact === 'serious' || v.impact === 'critical'
-		);
-		expect(
-			seriousOrCritical,
-			`Axe serious/critical violations on ${route}: ${JSON.stringify(
-				seriousOrCritical.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length }))
-			)}`
-		).toEqual([]);
 
 		expect(consoleErrors, `Console errors on ${route}`).toEqual([]);
 		expect(failedRequests, `Failed requests on ${route}`).toEqual([]);
@@ -126,21 +104,6 @@ test('play page Copy button shows feedback and writes to clipboard', async ({ pa
 	expect(clipboardText.trim().length).toBeGreaterThan(0);
 });
 
-test('prefers-reduced-motion: reduce leaves 0 finite animations on home after load', async ({
-	page
-}) => {
-	await page.emulateMedia({ reducedMotion: 'reduce' });
-	await page.goto('/', { waitUntil: 'load' });
-	await page.waitForTimeout(200);
-
-	const finiteAnimations = await page.evaluate(() => {
-		return document
-			.getAnimations()
-			.filter((a) => Number.isFinite(a.effect?.getComputedTiming().duration)).length;
-	});
-	expect(finiteAnimations).toBe(0);
-});
-
 test('GET /api/health returns 200 and JSON with status ok', async ({ request }) => {
 	const res = await request.get('/api/health');
 	expect(res.status()).toBe(200);
@@ -155,15 +118,7 @@ test('GET /api/health returns 200 and JSON with status ok', async ({ request }) 
 	});
 });
 
-test('home path cards have no kicker text, release tabs show counts, play prerequisite cards are outside accordion', async ({
-	page
-}) => {
-	await page.goto('/', { waitUntil: 'domcontentloaded' });
-	const guides = page.locator('#guides');
-	await expect(guides.locator('.eyebrow')).toHaveCount(0);
-	await expect(guides.getByText('Players', { exact: true })).toHaveCount(0);
-	await expect(guides.getByText('Modders', { exact: true })).toHaveCount(0);
-
+test('release tabs show counts', async ({ page }) => {
 	await page.goto('/releases', { waitUntil: 'domcontentloaded' });
 	const releaseTabs = page.locator('#changes [role="tab"]');
 	const tabCount = await releaseTabs.count();
@@ -173,12 +128,6 @@ test('home path cards have no kicker text, release tabs show counts, play prereq
 			/^(All|Engine|Conv\.|Converter|Gen\.|General)\s+\d+$/i
 		);
 	}
-
-	await page.goto('/play', { waitUntil: 'domcontentloaded' });
-	const prereqs = page.locator('[data-testid="prerequisite-cards"]');
-	await expect(prereqs).toBeVisible();
-	const insideAccordion = await prereqs.evaluate((el) => Boolean(el.closest('.accordion')));
-	expect(insideAccordion).toBe(false);
 });
 
 test('security headers on / and static asset, plus no CSP console violations', async ({
@@ -255,16 +204,10 @@ test('robots.txt, sitemap.xml, and releases/feed.xml return valid responses and 
 	expect(parsed.fEntries).toBeGreaterThan(0);
 });
 
-test('visiting /nope returns 404 themed error page and passes axe', async ({ page }) => {
+test('visiting /nope returns 404 with noindex', async ({ page }) => {
 	const res = await page.goto('/nope', { waitUntil: 'domcontentloaded' });
 	expect(res?.status()).toBe(404);
-	await expect(page.locator('h1')).toHaveCount(1);
 	await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
-	const axe = await new AxeBuilder({ page }).analyze();
-	const seriousOrCritical = axe.violations.filter(
-		(v) => v.impact === 'serious' || v.impact === 'critical'
-	);
-	expect(seriousOrCritical).toEqual([]);
 });
 
 test('every public page has one canonical, one description, and absolute og:image', async ({

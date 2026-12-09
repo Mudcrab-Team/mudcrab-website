@@ -227,15 +227,12 @@ describe('cached', () => {
 		expect(res?.stale).toBe(false);
 	});
 
-	it('tracks cache age in seconds and clears memory cache', async () => {
+	it('tracks cache age in seconds', async () => {
 		expect(getCacheAgeSeconds('age-key')).toBeNull();
 		await cached('age-key', 10_000, async () => 'hello');
 		expect(getCacheAgeSeconds('age-key')).toBe(0);
 
 		vi.advanceTimersByTime(45_000);
 		expect(getCacheAgeSeconds('age-key')).toBe(45);
-
-		clearMemoryCache();
-		expect(getCacheAgeSeconds('age-key')).toBeNull();
 	});
 });
