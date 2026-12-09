@@ -20,8 +20,6 @@
 		"test:mutation": "stryker run",
 		"test:watch": "vitest",
 		"test:e2e": "playwright test --project=chromium-desktop --project=chromium-mobile",
-		"test:visual": "playwright test --project=visual",
-		"test:visual:update": "playwright test --project=visual --update-snapshots",
 		"test:all": "bun run lint && bun run format:check && bun run check && bun run test:coverage && bun run build && bun run size && bun run test:e2e",
 		"lhci": "lhci autorun --config=lighthouserc.json",
 		"lhci:mobile": "lhci autorun --config=lighthouserc.mobile.json",

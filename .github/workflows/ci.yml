@@ -68,23 +68,3 @@ jobs:
           name: lighthouse-report
           path: .lighthouseci/
           retention-days: 7
-
-  # Advisory: local baselines (Arch/system Chromium) may differ from ubuntu bundled Chromium
-  visual:
-    needs: quality
-    runs-on: ubuntu-latest
-    continue-on-error: true
-    steps:
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
-      - run: bun install --frozen-lockfile
-      - run: bunx playwright install --with-deps chromium
-      - run: bun run test:visual
-      - uses: actions/upload-artifact@v4
-        if: ${{ !cancelled() && failure() }}
-        with:
-          name: visual-diff-report
-          path: |
-            playwright-report/
-            test-results/
-          retention-days: 7

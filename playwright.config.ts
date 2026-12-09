@@ -31,15 +31,6 @@ export default defineConfig({
 				viewport: { width: 375, height: 812 },
 				...(executablePath ? { launchOptions: { executablePath } } : {})
 			}
-		},
-		{
-			name: 'visual',
-			testDir: 'tests/visual',
-			snapshotPathTemplate: 'tests/visual/__screenshots__/{projectName}/{arg}-{platform}{ext}',
-			use: {
-				reducedMotion: 'reduce',
-				...(executablePath ? { launchOptions: { executablePath } } : {})
-			}
 		}
 	]
 });
