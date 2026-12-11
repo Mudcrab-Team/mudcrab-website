@@ -34,7 +34,8 @@ describe('motion helpers', () => {
 
 		reduced = true;
 		const still = rise(node);
-		expect(still.duration).toBe(0);
+		expect(still.duration).toBe(220);
 		expect(still.delay).toBe(0);
+		expect(still.css?.(0.5, 0.5)).toBe('opacity: 0.5');
 	});
 });

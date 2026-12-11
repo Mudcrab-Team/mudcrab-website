@@ -94,37 +94,31 @@ Free-tier limits (verify at developers.cloudflare.com):
 - D1: 5 million rows read/day, 100,000 rows written/day, 5 GB storage (verify at developers.cloudflare.com)
 - Turnstile: unlimited verifications on the free plan (verify at developers.cloudflare.com)
 
-## Installable app / offline
+## Data freshness
 
-The site ships a web app manifest (`static/manifest.webmanifest`, icons in `static/icons/`) and a SvelteKit service worker (`src/service-worker.ts`, registered only in production builds).
+`/releases/data.json` and `/roadmap/data.json` are prerendered: GitHub is contacted once per build, never per visit. The `/releases` and `/roadmap` pages and `releases/feed.xml` render per request (so canonical URLs use the real origin) and read those files from the static assets binding in a few milliseconds. A build whose GitHub fetch fails errors out, so the previous deploy stays live. Data is as fresh as the last deploy; re-run `bun run deploy` (or schedule it) to refresh. Builds need `GITHUB_TOKEN` in the environment (CI passes `github.token`); without one, GitHub's unauthenticated rate limit can make the build fail, which keeps the previous deploy. In dev there is no assets binding, so pages fetch GitHub directly.
 
-- **What is cached**:
-  - **Precached (`mudcrab-<version>`)**: Vite build assets, `static/` files, and the prerendered `/offline` fallback page.
-  - **Immutable assets (`/_app/immutable/*`)**: cache-first.
-  - **Page navigations**: network-first with a 3-second timeout, falling back to the cached page and then `/offline` (which lists already-cached pages).
-  - **Images & fonts**: stale-while-revalidate, capped at 60 FIFO entries in `mudcrab-runtime-<version>`.
-- **What is bypassed**: all non-`GET` requests, cross-origin requests, `/api/*`, `/feedback`, `/sitemap.xml`, `/robots.txt`, `/releases/feed.xml`, and requests carrying `Range`, `Authorization`, or `Cache-Control: no-store`.
-- **How to bump**: cache names use SvelteKit's build `version` (`$service-worker.version`), so every production build automatically creates a new cache and deletes stale `mudcrab-*` caches on activation. Waiting updates show an unobtrusive **Reload** alert rather than forcing an unexpected reload.
-- **Unregistering during debugging**: the dev server (`vite dev`) does not register the service worker. In preview/production, open DevTools → Application → Service Workers → Unregister (and Clear site data), or run `navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => r.unregister()))` in the console.
-- **Free-tier note**: Cloudflare Workers static assets are free and unmetered (as of Dec 2026, verify at developers.cloudflare.com).
+## Web app manifest
+
+The site ships a web app manifest (`static/manifest.webmanifest`, icons in `static/icons/`). There is no service worker and no application-level cache: pages are fast because they render server-side from a small payload, and live GitHub data is fetched directly with a short timeout.
 
 ## Test pyramid
 
 Run the full quality gate sequentially with `bun run test:all` (runs `lint`, `format:check`, `check`, `test:coverage`, `build`, `size`, and `test:e2e`, failing fast on any error):
 
-| Layer                              | Command                                | What it protects                                                                                                                  | Measured time |
-| ---------------------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------- |
-| Static lint & format               | `bun run lint && bun run format:check` | TypeScript/import correctness, test hygiene (`no-focused-tests`, `no-disabled-tests`, `no-console` in tests), OXC formatting      | ~0.5s         |
-| Type & schema check                | `bun run check`                        | Wrangler env bindings, SvelteKit routes, Svelte 5 types                                                                           | ~5s           |
-| Unit & integration + coverage      | `bun run test:coverage`                | Pure logic (`src/lib/*`), server endpoints/loaders, CSP/headers, D1/Turnstile/SW mocks, V8 coverage thresholds                    | ~0.7s         |
-| Build & bundle budget              | `bun run build && bun run size`        | Production SSR bundle, gzipped JS/CSS/image size budgets                                                                          | ~6s           |
-| End-to-end & accessibility         | `bun run test:e2e`                     | 5 main routes + `/feedback` + `/offline` on desktop (`1440×900`) and mobile (`375×812`), axe-core a11y, keyboard/PWA/search flows | ~72s          |
-| Visual regression (advisory in CI) | `bun run test:visual`                  | 14 full-page capped PNGs (`tests/visual/__screenshots__/visual/`), `toHaveScreenshot` with mocked GitHub API and reduced motion   | ~23s          |
-| Mutation testing (on demand)       | `bun run test:mutation`                | Stryker mutant killing on `search.ts`, `strategy.ts`, `feedback.ts`, `seo.ts` (`concurrency: 2`)                                  | ~43s          |
+| Layer                              | Command                                | What it protects                                                                                                                | Measured time |
+| ---------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| Static lint & format               | `bun run lint && bun run format:check` | TypeScript/import correctness, test hygiene (`no-focused-tests`, `no-disabled-tests`, `no-console` in tests), OXC formatting    | ~0.5s         |
+| Type & schema check                | `bun run check`                        | Wrangler env bindings, SvelteKit routes, Svelte 5 types                                                                         | ~5s           |
+| Unit & integration + coverage      | `bun run test:coverage`                | Pure logic (`src/lib/*`), server endpoints/loaders, CSP/headers, D1/Turnstile/SW mocks, V8 coverage thresholds                  | ~0.7s         |
+| Build & bundle budget              | `bun run build && bun run size`        | Production SSR bundle, gzipped JS/CSS/image size budgets                                                                        | ~6s           |
+| End-to-end & accessibility         | `bun run test:e2e`                     | 5 main routes + `/feedback` on desktop (`1440×900`) and mobile (`375×812`), axe-core a11y, keyboard/PWA/search flows            | ~72s          |
+| Visual regression (advisory in CI) | `bun run test:visual`                  | 14 full-page capped PNGs (`tests/visual/__screenshots__/visual/`), `toHaveScreenshot` with mocked GitHub API and reduced motion | ~23s          |
+| Mutation testing (on demand)       | `bun run test:mutation`                | Stryker mutant killing on `search.ts`, `strategy.ts`, `feedback.ts`, `seo.ts` (`concurrency: 2`)                                | ~43s          |
 
 ## Accessibility
 
-Deep WCAG 2.2 AA verification lives in `tests/e2e/a11y-deep.spec.ts` and runs across desktop (`1440×900`) and mobile (`375×812`) on all 5 main routes, `/feedback`, `/offline`, the open search dialog, and the 404 page:
+Deep WCAG 2.2 AA verification lives in `tests/e2e/a11y-deep.spec.ts` and runs across desktop (`1440×900`) and mobile (`375×812`) on all 5 main routes, `/feedback`, the open search dialog, and the 404 page:
 
 - **Keyboard & focus**: skip link focuses `#main`, full Tab traversal with no keyboard traps, DOM/visual focus order, >= 2px focus indicator with >= 3:1 contrast, dialog focus trapping, and roving `tabindex` on radio groups and tabs.
 - **Semantics**: single `<main>`/banner/contentinfo landmarks, unique `<nav>` labels, `lang`, unique page titles, sequential headings with one `<h1>`, purposeful link text, external link new-tab announcements, image `alt` text, form labels/`aria-describedby`, dialog `aria-modal`, live regions, and unique IDs.

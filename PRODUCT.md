@@ -24,11 +24,11 @@ Unlike modpacks, graphical overhauls, or closed-source wrappers, Mudcrab is a cl
 - **Evaluation & setup:** Visitors inspect real engine progress before downloading or building, then follow step-by-step conversion and launch instructions on `/play` or mod-profile instructions on `/modding`.
 - **Modding workflow:** Users overlay existing Mod Organizer 2 (MO2) profiles in place against their `Data` folder and repair failed assets without rebuilding the world; non-SKSE mods are supported while SKSE plugin support is deferred post-release.
 - **Feedback loop:** Users submit bug reports, general feedback, and mod compatibility reports (with optional `mod_name` and `mod_version`) via `/feedback`, backed by Cloudflare D1 and Turnstile with privacy-preserving rate limiting (no cookies, no raw IP storage).
-- **Offline & search:** Visitors can install the site as a PWA, read cached pages offline (`/offline`), and search site content locally via the search dialog.
+- **Search:** Visitors can install the site via its web manifest and search site content locally via the search dialog. There is no service worker or application cache.
 
 ## Capabilities and Constraints
 
-- **Routes & functions:** `/` (showcase, principles, current capabilities, phase overview), `/play` (install conversion & getting started), `/modding` (MO2 overlay & format support), `/roadmap` (5-phase roadmap & live GitHub progress), `/releases` (GitHub releases & `/releases/feed.xml` RSS), `/feedback` (D1 + Turnstile submission form), `/offline` (PWA fallback), and `/components` (internal component reference).
+- **Routes & functions:** `/` (showcase, principles, current capabilities, phase overview), `/play` (install conversion & getting started), `/modding` (MO2 overlay & format support), `/roadmap` (5-phase roadmap & live GitHub progress), `/releases` (GitHub releases & `/releases/feed.xml` RSS), `/feedback` (D1 + Turnstile submission form), and `/components` (internal component reference).
 - **Legal & asset boundary:** Users must supply their own legally owned copy of Skyrim Special Edition; Mudcrab and this website never ship or distribute proprietary game assets.
 - **Hosting & cost constraint:** Deployed on Cloudflare Workers free tier (Workers, static assets, Cache API, D1, Turnstile, optional cookieless Cloudflare Web Analytics) with strict bundle-size budgets (`budgets.json`).
 - **Evidence constraint:** All showcase media and progress claims must come from real pull-request captures and live or snapshotted GitHub repository data—never fabricated testimonials, benchmarks, or hype.

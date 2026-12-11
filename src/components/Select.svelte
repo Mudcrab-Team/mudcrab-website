@@ -123,9 +123,9 @@
 							onclick={() => selectMobileOption(item)}
 						>
 							<span>{item.label}</span>
-							{#if value === item.value}<span class="mobile-picker-indicator" aria-hidden="true"
-									>✓</span
-								>{/if}
+							{#if value === item.value}<span class="mobile-picker-indicator" aria-hidden="true">
+									✓
+								</span>{/if}
 						</button>
 					{/each}
 				</div>
@@ -155,7 +155,7 @@
 		height: 3rem;
 		min-height: 3rem;
 		padding: 0.65rem 0.8rem;
-		border: 1px solid var(--color-border-strong);
+		border: 1px solid var(--color-border-control);
 		border-radius: var(--radius-sm);
 		outline: none;
 		background: var(--color-surface);
@@ -167,8 +167,10 @@
 			border-color var(--duration-normal) var(--ease-standard),
 			box-shadow var(--duration-normal) var(--ease-standard);
 	}
-	:global(.trigger:hover:not(:disabled)) {
-		border-color: var(--color-accent-muted);
+	@media (hover: hover) {
+		:global(.trigger:hover:not(:disabled)) {
+			border-color: var(--color-secondary-muted);
+		}
 	}
 	:global(.trigger:focus-visible) {
 		border-color: var(--color-border-focus);
@@ -215,17 +217,23 @@
 		font-size: var(--text-sm);
 		cursor: pointer;
 	}
-	:global(.item:hover),
 	:global(.item[data-highlighted]) {
 		background: var(--color-surface-hover);
 		color: var(--color-text);
+	}
+
+	@media (hover: hover) {
+		:global(.item:hover) {
+			background: var(--color-surface-hover);
+			color: var(--color-text);
+		}
 	}
 	:global(.item[data-disabled]) {
 		cursor: not-allowed;
 		opacity: 0.45;
 	}
 	:global(.indicator) {
-		color: var(--color-accent-strong);
+		color: var(--color-interactive);
 	}
 	.mobile-trigger .placeholder {
 		color: var(--color-text-subtle);
@@ -274,10 +282,12 @@
 		color: var(--color-text-subtle);
 		cursor: pointer;
 	}
-	:global(.mobile-picker-close:hover) {
-		border-color: var(--color-border);
-		background: var(--color-surface-hover);
-		color: var(--color-text);
+	@media (hover: hover) {
+		:global(.mobile-picker-close:hover) {
+			border-color: var(--color-border);
+			background: var(--color-surface-hover);
+			color: var(--color-text);
+		}
 	}
 	:global(.mobile-picker-close:focus-visible),
 	:global(.mobile-picker-options button:focus-visible) {
@@ -305,17 +315,23 @@
 		text-align: left;
 		cursor: pointer;
 	}
-	:global(.mobile-picker-options button:hover:not(:disabled)),
 	:global(.mobile-picker-options button[aria-selected='true']) {
 		background: var(--color-surface-hover);
 		color: var(--color-text);
+	}
+
+	@media (hover: hover) {
+		:global(.mobile-picker-options button:hover:not(:disabled)) {
+			background: var(--color-surface-hover);
+			color: var(--color-text);
+		}
 	}
 	:global(.mobile-picker-options button:disabled) {
 		cursor: not-allowed;
 		opacity: 0.45;
 	}
 	.mobile-picker-indicator {
-		color: var(--color-accent-strong);
+		color: var(--color-interactive);
 	}
 	.field p {
 		max-width: none;

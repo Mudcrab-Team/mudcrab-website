@@ -21,7 +21,12 @@
 
 	function apply(next: ThemeId) {
 		sharedTheme = next;
-		document.documentElement.setAttribute('data-theme', next);
+		const root = document.documentElement;
+		// Without this every colour transition fires at once and the switch smears.
+		root.setAttribute('data-theme-switching', '');
+		root.setAttribute('data-theme', next);
+		void getComputedStyle(root).color;
+		requestAnimationFrame(() => root.removeAttribute('data-theme-switching'));
 		try {
 			localStorage.setItem(storageKey, next);
 		} catch {

@@ -96,7 +96,7 @@
 		min-width: 0;
 		min-height: 3rem;
 		padding: 0.75rem 0.9rem;
-		border: 1px solid var(--color-border-strong);
+		border: 1px solid var(--color-border-control);
 		border-radius: var(--radius-md);
 		background: var(--color-surface);
 		cursor: pointer;
@@ -105,8 +105,10 @@
 			background-color var(--duration-normal) var(--ease-standard),
 			box-shadow var(--duration-normal) var(--ease-standard);
 	}
-	.radio-card:hover:not(.disabled) {
-		border-color: var(--color-accent-muted);
+	@media (hover: hover) {
+		.radio-card:hover:not(.disabled) {
+			border-color: var(--color-secondary-muted);
+		}
 	}
 	.radio-card:has(:global(.rg-radio:focus-visible)) {
 		border-color: var(--color-border-focus);
@@ -129,7 +131,7 @@
 		height: 1.5rem;
 		margin-top: 0.1rem;
 		padding: 0;
-		border: 1px solid var(--color-border-strong);
+		border: 1px solid var(--color-border-control);
 		border-radius: 50%;
 		outline: none;
 		background: var(--color-surface);

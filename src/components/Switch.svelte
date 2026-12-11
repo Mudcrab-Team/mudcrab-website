@@ -63,7 +63,7 @@
 		width: 2.75rem;
 		height: 1.5rem;
 		padding: 0.15rem;
-		border: 1px solid var(--color-border-strong);
+		border: 1px solid var(--color-border-control);
 		border-radius: var(--radius-pill);
 		background: var(--color-surface);
 		transition:
@@ -71,8 +71,10 @@
 			background var(--duration-normal) var(--ease-standard),
 			box-shadow var(--duration-normal) var(--ease-standard);
 	}
-	:global(.switch:hover:not(:disabled)) .track {
-		border-color: var(--color-accent);
+	@media (hover: hover) {
+		:global(.switch:hover:not(:disabled)) .track {
+			border-color: var(--color-accent);
+		}
 	}
 	:global(.switch:focus-visible) .track {
 		border-color: var(--color-border-focus);

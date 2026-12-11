@@ -2,12 +2,7 @@ import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 const MAIN_ROUTES = ['/', '/play', '/modding', '/releases', '/roadmap'] as const;
-const ALL_ROUTES = [
-	...MAIN_ROUTES,
-	'/feedback',
-	'/offline',
-	'/this-page-does-not-exist-404'
-] as const;
+const ALL_ROUTES = [...MAIN_ROUTES, '/feedback', '/this-page-does-not-exist-404'] as const;
 const THEMES = ['mudcrab', 'mudcrab-light'] as const;
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 
@@ -429,7 +424,7 @@ test.describe('(b) semantic structure and accessible names', () => {
 // (c) REFLOW (WCAG 1.4.10): 320x256 (400% zoom) and 720x450 (200% zoom)
 // ---------------------------------------------------------------------------
 test.describe('(c) reflow at 320x256 and 720x450', () => {
-	for (const route of [...MAIN_ROUTES, '/feedback', '/offline'] as const) {
+	for (const route of [...MAIN_ROUTES, '/feedback'] as const) {
 		for (const vp of [
 			{ width: 320, height: 256, label: '400%' },
 			{ width: 720, height: 450, label: '200%' }

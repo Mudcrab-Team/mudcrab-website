@@ -120,13 +120,18 @@
 	}
 	.veil {
 		background:
-			linear-gradient(90deg, rgb(8 12 18 / 0.9), rgb(8 12 18 / 0.6) 45%, transparent 75%),
-			linear-gradient(rgb(8 12 18 / 0.55), transparent 35%);
+			linear-gradient(
+				90deg,
+				color-mix(in srgb, var(--color-scrim) 90%, transparent),
+				color-mix(in srgb, var(--color-scrim) 60%, transparent) 45%,
+				transparent 75%
+			),
+			linear-gradient(color-mix(in srgb, var(--color-scrim) 55%, transparent), transparent 35%);
 	}
 	.veil.scrim {
 		background:
 			linear-gradient(90deg, rgb(16 20 29 / 0.85) 0%, rgb(16 20 29 / 0.7) 48%, transparent 80%),
-			linear-gradient(rgb(8 12 18 / 0.35), transparent 28%);
+			linear-gradient(color-mix(in srgb, var(--color-scrim) 35%, transparent), transparent 28%);
 	}
 	@media (min-width: 768px) {
 		.media {
@@ -151,7 +156,10 @@
 		}
 		.veil,
 		.veil.scrim {
-			background: linear-gradient(transparent 45%, rgb(8 12 18 / 0.88) 80%);
+			background: linear-gradient(
+				transparent 45%,
+				color-mix(in srgb, var(--color-scrim) 88%, transparent) 80%
+			);
 		}
 	}
 </style>

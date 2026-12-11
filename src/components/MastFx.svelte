@@ -34,8 +34,9 @@
 			{#each specks as p, i (i)}
 				<span
 					style="left:{p.x}%;--d:{p.d}s;--delay:{p.delay}s;--s:{p.s}px;--dx:{p.dx}px;--sway:{p.sway}px;--ease:{p.ease}"
-					><i></i></span
 				>
+					<i></i>
+				</span>
 			{/each}
 		</div>
 	{/if}

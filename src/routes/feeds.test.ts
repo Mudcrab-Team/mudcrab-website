@@ -1,8 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
-import { clearMemoryCache } from '$lib/server/cache';
 import { GET as getRobots } from './robots.txt/+server';
 import { GET as getSitemap } from './sitemap.xml/+server';
 import { GET as getFeed } from './releases/feed.xml/+server';
+
+vi.mock('$app/environment', () => ({ building: false }));
+vi.mock('$env/dynamic/private', () => ({ env: {} }));
+vi.mock('$env/dynamic/public', () => ({ env: {} }));
 
 describe('feed & crawl endpoints', () => {
 	it('robots.txt returns text/plain with Disallow and Sitemap', async () => {
@@ -18,7 +21,6 @@ describe('feed & crawl endpoints', () => {
 	});
 
 	it('sitemap.xml returns application/xml with all 5 public routes', async () => {
-		clearMemoryCache();
 		const mockFetch = vi.fn().mockResolvedValue(new Response(JSON.stringify([]), { status: 200 }));
 		const res = await getSitemap({
 			fetch: mockFetch,
@@ -30,11 +32,9 @@ describe('feed & crawl endpoints', () => {
 		for (const route of ['/', '/play', '/modding', '/releases', '/roadmap', '/feedback']) {
 			expect(xml).toContain(`<loc>http://localhost:5174${route}</loc>`);
 		}
-		expect(xml).not.toContain('/offline');
 	});
 
 	it('releases/feed.xml falls back gracefully to snapshot on upstream error', async () => {
-		clearMemoryCache();
 		const mockFetch = vi.fn().mockResolvedValue(new Response('fail', { status: 503 }));
 		const res = await getFeed({
 			fetch: mockFetch,
@@ -42,15 +42,13 @@ describe('feed & crawl endpoints', () => {
 		} as unknown as Parameters<typeof getFeed>[0]);
 		expect(res.status).toBe(200);
 		expect(res.headers.get('content-type')).toContain('application/atom+xml');
-		expect(res.headers.get('cache-control')).toContain('s-maxage=');
 		const xml = await res.text();
 		expect(xml).toContain('<feed xmlns="http://www.w3.org/2005/Atom">');
 		expect(xml).toContain('<id>http://localhost:5174/releases/feed.xml</id>');
 		expect(xml).toContain('<entry>');
 	});
 
-	it('releases/feed.xml includes live GitHub releases and sets s-maxage=900 when live', async () => {
-		clearMemoryCache();
+	it('releases/feed.xml includes live GitHub releases', async () => {
 		const mockFetch = vi.fn().mockImplementation(async (input: RequestInfo | URL) => {
 			const url = String(input);
 			if (url.includes('/releases')) {
@@ -96,7 +94,6 @@ describe('feed & crawl endpoints', () => {
 			url: new URL('http://localhost:5174/releases/feed.xml')
 		} as unknown as Parameters<typeof getFeed>[0]);
 		expect(res.status).toBe(200);
-		expect(res.headers.get('cache-control')).toBe('public, max-age=60, s-maxage=900');
 		const xml = await res.text();
 		expect(xml).toContain('<title>Mudcrab 0.1.0</title>');
 		expect(xml).toContain('First preview release notes.');

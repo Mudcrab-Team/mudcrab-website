@@ -79,7 +79,7 @@ describe('hooks.server handle CSP integration', () => {
 			status: 500,
 			message: 'Internal Error'
 		}) as { message: string; id: string };
-		expect(out1.message).toBe('Something went wrong on our side.');
+		expect(out1.message).toBe('Unable to load this page. Try again in a moment.');
 		expect(out1.id).toMatch(/^[0-9a-f-]{36}$/);
 		expect(errSpy).toHaveBeenCalledWith(expect.stringContaining('status=500 boom'));
 

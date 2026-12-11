@@ -7,7 +7,7 @@
 
 	const status = $derived(page.status || 500);
 	const isNotFound = $derived(status === 404);
-	const title = $derived(isNotFound ? 'Path not found' : 'Something broke');
+	const title = $derived(isNotFound ? 'Path not found' : 'Page failed to load');
 	const errorId = $derived((page.error as { id?: string } | null)?.id);
 </script>
 
@@ -22,7 +22,7 @@
 			{#if isNotFound}
 				This trail leads nowhere in the hold. The page may have moved or never existed.
 			{:else}
-				We hit an unexpected snag while loading this page. Try again in a moment.
+				Unable to load this page. Try again in a moment.
 			{/if}
 		</p>
 	</PageHero>
@@ -33,7 +33,8 @@
 				{#if isNotFound}
 					Head back to the home camp or open the setup guide to get Mudcrab running.
 				{:else}
-					If this keeps happening, share the reference code below on Discord so we can trace it.
+					If this keeps happening, share the reference code below on Discord so the team can trace
+					it.
 				{/if}
 			</p>
 			{#if !isNotFound && errorId}

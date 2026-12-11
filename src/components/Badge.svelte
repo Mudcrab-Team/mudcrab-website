@@ -1,7 +1,15 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 
-	type Tone = 'neutral' | 'accent' | 'success' | 'warning' | 'danger' | 'acceptance' | 'planned';
+	type Tone =
+		| 'neutral'
+		| 'accent'
+		| 'success'
+		| 'warning'
+		| 'danger'
+		| 'primary'
+		| 'acceptance'
+		| 'planned';
 	type Size = 'sm' | 'md';
 
 	let {
@@ -64,9 +72,9 @@
 		color: var(--color-text-muted);
 	}
 	.accent {
-		border-color: color-mix(in srgb, var(--color-accent-strong), transparent 45%);
-		color: var(--color-accent-strong);
-		background: color-mix(in srgb, var(--color-accent-strong), transparent 90%);
+		border-color: color-mix(in srgb, var(--color-interactive), transparent 45%);
+		color: var(--color-interactive);
+		background: color-mix(in srgb, var(--color-interactive), transparent 90%);
 	}
 	.success {
 		border-color: color-mix(in srgb, var(--color-success), transparent 45%);
@@ -83,6 +91,7 @@
 		color: var(--color-danger);
 		background: color-mix(in srgb, var(--color-danger), transparent 92%);
 	}
+	.primary,
 	.acceptance {
 		border-color: var(--color-primary);
 		color: var(--color-text);

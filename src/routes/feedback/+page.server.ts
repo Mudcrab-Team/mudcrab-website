@@ -79,7 +79,7 @@ export const actions: Actions = {
 		if (!validation.ok) {
 			return fail(400, {
 				errors: validation.errors,
-				formError: 'Please fix the highlighted fields before sending.',
+				formError: 'Fix the highlighted fields before sending.',
 				values
 			});
 		}
@@ -101,13 +101,13 @@ export const actions: Actions = {
 
 		if (turnstile.notConfigured) {
 			return fail(503, {
-				formError: 'Feedback verification is not configured on this server.',
+				formError: 'Feedback isn’t available right now. Try again later.',
 				values
 			});
 		}
 		if (!turnstile.ok) {
 			return fail(403, {
-				formError: 'Verification failed. Please complete the check and try again.',
+				formError: 'Verification failed. Complete the check and try again.',
 				values
 			});
 		}
@@ -116,7 +116,7 @@ export const actions: Actions = {
 		const store = db ? new D1FeedbackStore(db) : dev || isLoopback ? devMemoryStore : null;
 		if (!store) {
 			return fail(503, {
-				formError: 'Feedback storage is not configured on this server.',
+				formError: 'Feedback isn’t available right now. Try again later.',
 				values
 			});
 		}
@@ -141,7 +141,7 @@ export const actions: Actions = {
 		if (outcome.limited) {
 			setHeaders({ 'Retry-After': String(outcome.retryAfterSeconds) });
 			return fail(429, {
-				formError: 'Too many submissions from your connection. Please wait an hour and try again.',
+				formError: 'Too many submissions from your connection. Wait an hour and try again.',
 				values
 			});
 		}

@@ -1,0 +1,30 @@
+# Releases, roadmap, feed and sitemap data are fetched from GitHub at build time, so visitors
+# never wait on GitHub. Rebuild and deploy on a schedule to keep them current. If GitHub is
+# unreachable the build fails and the previous deploy stays live.
+#
+# Required repository secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID.
+# Optional repository variable: PUBLIC_SITE_URL.
+name: Refresh GitHub data
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run deploy
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

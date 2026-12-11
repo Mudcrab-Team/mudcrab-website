@@ -50,8 +50,8 @@
 	.discovered {
 		background: linear-gradient(
 			transparent,
-			rgb(8 12 18 / 0.97) 22%,
-			rgb(8 12 18 / 0.97) 78%,
+			color-mix(in srgb, var(--color-scrim) 97%, transparent) 22%,
+			color-mix(in srgb, var(--color-scrim) 97%, transparent) 78%,
 			transparent
 		);
 		text-shadow: 0 2px 18px rgb(0 0 0);

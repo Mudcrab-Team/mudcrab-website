@@ -111,11 +111,6 @@ test('GET /api/health returns 200 and JSON with status ok', async ({ request }) 
 	const body = await res.json();
 	expect(body.status).toBe('ok');
 	expect(typeof body.time).toBe('string');
-	expect(body.githubCache).toMatchObject({
-		changes: expect.anything(),
-		releases: expect.anything(),
-		board: expect.anything()
-	});
 });
 
 test('release tabs show counts', async ({ page }) => {

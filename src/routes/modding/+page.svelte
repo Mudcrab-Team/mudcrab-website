@@ -259,7 +259,8 @@ ${mo2Flags}`;
 		<Prose>
 			<p>
 				Replace the three values in angle brackets with your own. The result is written to
-				<code>modern_assets</code>. In PowerShell, replace each trailing <code>\</code> with a backtick.
+				<code>modern_assets</code>. In PowerShell, replace each trailing <code>\</code> with a
+				backtick.
 			</p>
 		</Prose>
 		<CodeBlock code={mo2Cli} language="bash" filename="Convert with an MO2 profile" />
@@ -481,7 +482,8 @@ ${mo2Flags}`;
 		</div>
 
 		<p class="text-body mt-6">
-			Stuck on a load order? <Link href={DISCORD_URL} external>Ask on Discord</Link> · Something broken?
+			Stuck on a load order? <Link href={DISCORD_URL} external>Ask on Discord</Link> · Something
+			broken?
 			<Link href="/feedback">Tell us</Link>
 		</p>
 	</Section>

@@ -44,14 +44,16 @@
 						in:rise={{ y: 8, duration: 360, delay: 120 }}
 						out:rise={{ y: -6, duration: 160 }}
 						class="col-start-1 row-start-1 block text-xl leading-snug text-balance sm:text-2xl"
-						>{tips[index]}</span
 					>
+						{tips[index]}
+					</span>
 				{/key}
 			</span>
 			<span
 				class="mt-2 inline-flex min-h-12 items-center text-base text-base-content underline decoration-secondary/60 underline-offset-4"
-				>Show another tip</span
 			>
+				Show another tip
+			</span>
 		</button>
 	</div>
 </aside>

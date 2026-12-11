@@ -61,12 +61,13 @@
 	<div class="wrap relative">
 		<div class="w-fit max-w-full [text-shadow:0_2px_22px_rgb(0_0_0/0.9)]">
 			<h1 id="hero-title">
-				<span class="enter text-display block tracking-[0.04em]" style="--delay: 0ms">Mudcrab</span
-				>
+				<span class="enter text-display block tracking-[0.04em]" style="--delay: 0ms">Mudcrab</span>
 				<span
 					class="enter text-h2 mt-4 block max-w-[24ch] leading-tight tracking-[0.06em] text-balance"
-					style="--delay: 60ms">Rebuilding Skyrim on a modern engine</span
+					style="--delay: 60ms"
 				>
+					Rebuilding Skyrim on a modern engine
+				</span>
 			</h1>
 		</div>
 		<p
@@ -95,8 +96,8 @@
 		opacity: 0;
 		background: radial-gradient(
 			ellipse 46% 52% at 68% 55%,
-			rgb(8 12 20 / 0.85) 0%,
-			rgb(8 12 20 / 0.45) 55%,
+			color-mix(in srgb, var(--color-scrim) 85%, transparent) 0%,
+			color-mix(in srgb, var(--color-scrim) 45%, transparent) 55%,
 			transparent 85%
 		);
 	}
@@ -147,9 +148,23 @@
 	/* Pulls the footage toward the night blue of the painted art */
 	.veil {
 		background:
-			linear-gradient(180deg, rgb(8 12 20 / 0.85) 0%, transparent 55%),
-			linear-gradient(90deg, rgb(8 12 20 / 0.82) 0%, rgb(8 12 20 / 0.45) 45%, transparent 72%),
-			linear-gradient(0deg, #080c12 0%, rgb(8 12 20 / 0.68) 14%, transparent 38%);
+			linear-gradient(
+				180deg,
+				color-mix(in srgb, var(--color-scrim) 85%, transparent) 0%,
+				transparent 55%
+			),
+			linear-gradient(
+				90deg,
+				color-mix(in srgb, var(--color-scrim) 82%, transparent) 0%,
+				color-mix(in srgb, var(--color-scrim) 45%, transparent) 45%,
+				transparent 72%
+			),
+			linear-gradient(
+				0deg,
+				var(--color-scrim) 0%,
+				color-mix(in srgb, var(--color-scrim) 68%, transparent) 14%,
+				transparent 38%
+			);
 	}
 	/* Phones: a tall band framing Whiterun above the title, melting into the dark ground. */
 	@media (max-width: 767px) {
@@ -165,8 +180,17 @@
 		}
 		.veil {
 			background:
-				linear-gradient(180deg, rgb(8 12 20 / 0.85) 0%, transparent 55%),
-				linear-gradient(0deg, #080c12 0%, rgb(8 12 18 / 0.72) 22%, transparent 50%);
+				linear-gradient(
+					180deg,
+					color-mix(in srgb, var(--color-scrim) 85%, transparent) 0%,
+					transparent 55%
+				),
+				linear-gradient(
+					0deg,
+					var(--color-scrim) 0%,
+					color-mix(in srgb, var(--color-scrim) 72%, transparent) 22%,
+					transparent 50%
+				);
 		}
 	}
 </style>

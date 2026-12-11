@@ -24,54 +24,20 @@ export function prefersReducedMotion(): boolean {
 	);
 }
 
-/** Svelte enter/exit transition: fade with a short vertical travel. Instant under reduced motion. */
+/** Svelte enter/exit transition: fade with a short vertical travel. Fade only under reduced motion. */
 export function rise(
 	_node: Element,
 	{ y = 10, duration = 220, delay = 0 }: { y?: number; duration?: number; delay?: number } = {}
 ): TransitionConfig {
 	const still = prefersReducedMotion();
 	return {
-		duration: still ? 0 : duration,
+		duration,
 		delay: still ? 0 : delay,
 		easing: easeFn,
-		css: (t, u) => (y ? `opacity: ${t}; transform: translateY(${u * y}px)` : `opacity: ${t}`)
+		css: (t, u) =>
+			y && !still ? `opacity: ${t}; transform: translateY(${u * y}px)` : `opacity: ${t}`
 	};
 }
-
-/** Slides one highlight under whichever tab in the list has aria-selected="true". */
-export const glide: Action<HTMLElement> = (list) => {
-	if (prefersReducedMotion()) return {};
-	const mark = document.createElement('span');
-	mark.className = 'glide';
-	mark.setAttribute('aria-hidden', 'true');
-	list.insertBefore(mark, list.firstChild);
-	list.dataset.glide = '';
-	const place = () => {
-		const tab = list.querySelector<HTMLElement>('[aria-selected="true"]');
-		mark.style.opacity = tab ? '1' : '0';
-		if (!tab) return;
-		mark.style.width = `${tab.offsetWidth}px`;
-		mark.style.height = `${tab.offsetHeight}px`;
-		mark.style.transform = `translate(${tab.offsetLeft}px, ${tab.offsetTop}px)`;
-	};
-	place();
-	const frame = prefersReducedMotion()
-		? 0
-		: requestAnimationFrame(() => mark.classList.add('ready'));
-	const changes = new MutationObserver(place);
-	changes.observe(list, { subtree: true, attributes: true, attributeFilter: ['aria-selected'] });
-	const sizes = new ResizeObserver(place);
-	sizes.observe(list);
-	for (const child of list.children) sizes.observe(child);
-	return {
-		destroy() {
-			cancelAnimationFrame(frame);
-			changes.disconnect();
-			sizes.disconnect();
-			mark.remove();
-		}
-	};
-};
 
 /**
  * Eases a swapping panel from its old height to the incoming child's height, so tabs and filters
@@ -240,11 +206,11 @@ export const staggerReveal: Action<HTMLElement, StaggerRevealOptions | undefined
 
 	const {
 		selector = ':scope > *',
-		y = 18,
+		y = 12,
 		x = 0,
 		scale = 0.985,
-		step = 0.06,
-		maxTotal = 0.42,
+		step = 0.1,
+		maxTotal = 0.5,
 		delay = 0,
 		duration = DURATION.standard,
 		amount = 'some',
@@ -335,7 +301,7 @@ export type TactileOptions = {
 export const tactile: Action<HTMLElement, TactileOptions | undefined> = (node, options = {}) => {
 	if (prefersReducedMotion()) return {};
 
-	const { hoverY = -2, hoverScale = 1, pressScale = 0.975 } = options;
+	const { hoverY = -2, hoverScale = 1, pressScale = 0.96 } = options;
 
 	const stopHover =
 		hoverY !== 0 || hoverScale !== 1
@@ -429,11 +395,7 @@ export const panelEnter: Action<
 export const pageTransition: Action<HTMLElement> = (node) => {
 	if (prefersReducedMotion() || 'startViewTransition' in document) return {};
 
-	const controls = animate(
-		node,
-		{ opacity: [0, 1], y: [14, 0], scale: [0.994, 1] },
-		{ duration: DURATION.standard, ease: EASE }
-	);
+	const controls = animate(node, { opacity: [0, 1], y: [8, 0] }, { duration: 0.3, ease: EASE });
 
 	return {
 		destroy() {
@@ -480,11 +442,9 @@ export const parallax: Action<HTMLElement, { offset?: number; scale?: number } |
 	};
 };
 
-/** No-op: native <details> height easing is handled in CSS via ::details-content. */
-export const disclosureToggle: Action<HTMLDetailsElement> = () => ({});
-
 /** Pauses a node's endless decorative animations while it is off screen or tab is hidden. */
 export const ambient: Action<HTMLElement> = (node) => {
+	node.dataset.ambient = '';
 	let visible = false;
 	const sync = () => node.toggleAttribute('data-still', !visible || document.hidden);
 	const watch = new IntersectionObserver(([entry]) => {

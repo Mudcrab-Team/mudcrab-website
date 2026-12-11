@@ -70,9 +70,9 @@
 					<span class="min-w-0">
 						<span class="text-body block font-semibold text-base-content">{item.title}</span>
 						{#if item.subtitle}
-							<span class="text-caption block font-normal text-base-content/80"
-								>{item.subtitle}</span
-							>
+							<span class="text-caption block font-normal text-base-content/80">
+								{item.subtitle}
+							</span>
 						{/if}
 					</span>
 					<ChevronDown class="accordion-chevron" size={17} strokeWidth={1.75} aria-hidden="true" />
@@ -150,9 +150,11 @@
 			color var(--duration-normal) var(--ease-standard),
 			background-color var(--duration-fast) var(--ease-standard);
 	}
-	:global(.accordion-trigger:hover:not(:disabled)) {
-		color: var(--color-text);
-		background-color: color-mix(in oklab, var(--color-secondary) 18%, transparent);
+	@media (hover: hover) {
+		:global(.accordion-trigger:hover:not(:disabled)) {
+			color: var(--color-text);
+			background-color: color-mix(in oklab, var(--color-secondary) 18%, transparent);
+		}
 	}
 	:global(.accordion-trigger[data-state='open']) {
 		color: var(--color-text);
@@ -160,7 +162,7 @@
 		background-color: color-mix(in oklab, var(--color-secondary) 16%, transparent);
 	}
 	:global(.accordion-trigger:focus-visible) {
-		color: var(--color-accent-strong);
+		color: var(--color-interactive);
 		box-shadow: var(--focus-ring);
 	}
 	:global(.accordion-trigger:disabled) {
@@ -174,7 +176,7 @@
 	}
 	:global(.accordion-trigger[data-state='open'] .accordion-chevron) {
 		transform: rotate(180deg);
-		color: var(--color-accent-strong);
+		color: var(--color-interactive);
 	}
 	:global(.accordion-content) {
 		overflow: hidden;

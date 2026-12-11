@@ -10,6 +10,7 @@
 	}: {
 		page?: number;
 		totalPages: number;
+		// oxlint-disable-next-line no-unused-vars
 		href?: (page: number) => string;
 		label?: string;
 	} = $props();
@@ -74,16 +75,20 @@
 						class:current={token === page}
 						href={href(token)}
 						aria-current={token === page ? 'page' : undefined}
-						onclick={() => goTo(token)}>{token}</a
+						onclick={() => goTo(token)}
 					>
+						{token}
+					</a>
 				{:else}
 					<button
 						class="pagination-page"
 						class:current={token === page}
 						type="button"
 						aria-current={token === page ? 'page' : undefined}
-						onclick={() => goTo(token)}>{token}</button
+						onclick={() => goTo(token)}
 					>
+						{token}
+					</button>
 				{/if}
 			{/each}
 		</div>
@@ -144,7 +149,7 @@
 		align-items: center;
 		justify-content: center;
 		min-height: 2.75rem;
-		border: 1px solid var(--color-border-strong);
+		border: 1px solid var(--color-border-control);
 		border-radius: var(--radius-sm);
 		outline: none;
 		background: transparent;
@@ -164,11 +169,13 @@
 		min-width: 2.75rem;
 		padding: 0 0.45rem;
 	}
-	.pagination-control:hover:not(:disabled):not(.is-disabled),
-	.pagination-page:hover:not(.current) {
-		border-color: var(--color-accent-strong);
-		background: var(--color-surface-hover);
-		color: var(--color-text);
+	@media (hover: hover) {
+		.pagination-control:hover:not(:disabled):not(.is-disabled),
+		.pagination-page:hover:not(.current) {
+			border-color: var(--color-interactive);
+			background: var(--color-surface-hover);
+			color: var(--color-text);
+		}
 	}
 	.pagination-page.current {
 		border-color: var(--color-accent);

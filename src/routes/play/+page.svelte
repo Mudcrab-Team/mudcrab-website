@@ -24,7 +24,6 @@
 	import CodeBlock from '../../components/CodeBlock.svelte';
 	import FeatureList from '../../components/FeatureList.svelte';
 	import FeatureRow from '../../components/FeatureRow.svelte';
-	import Figure from '../../components/Figure.svelte';
 	import Link from '../../components/Link.svelte';
 	import PageHero from '../../components/PageHero.svelte';
 	import Prose from '../../components/Prose.svelte';
@@ -311,10 +310,11 @@ cargo run -p converter --bin converter -- Data modern_assets`,
 
 {#snippet segs(
 	list: Seg[]
-)}{#each list as seg, i (i)}{#if typeof seg === 'string'}{seg}{:else if 'code' in seg}<code
-				>{seg.code}</code
-			>{:else}<Link href={seg.href} variant="inline" external>{seg.text}</Link
-			>{/if}{/each}{/snippet}
+)}{#each list as seg, i (i)}{#if typeof seg === 'string'}{seg}{:else if 'code' in seg}<code>
+				{seg.code}
+			</code>{:else}<Link href={seg.href} variant="inline" external>
+				{seg.text}
+			</Link>{/if}{/each}{/snippet}
 
 {#snippet moreNeeds()}
 	<FeatureList>
@@ -347,11 +347,13 @@ cargo run -p converter --bin converter -- Data modern_assets`,
 {#snippet troubleBody(answer: TSeg[])}
 	<Prose>
 		<p>
-			{#each answer as seg, i (i)}{#if typeof seg === 'string'}{seg}{:else if 'code' in seg}<code
-						>{seg.code}</code
-					>{:else if 'key' in seg}<kbd class="kbd">{seg.key}</kbd>{:else}<Link href={seg.href}
-						>{seg.text}</Link
-					>{/if}{/each}
+			{#each answer as seg, i (i)}{#if typeof seg === 'string'}{seg}{:else if 'code' in seg}<code>
+						{seg.code}
+					</code>{:else if 'key' in seg}<kbd class="kbd">{seg.key}</kbd>{:else}<Link
+						href={seg.href}
+					>
+						{seg.text}
+					</Link>{/if}{/each}
 		</p>
 	</Prose>
 {/snippet}
@@ -421,9 +423,9 @@ cargo run -p converter --bin converter -- Data modern_assets`,
 								<p class="text-body mt-1">
 									{step.body}
 									{#if step.title === 'Start the launcher'}
-										For Mod Organizer 2, see <Link href={resolve('/modding')} variant="inline"
-											>modding</Link
-										>.
+										For Mod Organizer 2, see <Link href={resolve('/modding')} variant="inline">
+											modding
+										</Link>.
 									{/if}
 								</p>
 							</div>
@@ -458,7 +460,7 @@ cargo run -p converter --bin converter -- Data modern_assets`,
 					/>
 
 					<ul
-						use:staggerReveal={{ selector: 'li', y: 12, scale: 1, step: 0.06, duration: 0.26 }}
+						use:staggerReveal={{ selector: 'li', y: 12, scale: 1, duration: 0.26 }}
 						class="m-0 mt-6 grid list-none grid-cols-1 divide-y divide-base-300 border-y border-secondary/40 p-0 sm:grid-cols-3 sm:gap-4 sm:divide-y-0 sm:border-y-0"
 						data-testid="prerequisite-cards"
 					>
@@ -505,23 +507,22 @@ cargo run -p converter --bin converter -- Data modern_assets`,
 						<div use:reveal={{ y: 12, duration: 0.26 }}>
 							<Prose>
 								<p>
-									You start on foot, in first person. Press <kbd class="kbd">V</kbd> to switch between
-									walking and flying.
+									You start on foot, in first person. Press <kbd class="kbd">V</kbd> to switch
+									between walking and flying.
 								</p>
 							</Prose>
 						</div>
 
-						<div
-							use:staggerReveal={{ selector: 'li', y: 12, scale: 1, step: 0.06, duration: 0.26 }}
-						>
+						<div use:staggerReveal={{ selector: 'li', y: 12, scale: 1, duration: 0.26 }}>
 							<FeatureList columns={2} class="md:grid-cols-1 lg:grid-cols-2">
 								{#each options as row (row.action)}
 									<FeatureRow title={row.action} body={row.effect}>
 										{#snippet meta()}
 											<code
 												class="text-caption rounded-[var(--radius-sm)] border border-base-300 bg-base-200 px-2 py-0.5 text-base-content"
-												>{row.usage}</code
 											>
+												{row.usage}
+											</code>
 										{/snippet}
 									</FeatureRow>
 								{/each}
@@ -536,7 +537,7 @@ cargo run -p converter --bin converter -- Data modern_assets`,
 
 				<Section id="trouble" heading="Troubleshooting" wrap={false} class="pb-0">
 					<div
-						use:staggerReveal={{ selector: '.accordion-item', y: 12, step: 0.06, duration: 0.26 }}
+						use:staggerReveal={{ selector: '.accordion-item', y: 12, duration: 0.26 }}
 						class="space-y-6"
 					>
 						<Accordion
@@ -590,7 +591,7 @@ cargo run -p converter --bin converter -- Data modern_assets`,
 	}
 	.choice:active {
 		translate: 0 1px;
-		scale: 0.975;
+		scale: 0.96;
 		box-shadow: inset 0 4px 18px rgb(0 0 0 / 0.65);
 	}
 	.choice:has(input:checked) {
@@ -624,7 +625,7 @@ cargo run -p converter --bin converter -- Data modern_assets`,
 		margin-top: -0.15rem;
 		border-radius: 0;
 		background: transparent;
-		border: solid #080c12;
+		border: solid var(--color-scrim);
 		border-width: 0 2px 2px 0;
 		rotate: 45deg;
 	}

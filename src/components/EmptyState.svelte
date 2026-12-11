@@ -29,7 +29,9 @@
 		padding: clamp(2rem, 6vw, 4rem) 1.5rem;
 		border: 1px solid var(--color-border-strong);
 		border-radius: var(--radius-md);
-		background: var(--tex-panel) 0 0 / 512px, var(--color-surface);
+		background:
+			var(--tex-panel) 0 0 / 512px,
+			var(--color-surface);
 		box-shadow: inset 0 1px 0 color-mix(in oklab, var(--color-base-content) 6%, transparent);
 		text-align: center;
 	}
@@ -38,10 +40,10 @@
 		width: 2.75rem;
 		height: 2.75rem;
 		place-items: center;
-		border: 1px solid var(--color-accent-muted);
+		border: 1px solid var(--color-secondary-muted);
 		border-radius: 50%;
 		background: var(--color-info-surface);
-		color: var(--color-accent-strong);
+		color: var(--color-interactive);
 	}
 	.empty-state h3 {
 		font-size: var(--text-lg);

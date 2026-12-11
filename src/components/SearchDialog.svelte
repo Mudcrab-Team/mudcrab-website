@@ -5,6 +5,7 @@
 	import { tick } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { plural } from '$lib/plural';
 	import { SUGGESTED_ENTRY_IDS, searchEntries, type SearchEntry } from '$lib/search/entries';
 	import { search, type HighlightRange, type SearchResult } from '$lib/search/search';
 	import Badge from './Badge.svelte';
@@ -45,7 +46,7 @@
 	const liveAnnouncement = $derived.by(() => {
 		if (!open || !trimmedQuery) return '';
 		if (results.length === 0) return `No results for ${trimmedQuery}`;
-		return `${results.length} ${results.length === 1 ? 'result' : 'results'}`;
+		return `${results.length} ${plural(results.length, 'result', 'results')}`;
 	});
 
 	$effect(() => {
@@ -254,8 +255,9 @@
 								<div class="search-option-top">
 									<span class="search-option-title">
 										{#each splitTitle(item.entry.title, item.matches) as part, idx (idx)}
-											{#if part.hit}<mark class="search-mark">{part.text}</mark
-												>{:else}{part.text}{/if}
+											{#if part.hit}<mark class="search-mark">
+													{part.text}
+												</mark>{:else}{part.text}{/if}
 										{/each}
 									</span>
 									<Badge tone="neutral">{item.entry.section}</Badge>
@@ -343,17 +345,6 @@
 		box-shadow: var(--shadow-lg);
 		overflow: hidden;
 	}
-	@media (prefers-reduced-motion: no-preference) {
-		:global(.search-dialog) {
-			animation: search-enter 160ms var(--ease-standard) both;
-		}
-	}
-	@keyframes search-enter {
-		from {
-			opacity: 0;
-			translate: 0 8px;
-		}
-	}
 
 	.search-header {
 		display: flex;
@@ -408,13 +399,15 @@
 		color: var(--color-text-subtle);
 		cursor: pointer;
 	}
-	.search-clear:hover {
-		background: var(--color-surface-hover);
-		color: var(--color-text);
+	@media (hover: hover) {
+		.search-clear:hover {
+			background: var(--color-surface-hover);
+			color: var(--color-text);
+		}
 	}
 	.search-clear:focus-visible {
 		box-shadow: var(--focus-ring);
-		color: var(--color-accent-strong);
+		color: var(--color-interactive);
 	}
 	:global(.search-close) {
 		display: grid;
@@ -429,13 +422,15 @@
 		color: var(--color-text-subtle);
 		cursor: pointer;
 	}
-	:global(.search-close:hover) {
-		background: var(--color-surface-hover);
-		color: var(--color-text);
+	@media (hover: hover) {
+		:global(.search-close:hover) {
+			background: var(--color-surface-hover);
+			color: var(--color-text);
+		}
 	}
 	:global(.search-close:focus-visible) {
 		box-shadow: var(--focus-ring);
-		color: var(--color-accent-strong);
+		color: var(--color-interactive);
 	}
 
 	.search-body {
@@ -463,10 +458,16 @@
 		border-radius: var(--radius-sm);
 		cursor: pointer;
 	}
-	.search-option.is-active,
-	.search-option:hover {
+	.search-option.is-active {
 		border-color: var(--color-border-strong);
 		background: var(--color-surface-hover);
+	}
+
+	@media (hover: hover) {
+		.search-option:hover {
+			border-color: var(--color-border-strong);
+			background: var(--color-surface-hover);
+		}
 	}
 	.search-option-top {
 		display: flex;

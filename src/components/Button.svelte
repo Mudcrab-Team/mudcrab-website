@@ -32,6 +32,7 @@
 		iconOnly?: boolean;
 		ref?: HTMLElement | null;
 		label?: string;
+		// oxlint-disable-next-line no-unused-vars
 		onclick?: (event: MouseEvent) => void;
 		class?: string;
 		children?: Snippet;
@@ -116,16 +117,18 @@
 			box-shadow var(--duration-fast) var(--ease-standard);
 	}
 
-	.button:hover:not(:disabled) {
-		border-color: var(--color-accent-strong);
-		background: var(--color-surface-hover);
-		box-shadow: var(--shadow-sm);
-		transform: translateY(-1.5px);
+	@media (hover: hover) {
+		.button:hover:not(:disabled) {
+			border-color: var(--color-interactive);
+			background: var(--color-surface-hover);
+			box-shadow: var(--shadow-sm);
+			transform: translateY(-1.5px);
+		}
 	}
 
 	.button:active:not(:disabled) {
 		box-shadow: none;
-		transform: translateY(0) scale(0.98);
+		transform: translateY(0) scale(0.96);
 	}
 
 	.primary {
@@ -134,18 +137,22 @@
 		color: var(--color-primary-content);
 	}
 
-	.primary:hover:not(:disabled) {
-		border-color: var(--color-primary);
-		background: color-mix(in oklab, var(--color-primary) 88%, white);
+	@media (hover: hover) {
+		.primary:hover:not(:disabled) {
+			border-color: var(--color-primary);
+			background: color-mix(in oklab, var(--color-primary) 88%, white);
+		}
 	}
 
 	.ghost {
 		border-color: transparent;
-		color: var(--color-accent-strong);
+		color: var(--color-interactive);
 	}
 
-	.ghost:hover:not(:disabled) {
-		border-color: var(--color-border);
+	@media (hover: hover) {
+		.ghost:hover:not(:disabled) {
+			border-color: var(--color-border);
+		}
 	}
 
 	.danger {
@@ -153,8 +160,10 @@
 		color: var(--color-danger);
 	}
 
-	.danger:hover:not(:disabled) {
-		background: var(--color-danger-surface);
+	@media (hover: hover) {
+		.danger:hover:not(:disabled) {
+			background: var(--color-danger-surface);
+		}
 	}
 
 	.icon-only {

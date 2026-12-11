@@ -5,9 +5,11 @@
 	import Sparkles from '@lucide/svelte/icons/sparkles';
 	import Wrench from '@lucide/svelte/icons/wrench';
 	import Zap from '@lucide/svelte/icons/zap';
+	import { browser } from '$app/environment';
 	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { reveal, rise } from '$lib/motion';
+	import { plural } from '$lib/plural';
 	import { describeTitle, kindLabel, type ChangeKind } from '$lib/plain';
 	import { GITHUB_URL, ROADMAP_DOCS_URL, ROADMAP_PHASE_URLS } from '$lib/site';
 	import { plainTasks } from '$lib/tasks';
@@ -91,7 +93,8 @@
 	};
 
 	let selectedPhase = $state<string | null>(null);
-	const urlPhase = $derived(parsePhaseParam(page.url.searchParams.get('phase')));
+	// The ?phase= deep link is client-only: this page is prerendered, so the server has no query.
+	const urlPhase = $derived(browser ? parsePhaseParam(page.url.searchParams.get('phase')) : null);
 
 	afterNavigate(() => {
 		selectedPhase = null;
@@ -153,7 +156,6 @@
 	});
 
 	const shown = $derived(buckets.find((c) => c.id === activeColumn) ?? buckets[0]);
-	const shownColumn = $derived(shown?.id ?? '');
 	const total = $derived(shown ? shown.count : 0);
 	const kindIcon: Partial<Record<ChangeKind, typeof ScrollText>> = {
 		new: Sparkles,
@@ -221,7 +223,7 @@
 				<p role="status" class="text-body font-semibold text-base-content">
 					{#if query !== ''}
 						{shown.matches.length}
-						{shown.matches.length === 1 ? 'task matches' : 'tasks match'} “{searchQuery.trim()}”.
+						{plural(shown.matches.length, 'task matches', 'tasks match')} “{searchQuery.trim()}”.
 					{:else if shown.visible === 0 && shown.id === 'todo'}
 						{total} tasks are waiting, not yet started.{shown.choresHidden
 							? ' (chores hidden)'
@@ -248,7 +250,7 @@
 								class="min-w-0 flex-1 space-y-1.5 sm:flex sm:items-center sm:justify-between sm:gap-4 sm:space-y-0"
 							>
 								<span
-									class="text-lead line-clamp-3 block leading-snug font-semibold [overflow-wrap:break-word] text-base-content"
+									class="text-lead line-clamp-3 block leading-normal font-semibold [overflow-wrap:break-word] text-base-content"
 								>
 									{@html wrapIdent(
 										(plainTasks[card.number] ?? card.title).replace(/\s*\(?#\d+\)?/g, '')
@@ -260,9 +262,9 @@
 									<Icon size={16} class="shrink-0 text-primary sm:hidden" aria-hidden="true" />
 									<span>#{card.number}</span>
 									{#if card.kind || card.type === 'PullRequest'}
-										<span class="sm:hidden"
-											>{card.kind ? kindLabel[card.kind] : 'Pull request'}</span
-										>
+										<span class="sm:hidden">
+											{card.kind ? kindLabel[card.kind] : 'Pull request'}
+										</span>
 									{/if}
 								</span>
 							</span>
@@ -365,8 +367,8 @@
 			<div class="mt-4 border-t border-secondary/40 pt-4">
 				<p class="text-body font-semibold text-base-content">Current focus: {currentFocus}.</p>
 				<p class="text-caption mt-1 text-base-content">
-					<span class="font-semibold">Legend:</span> Gold marks are built and in testing: the work exists
-					and is being checked against the plan.
+					<span class="font-semibold">Legend:</span> Gold marks are built and in testing: the work
+					exists and is being checked against the plan.
 				</p>
 			</div>
 		</Card>
@@ -380,14 +382,6 @@
 		{#snippet action()}
 			<Link href={data.projectUrl} external>Full board</Link>
 		{/snippet}
-
-		{#if data.savedAt}
-			<div class="mb-6">
-				<Alert tone="warning">
-					<strong>Saved copy:</strong> GitHub is not answering; showing the board as last read.
-				</Alert>
-			</div>
-		{/if}
 
 		{#if data.error}
 			<Alert tone="warning" title="Board unavailable">

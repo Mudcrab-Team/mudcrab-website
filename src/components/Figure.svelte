@@ -74,7 +74,7 @@
 	{/if}
 	{#if overlay}
 		<span
-			class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#080c12]/90 via-[#080c12]/40 to-transparent"
+			class="pointer-events-none absolute inset-0 bg-gradient-to-t from-(--color-scrim)/90 via-(--color-scrim)/40 to-transparent"
 			aria-hidden="true"
 		></span>
 	{/if}

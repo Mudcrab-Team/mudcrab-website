@@ -3,7 +3,9 @@
 	"singleQuote": true,
 	"trailingComma": "none",
 	"printWidth": 100,
+	"sortTailwindcss": { "stylesheet": "./src/routes/layout.css" },
 	"ignorePatterns": [
+		".gemini/**",
 		".svelte-kit/**",
 		"build/**",
 		"static/**",

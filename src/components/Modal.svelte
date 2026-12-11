@@ -42,15 +42,19 @@
 				<div class="modal-heading">
 					<div>
 						<Dialog.Title class="modal-title">{title}</Dialog.Title>
-						{#if description}<Dialog.Description class="modal-description"
-								>{description}</Dialog.Description
-							>{/if}
+						{#if description}<Dialog.Description class="modal-description">
+								{description}
+							</Dialog.Description>{/if}
 					</div>
 					<Dialog.Close class="modal-close" aria-label="Close dialog">
 						<X size={18} strokeWidth={1.75} aria-hidden="true" />
 					</Dialog.Close>
 				</div>
-				<div class="modal-body">{@render content()}</div>
+				<!-- Focusable so keyboard users can scroll long content that has no focusable child (2.1.1). -->
+				<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+				<div class="modal-body" role="region" aria-label={title} tabindex="0">
+					{@render content()}
+				</div>
 				{#if footer}
 					<div class="modal-footer">{@render footer()}</div>
 				{/if}
@@ -77,8 +81,10 @@
 		text-transform: uppercase;
 		cursor: pointer;
 	}
-	:global(.modal-trigger:hover) {
-		filter: brightness(1.1);
+	@media (hover: hover) {
+		:global(.modal-trigger:hover) {
+			filter: brightness(1.1);
+		}
 	}
 	:global(.modal-trigger:focus-visible) {
 		box-shadow: var(--focus-ring);
@@ -144,13 +150,15 @@
 		color: var(--color-text-subtle);
 		cursor: pointer;
 	}
-	:global(.modal-close:hover) {
-		background: var(--color-surface-hover);
-		color: var(--color-text);
+	@media (hover: hover) {
+		:global(.modal-close:hover) {
+			background: var(--color-surface-hover);
+			color: var(--color-text);
+		}
 	}
 	:global(.modal-close:focus-visible) {
 		box-shadow: var(--focus-ring);
-		color: var(--color-accent-strong);
+		color: var(--color-interactive);
 	}
 	.modal-body {
 		min-height: 0;
@@ -182,8 +190,10 @@
 		background: transparent;
 		color: var(--color-text-muted);
 	}
-	:global(.modal-action:hover) {
-		filter: brightness(1.1);
+	@media (hover: hover) {
+		:global(.modal-action:hover) {
+			filter: brightness(1.1);
+		}
 	}
 	.modal-footer {
 		display: flex;

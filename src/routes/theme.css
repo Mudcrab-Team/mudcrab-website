@@ -47,16 +47,21 @@
 
 	--color-border: var(--color-base-300);
 	--color-border-strong: color-mix(in oklab, var(--color-secondary) 48%, var(--color-base-300));
+	/* Form-control edge: at least 3:1 against the page and surface in both themes. */
+	--color-border-control: color-mix(in oklab, var(--color-secondary) 80%, var(--color-base-300));
+	/* Night ink for scrims over photography; stays dark in every theme. */
+	--color-scrim: #080c12;
 	--color-border-focus: var(--color-info);
-	--color-accent-hover: color-mix(in oklab, var(--color-info) 85%, var(--color-base-content));
-	--color-accent-strong: var(--color-info);
-	--color-accent-muted: color-mix(in oklab, var(--color-secondary) 55%, transparent);
+	--color-interactive-hover: color-mix(in oklab, var(--color-info) 85%, var(--color-base-content));
+	--color-interactive: var(--color-info);
+	--color-secondary-muted: color-mix(in oklab, var(--color-secondary) 55%, transparent);
 	--color-accent-ink: var(--color-accent-content);
 	--color-link: var(--color-info);
 
 	--color-danger: var(--color-error);
 	--color-info-surface: color-mix(in oklab, var(--color-info) 14%, var(--color-base-100));
 	--color-success-surface: color-mix(in oklab, var(--color-success) 14%, var(--color-base-100));
+	/* Warning shares the brand's amber hue; Alert and Badge always pair it with an icon or label. */
 	--color-warning-surface: color-mix(in oklab, var(--color-warning) 14%, var(--color-base-100));
 	--color-danger-surface: color-mix(in oklab, var(--color-error) 14%, var(--color-base-100));
 
@@ -108,6 +113,8 @@
 		font-family: var(--font-body);
 		overflow-x: clip;
 		scroll-behavior: smooth;
+		/* Fixed header is min-h-18 (4.5rem): keep anchors and focused elements clear of it. */
+		scroll-padding-block-start: 4.5rem;
 		text-rendering: optimizeLegibility;
 	}
 
@@ -116,7 +123,6 @@
 		overflow-x: clip;
 		font-size: var(--text-body);
 		line-height: var(--leading-normal);
-		font-variant-numeric: tabular-nums;
 	}
 
 	h1,
@@ -252,6 +258,11 @@
 .page-shell .bleed .wrap {
 	width: calc(100% - 2 * var(--page-gutter));
 	max-width: var(--content-wide);
+}
+
+/* The sticky jump bar adds its own row under the header. */
+html:has(.section-nav) {
+	scroll-padding-block-start: 8.5rem;
 }
 
 /* Escape the page column and span the viewport */
@@ -472,7 +483,6 @@ body,
 	pointer-events: none;
 }
 
-.select-row:hover,
 .select-row:focus-visible,
 .select-row[aria-selected='true'],
 .select-row[aria-current='location'],
@@ -486,12 +496,29 @@ details[open] > summary.select-row {
 	);
 }
 
-.select-row:hover::before,
+@media (hover: hover) {
+	.select-row:hover {
+		box-shadow: inset 3px 0 0 var(--color-primary);
+		background-image: linear-gradient(
+			90deg,
+			color-mix(in oklab, var(--color-secondary) 34%, transparent),
+			color-mix(in oklab, var(--color-secondary) 8%, transparent) 75%,
+			transparent
+		);
+	}
+}
+
 .select-row:focus-visible::before,
 .select-row[aria-selected='true']::before,
 .select-row[aria-current='location']::before,
 details[open] > summary.select-row::before {
 	transform: translateY(-50%) rotate(45deg) scale(1);
+}
+
+@media (hover: hover) {
+	.select-row:hover::before {
+		transform: translateY(-50%) rotate(45deg) scale(1);
+	}
 }
 
 /* ---------- One expander: a full row, a title, and a clear open state ---------- */
@@ -509,8 +536,10 @@ summary.chev {
 	transition: background-color 160ms var(--ease-standard);
 }
 
-summary.chev:hover {
-	background-color: color-mix(in oklab, var(--color-secondary) 18%, transparent);
+@media (hover: hover) {
+	summary.chev:hover {
+		background-color: color-mix(in oklab, var(--color-secondary) 18%, transparent);
+	}
 }
 
 summary.chev:active {
@@ -548,21 +577,21 @@ details[open] > summary.chev::after {
 	view-transition-name: site-header;
 }
 ::view-transition-old(root) {
-	animation: page-out 170ms cubic-bezier(0.3, 0, 1, 1) both;
+	animation: page-out 150ms cubic-bezier(0.3, 0, 1, 1) both;
 }
 ::view-transition-new(root) {
-	animation: page-in 400ms var(--ease-standard) 150ms both;
+	animation: page-in 300ms var(--ease-standard) 100ms both;
 }
 @keyframes page-out {
 	to {
 		opacity: 0;
-		transform: translateY(-12px);
+		transform: translateY(-8px);
 	}
 }
 @keyframes page-in {
 	from {
 		opacity: 0;
-		transform: translateY(18px);
+		transform: translateY(8px);
 	}
 }
 
@@ -580,8 +609,10 @@ kbd.kbd:not(.kbd-xs) {
 	transition: background-color 160ms var(--ease-standard);
 }
 
-.text-link:hover {
-	background: color-mix(in oklab, var(--color-secondary) 22%, transparent);
+@media (hover: hover) {
+	.text-link:hover {
+		background: color-mix(in oklab, var(--color-secondary) 22%, transparent);
+	}
 }
 
 .text-link:active {
@@ -631,6 +662,13 @@ main#main:focus:not(:focus-visible) {
 	outline: none;
 }
 
+/* Set for one frame while the theme attribute changes. */
+[data-theme-switching] *,
+[data-theme-switching] *::before,
+[data-theme-switching] *::after {
+	transition: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
 	*,
 	*::before,
@@ -642,61 +680,11 @@ main#main:focus:not(:focus-visible) {
 	}
 }
 
-/* ---------- Gliding tab highlight (added by the glide action) ---------- */
-[data-glide] {
-	position: relative;
-}
-[data-glide] > .glide {
-	position: absolute;
-	left: 0;
-	top: 0;
-	pointer-events: none;
-	background: color-mix(in oklab, var(--color-secondary) 30%, transparent);
-	border-bottom: 3px solid var(--color-primary);
-}
-@media (prefers-reduced-motion: no-preference) {
-	[data-glide] > .glide.ready {
-		transition:
-			transform 200ms var(--ease-standard),
-			width 200ms var(--ease-standard),
-			height 200ms var(--ease-standard);
-	}
-}
-[data-glide] [role='tab'] {
-	position: relative;
-	z-index: 1;
-}
-[data-glide] [role='tab'][aria-selected='true'] {
-	background: transparent;
-	background-image: none;
-	box-shadow: none;
-}
-[data-glide] [role='tab']::before {
-	display: none;
-}
-@media (min-width: 900px) {
-	.glide-v:not([data-glide]) [role='tab'][aria-selected='true'] {
-		border-left: 3px solid var(--color-primary);
-		background: linear-gradient(
-			90deg,
-			color-mix(in oklab, var(--color-secondary) 38%, transparent),
-			transparent
-		);
-	}
-	[data-glide].glide-v > .glide {
-		border-bottom: 0;
-		border-left: 3px solid var(--color-primary);
-		background: linear-gradient(
-			90deg,
-			color-mix(in oklab, var(--color-secondary) 38%, transparent),
-			transparent
-		);
-	}
-}
-
-/* Off-screen ambients rest. */
+/* Off-screen ambients rest, and so do all of them when the visitor pauses animations. */
 [data-still],
-[data-still] * {
+[data-still] *,
+[data-motion='paused'] [data-ambient],
+[data-motion='paused'] [data-ambient] * {
 	animation-play-state: paused !important;
 }
 
@@ -780,6 +768,7 @@ main#main:focus:not(:focus-visible) {
 		--color-text-subtle: #f2f6fa;
 		--color-border: #6b88a8;
 		--color-border-strong: #92c1da;
+		--color-border-control: #92c1da;
 	}
 
 	[data-theme='mudcrab-light'] {
@@ -791,6 +780,7 @@ main#main:focus:not(:focus-visible) {
 		--color-text-subtle: #1e160a;
 		--color-border: #4a3b22;
 		--color-border-strong: #231a0e;
+		--color-border-control: #231a0e;
 	}
 
 	.button,

@@ -1,17 +1,15 @@
 import type { PageServerLoad } from './$types';
-import { loadReleasesData } from '$lib/server/releases';
+import { prerendered } from '$lib/server/prerendered';
+import { loadReleasesData, type ReleasesData } from '$lib/server/releases';
 
 export const prerender = false;
 
-export const load: PageServerLoad = async ({ fetch, setHeaders, platform }) => {
-	const data = await loadReleasesData(fetch, platform);
-	// Cache on Cloudflare CDN for 5 minutes, client for 1 minute, only when both feeds are current
-	setHeaders({ 'cache-control': data.live ? 'public, max-age=60, s-maxage=300' : 'no-store' });
-
-	return {
-		changes: data.changes,
-		releases: data.releases,
-		releasesUnknown: data.releasesUnknown,
-		savedAt: data.savedAt
-	};
+export const load: PageServerLoad = async ({ fetch, platform, url }) => {
+	const { changes, releases, releasesUnknown, savedAt } = await prerendered<ReleasesData>(
+		platform,
+		url,
+		'/releases/data.json',
+		() => loadReleasesData(fetch, platform)
+	);
+	return { changes, releases, releasesUnknown, savedAt };
 };

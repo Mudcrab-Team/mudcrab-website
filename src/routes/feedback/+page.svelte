@@ -96,7 +96,7 @@
 			turnstileWidgetId = window.turnstile.render(node, {
 				sitekey: data.siteKey,
 				appearance: 'interaction-only',
-				theme: 'dark'
+				theme: 'auto'
 			});
 		};
 		if (window.turnstile) {
@@ -220,8 +220,8 @@
 						</span>
 					</div>
 					<p id={messageHintId} class="hint">
-						Write {MESSAGE_MIN}–{MESSAGE_MAX} characters. Include your OS, GPU, or steps to reproduce
-						when reporting a bug.
+						Write {MESSAGE_MIN}–{MESSAGE_MAX} characters. Include your OS, GPU, or steps to
+						reproduce when reporting a bug.
 					</p>
 					<textarea
 						id="feedback-message"
@@ -279,10 +279,10 @@
 			<div class="privacy-note mt-8 border-t border-secondary/35 pt-6">
 				<Prose>
 					<p class="text-caption text-base-content/80">
-						<strong>Privacy:</strong> We store only what you type into this form. We never store your
-						raw IP address or browser user agent, and we do not set cookies. To stop automated spam, a
-						daily-salted SHA-256 hash of your connection IP is kept solely for rate limiting and cleared
-						after 24 hours.
+						<strong>Privacy:</strong> We store only what you type into this form. We never store
+						your raw IP address or browser user agent, and we do not set cookies. To stop automated
+						spam, a daily-salted SHA-256 hash of your connection IP is kept solely for rate limiting
+						and cleared after 24 hours.
 					</p>
 				</Prose>
 			</div>
@@ -341,7 +341,7 @@
 		width: 100%;
 		min-height: 9rem;
 		padding: 0.75rem 0.85rem;
-		border: 1px solid var(--color-border-strong);
+		border: 1px solid var(--color-border-control);
 		border-radius: var(--radius-sm);
 		outline: none;
 		background: var(--color-surface);
@@ -354,8 +354,10 @@
 			border-color var(--duration-normal) var(--ease-standard),
 			box-shadow var(--duration-normal) var(--ease-standard);
 	}
-	textarea:hover:not(:disabled) {
-		border-color: var(--color-accent-muted);
+	@media (hover: hover) {
+		textarea:hover:not(:disabled) {
+			border-color: var(--color-secondary-muted);
+		}
 	}
 	textarea:focus-visible {
 		border-color: var(--color-border-focus);

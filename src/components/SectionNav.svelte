@@ -1,6 +1,4 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
-
 	let { sections }: { sections: readonly { id: string; label: string; short: string }[] } =
 		$props();
 
@@ -38,7 +36,7 @@
 <!-- Sticky jump bar -->
 <nav
 	aria-label="On this page"
-	class="bleed sticky top-18 z-30 border-b border-secondary/50 bg-base-100/95 py-1 backdrop-blur-md"
+	class="section-nav bleed sticky top-18 z-30 border-b border-secondary/50 bg-base-100/95 py-1 backdrop-blur-md"
 >
 	<div class="wrap flex flex-wrap items-center gap-x-4 gap-y-1">
 		<span class="shrink-0 text-sm font-medium text-base-content/75">On this page:</span>

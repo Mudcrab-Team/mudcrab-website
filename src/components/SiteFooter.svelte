@@ -11,6 +11,7 @@
 		YOUTUBE_URL
 	} from '$lib/site';
 	import BrandMark from './BrandMark.svelte';
+	import MotionToggle from './MotionToggle.svelte';
 
 	let { analyticsEnabled = false }: { analyticsEnabled?: boolean } = $props();
 
@@ -103,5 +104,6 @@
 				This site uses Cloudflare Web Analytics: no cookies, no personal data.
 			</p>
 		{/if}
+		<div class="mt-4"><MotionToggle /></div>
 	</div>
 </footer>

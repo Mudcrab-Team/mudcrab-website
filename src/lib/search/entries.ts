@@ -96,7 +96,7 @@ export const searchEntries: SearchEntry[] = [
 		anchor: '#install',
 		section: 'Play',
 		summary:
-			'Requires Skyrim SE, Git, Rust toolchain, C/C++ compiler, Vulkan/DX12/Metal GPU, and 20-30 GB.',
+			'Requires Skyrim SE, Git, Rust toolchain, C/C++ compiler, Vulkan/DX12/Metal GPU, and 20–30 GB.',
 		keywords: ['requirements', 'rustup', 'git', 'compiler', 'vulkan', 'disk', 'linux', 'devenv']
 	},
 	{

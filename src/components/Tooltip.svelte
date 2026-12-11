@@ -36,7 +36,7 @@
 		justify-content: center;
 		min-height: 2.5rem;
 		padding: 0.6rem 0.9rem;
-		border: 1px solid var(--color-border-strong);
+		border: 1px solid var(--color-border-control);
 		border-radius: var(--radius-sm);
 		outline: none;
 		background: var(--color-surface);
@@ -48,14 +48,16 @@
 			color var(--duration-normal) var(--ease-standard),
 			box-shadow var(--duration-normal) var(--ease-standard);
 	}
-	:global(.tooltip-trigger:hover) {
-		border-color: var(--color-accent-strong);
-		color: var(--color-text);
+	@media (hover: hover) {
+		:global(.tooltip-trigger:hover) {
+			border-color: var(--color-interactive);
+			color: var(--color-text);
+		}
 	}
 	:global(.tooltip-trigger:focus-visible) {
 		border-color: var(--color-border-focus);
 		box-shadow: var(--focus-ring);
-		color: var(--color-accent-strong);
+		color: var(--color-interactive);
 	}
 	:global(.tooltip-content) {
 		z-index: var(--z-tooltip);

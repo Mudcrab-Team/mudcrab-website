@@ -2,7 +2,6 @@
 	// oxlint-disable-next-line import/no-unassigned-import -- global Tailwind/daisyUI stylesheet
 	import './layout.css';
 	import { onMount } from 'svelte';
-	import { dev } from '$app/environment';
 	import { env } from '$env/dynamic/public';
 	import { page } from '$app/state';
 	import favicon from '$lib/assets/favicon.svg';
@@ -11,9 +10,7 @@
 	import sofiaLatin from '@fontsource-variable/sofia-sans-semi-condensed/files/sofia-sans-semi-condensed-latin-wght-normal.woff2?url';
 	import { onNavigate } from '$app/navigation';
 	import { pageTransition, prefersReducedMotion } from '$lib/motion';
-	import Alert from '../components/Alert.svelte';
 	import BrandMark from '../components/BrandMark.svelte';
-	import Button from '../components/Button.svelte';
 	import SearchDialog from '../components/SearchDialog.svelte';
 	import SiteHeader from '../components/SiteHeader.svelte';
 	import ThemeSwitcher from '../components/ThemeSwitcher.svelte';
@@ -55,53 +52,10 @@
 		});
 	});
 
-	let waitingWorker = $state<ServiceWorker | null>(null);
-	let reloadingForUpdate = false;
-
-	function applyWaitingUpdate() {
-		if (!waitingWorker) return;
-		reloadingForUpdate = true;
-		waitingWorker.postMessage({ type: 'SKIP_WAITING' });
-	}
-
 	onMount(() => {
 		markExternal();
 		const observer = new MutationObserver(() => markExternal());
 		observer.observe(document.body, { childList: true, subtree: true });
-
-		if (!dev && 'serviceWorker' in navigator) {
-			const onControllerChange = () => {
-				if (reloadingForUpdate) {
-					window.location.reload();
-				}
-			};
-			navigator.serviceWorker.addEventListener('controllerchange', onControllerChange);
-
-			navigator.serviceWorker
-				.register('/service-worker.js', { type: 'module' })
-				.then((registration) => {
-					if (registration.waiting && navigator.serviceWorker.controller) {
-						waitingWorker = registration.waiting;
-					}
-					registration.addEventListener('updatefound', () => {
-						const next = registration.installing;
-						if (!next) return;
-						next.addEventListener('statechange', () => {
-							if (next.state === 'installed' && navigator.serviceWorker.controller) {
-								waitingWorker = next;
-							}
-						});
-					});
-				})
-				.catch(() => {
-					// Service worker registration failure should not block the page.
-				});
-
-			return () => {
-				observer.disconnect();
-				navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange);
-			};
-		}
 
 		return () => observer.disconnect();
 	});
@@ -137,7 +91,7 @@
 </a>
 
 <SiteHeader items={navigation}>
-	{#snippet brand()}<BrandMark />{/snippet}
+	{#snippet brand()}<BrandMark collapsible />{/snippet}
 	{#snippet actions()}<SearchDialog /><ThemeSwitcher />{/snippet}
 </SiteHeader>
 
@@ -156,31 +110,4 @@
 {#if !isHome}
 	<LoadingTip path={page.url.pathname} />
 {/if}
-{#if waitingWorker}
-	<div class="sw-update" role="region" aria-label="App update">
-		<Alert tone="info" dismissible onDismiss={() => (waitingWorker = null)}>
-			<div class="sw-update-body">
-				<span>A new version is ready.</span>
-				<Button variant="primary" size="sm" onclick={applyWaitingUpdate}>Reload</Button>
-			</div>
-		</Alert>
-	</div>
-{/if}
 <SiteFooter analyticsEnabled={Boolean(cfBeacon)} />
-
-<style>
-	.sw-update {
-		position: fixed;
-		right: 1rem;
-		bottom: 1rem;
-		z-index: var(--z-toast);
-		max-width: 24rem;
-		box-shadow: var(--shadow-lg);
-	}
-	.sw-update-body {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-		flex-wrap: wrap;
-	}
-</style>

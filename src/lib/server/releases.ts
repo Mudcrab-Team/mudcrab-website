@@ -1,4 +1,5 @@
-import { cached } from '$lib/server/cache';
+import { building } from '$app/environment';
+import { env } from '$env/dynamic/private';
 import snapshot from '$lib/server/changes-snapshot.json';
 
 export interface ReleaseAsset {
@@ -24,13 +25,13 @@ const HEADERS = {
 	Accept: 'application/vnd.github.v3+json'
 };
 const API = 'https://api.github.com/repos/Mudcrab-Team/mudcrab';
-const TTL = 10 * 60_000;
+const TIMEOUT_MS = 15_000;
 
 async function github<T>(fetch: typeof globalThis.fetch, path: string, token?: string): Promise<T> {
 	const headers: Record<string, string> = token
 		? { ...HEADERS, Authorization: `Bearer ${token}` }
 		: HEADERS;
-	const res = await fetch(`${API}${path}`, { headers });
+	const res = await fetch(`${API}${path}`, { headers, signal: AbortSignal.timeout(TIMEOUT_MS) });
 	if (!res.ok) throw new Error(`GitHub responded with HTTP ${res.status}`);
 	return res.json();
 }
@@ -47,32 +48,37 @@ async function loadChanges(fetch: typeof globalThis.fetch, token?: string): Prom
 		.map((p) => ({ number: p.number, title: p.title, url: p.html_url, mergedAt: p.merged_at! }));
 }
 
+/**
+ * Fetches both feeds in parallel. Routes using this are prerendered, so GitHub is only
+ * contacted at build time and visitors never wait on it. A failed build keeps the last
+ * good deploy; outside the build (dev) a failed feed degrades to the committed snapshot.
+ */
 export async function loadReleasesData(fetch: typeof globalThis.fetch, platform?: App.Platform) {
-	const token = platform?.env?.GITHUB_TOKEN;
-	const cacheOpts = {
-		waitUntil: platform?.ctx?.waitUntil?.bind(platform.ctx),
-		caches: platform?.caches
-	};
-	const [changes, releases] = await Promise.all([
-		cached('changes', TTL, () => loadChanges(fetch, token), cacheOpts),
-		cached('releases', TTL, () => github<Release[]>(fetch, '/releases', token), cacheOpts)
+	const token = platform?.env?.GITHUB_TOKEN ?? env.GITHUB_TOKEN;
+	const [changesResult, releasesResult] = await Promise.allSettled([
+		loadChanges(fetch, token),
+		github<Release[]>(fetch, '/releases', token)
 	]);
+	for (const result of [changesResult, releasesResult]) {
+		if (result.status === 'rejected') console.error('GitHub request failed:', result.reason);
+	}
+	const changes = changesResult.status === 'fulfilled' ? changesResult.value : undefined;
+	const releases = releasesResult.status === 'fulfilled' ? releasesResult.value : undefined;
 
-	const live = Boolean(changes && releases && !changes.stale && !releases.stale);
-	const savedAt = Math.min(
-		changes?.savedAt ?? Date.parse(snapshot.savedAt),
-		releases?.savedAt ?? Date.parse(snapshot.savedAt)
-	);
+	const live = Boolean(changes && releases);
+	if (building && !live) throw new Error('GitHub data unavailable; keeping the previous deploy');
 	return {
 		live,
-		changes: changes?.value ?? (snapshot.changes as Change[]),
-		releases: releases?.value ?? [],
+		changes: changes ?? (snapshot.changes as Change[]),
+		releases: releases ?? [],
 		releasesUnknown: !releases,
-		savedAt: live ? null : new Date(savedAt).toISOString(),
+		savedAt: live ? null : snapshot.savedAt,
 		latestTimestamp:
-			releases?.value?.[0]?.published_at ??
-			changes?.value?.[0]?.mergedAt ??
+			releases?.[0]?.published_at ??
+			changes?.[0]?.mergedAt ??
 			(snapshot.changes as Change[])[0]?.mergedAt ??
 			snapshot.savedAt
 	};
 }
+
+export type ReleasesData = Awaited<ReturnType<typeof loadReleasesData>>;

@@ -241,10 +241,12 @@ if (profile.ready) {
 					<div class="button-row">
 						<Button variant="secondary" leading={downloadIcon}>Download</Button>
 						<Button variant="button" label="Add item"><Plus size={17} strokeWidth={1.75} /></Button>
-						<Button variant="button" label="Close"><X size={17} strokeWidth={1.75} /></Button>
-						<Button variant="button" label="Next" size="sm"
-							><ArrowRight size={15} strokeWidth={1.75} /></Button
-						>
+						<Button variant="button" label="Close dialog">
+							<X size={17} strokeWidth={1.75} />
+						</Button>
+						<Button variant="button" label="Next" size="sm">
+							<ArrowRight size={15} strokeWidth={1.75} />
+						</Button>
 					</div>
 				</div>
 
@@ -285,9 +287,9 @@ if (profile.ready) {
 				<div class="link-example">
 					<span class="type-label">Inline link</span>
 					<p>
-						Read the <Link href="/components" variant="inline" underline={false}
-							>component documentation</Link
-						> to learn more.
+						Read the <Link href="/components" variant="inline" underline={false}>
+							component documentation
+						</Link>.
 					</p>
 				</div>
 			</div>
@@ -332,7 +334,7 @@ if (profile.ready) {
 				</p>
 			</div>
 
-			<div use:staggerReveal={{ y: 16, step: 0.07 }} class="card-showcase">
+			<div use:staggerReveal={{ y: 16 }} class="card-showcase">
 				<Card
 					variant="feature"
 					eyebrow="Feature card"
@@ -396,7 +398,7 @@ if (profile.ready) {
 							id="component-search"
 							label="Search"
 							type="search"
-							placeholder="Search components..."
+							placeholder="Search components…"
 							bind:value={searchValue}
 						/>
 						<TextInput
@@ -485,7 +487,7 @@ if (profile.ready) {
 							id="component-mod"
 							label="Installed mod"
 							items={modItems}
-							placeholder="Search installed mods..."
+							placeholder="Search installed mods…"
 							description="Type to filter the available options."
 							bind:value={mod}
 						/>
@@ -493,7 +495,7 @@ if (profile.ready) {
 							id="component-enabled-mods"
 							label="Enabled mods"
 							items={modItems}
-							placeholder="Search mods to enable..."
+							placeholder="Search mods to enable…"
 							description="The list stays open so you can select several options."
 							multiple
 							bind:value={enabledMods}
@@ -659,12 +661,12 @@ if (profile.ready) {
 					<div class="alert-list">
 						<Alert tone="info" title="Information">Your settings are saved automatically.</Alert>
 						<Alert tone="success" title="Saved">Your load order has been updated.</Alert>
-						<Alert tone="warning" title="Review needed"
-							>Some changes may affect your current session.</Alert
-						>
-						<Alert tone="danger" title="Unable to connect" dismissible
-							>The server could not be reached. Try again in a moment.</Alert
-						>
+						<Alert tone="warning" title="Review needed">
+							Some changes may affect your current session.
+						</Alert>
+						<Alert tone="danger" title="Unable to connect" dismissible>
+							The server could not be reached. Try again in a moment.
+						</Alert>
 					</div>
 				</div>
 			</div>
@@ -685,12 +687,12 @@ if (profile.ready) {
 					<span class="type-label">Placement and keyboard access</span>
 					<div class="tooltip-list">
 						<Tooltip content="Shows the current installation status.">Hover or focus me</Tooltip>
-						<Tooltip content="Additional details appear on the right." side="right"
-							>Right-side hint</Tooltip
-						>
-						<Tooltip content="This hint opens after a short delay." side="bottom" delay={500}
-							>Delayed hint</Tooltip
-						>
+						<Tooltip content="Additional details appear on the right." side="right">
+							Right-side hint
+						</Tooltip>
+						<Tooltip content="This hint opens after a short delay." side="bottom" delay={500}>
+							Delayed hint
+						</Tooltip>
 					</div>
 				</div>
 			</div>
@@ -779,7 +781,7 @@ if (profile.ready) {
 					hierarchy.
 				</p>
 			</div>
-			<div use:staggerReveal={{ y: 16, step: 0.07 }} class="token-grid">
+			<div use:staggerReveal={{ y: 16 }} class="token-grid">
 				<div class="token-card"><code>&lt;h1&gt;</code><span>Page title</span></div>
 				<div class="token-card"><code>&lt;h2&gt;</code><span>Major section</span></div>
 				<div class="token-card"><code>&lt;h3&gt;</code><span>Component group</span></div>
@@ -882,7 +884,7 @@ if (profile.ready) {
 		flex: 0 0 auto;
 		place-items: center;
 		border: 1px solid var(--color-border-strong);
-		color: var(--color-accent-strong);
+		color: var(--color-interactive);
 		font: 2.5rem var(--font-display);
 		transform: rotate(45deg);
 	}
@@ -1093,7 +1095,7 @@ if (profile.ready) {
 		background: var(--color-surface);
 	}
 	.token-card code {
-		color: var(--color-accent-strong);
+		color: var(--color-interactive);
 		font: 0.85rem var(--font-mono);
 	}
 	.token-card span {

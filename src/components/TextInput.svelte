@@ -47,9 +47,9 @@
 </script>
 
 <div class="field" class:error-state={error}>
-	<label for={id}
-		>{label}{#if required}<span class="required" aria-hidden="true">*</span>{/if}</label
-	>
+	<label for={id}>
+		{label}{#if required}<span class="required" aria-hidden="true">*</span>{/if}
+	</label>
 	<div class="input-wrap">
 		{#if leading}
 			<span class="input-leading" aria-hidden="true">{@render leading()}</span>
@@ -98,7 +98,7 @@
 		height: 3rem;
 		min-height: 3rem;
 		padding: 0.65rem 0.8rem;
-		border: 1px solid var(--color-border-strong);
+		border: 1px solid var(--color-border-control);
 		border-radius: var(--radius-sm);
 		outline: none;
 		background: var(--color-surface);
@@ -126,8 +126,10 @@
 	input::placeholder {
 		color: var(--color-text-subtle);
 	}
-	input:hover:not(:disabled) {
-		border-color: var(--color-accent-muted);
+	@media (hover: hover) {
+		input:hover:not(:disabled) {
+			border-color: var(--color-secondary-muted);
+		}
 	}
 	input:focus {
 		border-color: var(--color-border-focus);

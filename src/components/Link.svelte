@@ -57,12 +57,16 @@
 		min-height: 3rem;
 	}
 
-	.link:hover {
-		color: var(--color-accent-hover);
+	@media (hover: hover) {
+		.link:hover {
+			color: var(--color-interactive-hover);
+		}
 	}
 
-	.link:hover :global(.link-icon) {
-		transform: translateX(2px);
+	@media (hover: hover) {
+		.link:hover :global(.link-icon) {
+			transform: translateX(2px);
+		}
 	}
 
 	.link-icon {
@@ -74,8 +78,10 @@
 		color: var(--color-text-muted);
 	}
 
-	.muted:hover {
-		color: var(--color-text);
+	@media (hover: hover) {
+		.muted:hover {
+			color: var(--color-text);
+		}
 	}
 
 	.inline {
@@ -91,16 +97,20 @@
 		margin-left: 0.2em;
 	}
 
-	.inline:hover {
-		color: var(--color-accent-hover);
+	@media (hover: hover) {
+		.inline:hover {
+			color: var(--color-interactive-hover);
+		}
 	}
 
 	.no-underline {
 		text-decoration: none;
 	}
 
-	.no-underline:hover {
-		text-decoration: underline;
+	@media (hover: hover) {
+		.no-underline:hover {
+			text-decoration: underline;
+		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {

@@ -121,12 +121,14 @@
 			color var(--duration-normal) var(--ease-standard),
 			background var(--duration-normal) var(--ease-standard);
 	}
-	.dismiss:hover {
-		background: var(--color-surface-hover);
-		color: var(--color-text);
+	@media (hover: hover) {
+		.dismiss:hover {
+			background: var(--color-surface-hover);
+			color: var(--color-text);
+		}
 	}
 	.dismiss:focus-visible {
 		box-shadow: var(--focus-ring);
-		color: var(--color-accent-strong);
+		color: var(--color-interactive);
 	}
 </style>

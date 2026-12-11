@@ -9,13 +9,7 @@
 	import Play from '@lucide/svelte/icons/play';
 	import { resolve } from '$app/paths';
 	import { reveal, staggerReveal } from '$lib/motion';
-	import {
-		CONTRIBUTING_URL,
-		DISCORD_URL,
-		GITHUB_URL,
-		INSTAGRAM_URL,
-		YOUTUBE_URL
-	} from '$lib/site';
+	import { CONTRIBUTING_URL, DISCORD_URL, GITHUB_URL, INSTAGRAM_URL, YOUTUBE_URL } from '$lib/site';
 	import Badge from '../components/Badge.svelte';
 	import Button from '../components/Button.svelte';
 	import Card from '../components/Card.svelte';
@@ -247,9 +241,9 @@
 								>
 									<span class="sr-only">Phase {i + 1}: </span>{phase.name}
 								</h3>
-								<span class="text-body block text-balance text-base-content/85"
-									>{phase.summary}</span
-								>
+								<span class="text-body block text-balance text-base-content/85">
+									{phase.summary}
+								</span>
 								<Badge
 									tone={phase.state === 'acceptance' ? 'acceptance' : 'planned'}
 									uppercase={false}
@@ -277,7 +271,7 @@
 		</Section>
 	</div>
 
-	<section id="community" aria-labelledby="community-heading" class="section-y wrap scroll-mt-24">
+	<section id="community" aria-labelledby="community-heading" class="section-y wrap scroll-mt-4">
 		<div class="grid items-stretch gap-8 lg:grid-cols-12">
 			<div class="flex flex-col justify-between gap-4 lg:col-span-6">
 				<div class="space-y-4">
@@ -387,7 +381,7 @@
 		background-size: 512px;
 	}
 	.sky {
-		background-color: #080c12;
+		background-color: var(--color-scrim);
 		background-image:
 			radial-gradient(1px 1px at 20% 30%, rgb(233 231 224 / 0.7), transparent),
 			radial-gradient(1.5px 1.5px at 70% 65%, rgb(233 231 224 / 0.55), transparent),

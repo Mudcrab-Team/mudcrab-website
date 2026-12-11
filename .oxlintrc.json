@@ -1,6 +1,11 @@
 {
 	"$schema": "./node_modules/oxlint/configuration_schema.json",
 	"plugins": ["typescript", "import", "vitest"],
+	"rules": {
+		"svelte/no-navigation-without-base": "off",
+		"svelte/no-goto-without-base": "off",
+		"svelte/no-navigation-without-resolve": "off"
+	},
 	"categories": {
 		"correctness": "error",
 		"suspicious": "warn"

@@ -100,7 +100,9 @@
 		overflow: hidden;
 		border: 1px solid var(--color-border-strong);
 		border-radius: var(--radius-md);
-		background: var(--tex-panel) 0 0 / 512px, var(--color-surface);
+		background:
+			var(--tex-panel) 0 0 / 512px,
+			var(--color-surface);
 		box-shadow:
 			inset 0 1px 0 color-mix(in oklab, var(--color-base-content) 6%, transparent),
 			var(--shadow-sm);
@@ -177,10 +179,12 @@
 			transform var(--duration-normal) var(--ease-standard),
 			box-shadow var(--duration-normal) var(--ease-standard);
 	}
-	.interactive:hover {
-		border-color: var(--color-accent-muted);
-		box-shadow: var(--shadow-md);
-		transform: translateY(-2px);
+	@media (hover: hover) {
+		.interactive:hover {
+			border-color: var(--color-secondary-muted);
+			box-shadow: var(--shadow-md);
+			transform: translateY(-2px);
+		}
 	}
 
 	.card-link {
@@ -192,8 +196,10 @@
 	.card-link:focus-visible {
 		outline-offset: -4px;
 	}
-	.card-link:hover h3 {
-		color: var(--color-accent-strong);
+	@media (hover: hover) {
+		.card-link:hover h3 {
+			color: var(--color-interactive);
+		}
 	}
 	.card-link h3 {
 		transition: color var(--duration-normal) var(--ease-standard);

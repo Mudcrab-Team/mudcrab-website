@@ -17,10 +17,6 @@ export default defineConfig({
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
 			adapter: adapter(),
-			serviceWorker: {
-				register: false,
-				files: (file) => !file.startsWith('.') && !file.includes('/.')
-			},
 			csp: {
 				mode: 'auto',
 				directives: {
@@ -30,7 +26,6 @@ export default defineConfig({
 					'style-src': ['self', 'unsafe-inline'],
 					'script-src': ['self'],
 					'connect-src': ['self', 'https://api.github.com'],
-					'worker-src': ['self'],
 					'manifest-src': ['self'],
 					'frame-ancestors': ['none'],
 					'base-uri': ['self'],

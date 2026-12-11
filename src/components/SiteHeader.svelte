@@ -107,7 +107,7 @@
 	data-theme={solid ? undefined : 'mudcrab'}
 	class="fixed inset-x-0 top-0 z-40 border-b text-base-content {solid
 		? 'border-secondary/40 bg-base-100/95 backdrop-blur-md'
-		: 'border-transparent bg-gradient-to-b from-[#080c12]/90 to-transparent'}"
+		: 'border-transparent bg-gradient-to-b from-(--color-scrim)/90 to-transparent'}"
 >
 	<div class="wrap navbar min-h-18 gap-4 px-0">
 		<div class="navbar-start w-auto flex-1">
@@ -200,16 +200,20 @@
 					href={GITHUB_URL}
 					target="_blank"
 					label="Mudcrab on GitHub (opens in new tab)"
-					class="text-current"><GithubIcon size={20} /></Button
+					class="text-current"
 				>
+					<GithubIcon size={20} />
+				</Button>
 				<Button
 					variant="ghost"
 					iconOnly
 					href={DISCORD_URL}
 					target="_blank"
 					label="Mudcrab Discord server (opens in new tab)"
-					class="text-current"><DiscordIcon size={20} /></Button
+					class="text-current"
 				>
+					<DiscordIcon size={20} />
+				</Button>
 			</div>
 		</div>
 	{/if}
@@ -259,12 +263,22 @@
 		transform: translateX(-50%) rotate(45deg) scale(0);
 		transition: transform 160ms var(--ease-standard);
 	}
-	.compass a:hover,
 	.compass a[aria-current='page'] {
 		color: var(--color-primary);
 	}
-	.compass a:hover::before,
+
+	@media (hover: hover) {
+		.compass a:hover {
+			color: var(--color-primary);
+		}
+	}
 	.compass a[aria-current='page']::before {
 		transform: translateX(-50%) rotate(45deg) scale(1);
+	}
+
+	@media (hover: hover) {
+		.compass a:hover::before {
+			transform: translateX(-50%) rotate(45deg) scale(1);
+		}
 	}
 </style>

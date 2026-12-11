@@ -87,8 +87,9 @@
 			{/if}
 			{#if !filename}<span
 					class="rounded-sm border border-secondary/40 bg-secondary/10 px-2 font-mono text-sm text-base-content/90"
-					>{language}</span
-				>{/if}
+				>
+					{language}
+				</span>{/if}
 		</div>
 		{#if copyable}
 			<Button
@@ -117,9 +118,9 @@
 				>{@html lines}</code
 			></pre>
 	</div>
-	<span class="sr-only" role="status" aria-live="polite"
-		>{copied ? 'Code copied to clipboard.' : ''}</span
-	>
+	<span class="sr-only" role="status" aria-live="polite">
+		{copied ? 'Code copied to clipboard.' : ''}
+	</span>
 </div>
 
 <style>

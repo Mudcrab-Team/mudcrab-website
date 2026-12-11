@@ -31,7 +31,7 @@ export const handleError: HandleServerError = ({ error, status }) => {
 	const summary = error instanceof Error ? error.message : String(error);
 	console.error(`[error:${id}] status=${status} ${summary}`);
 	return {
-		message: 'Something went wrong on our side.',
+		message: 'Unable to load this page. Try again in a moment.',
 		id
 	};
 };

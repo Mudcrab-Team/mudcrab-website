@@ -1,12 +1,15 @@
 import type { RequestHandler } from './$types';
 import { resolveSiteOrigin } from '$lib/site';
 import { buildAtomFeed, type AtomEntry } from '$lib/server/feeds';
-import { loadReleasesData } from '$lib/server/releases';
+import { loadReleasesData, type ReleasesData } from '$lib/server/releases';
+import { prerendered } from '$lib/server/prerendered';
 import { describeTitle } from '$lib/plain';
 
 export const GET: RequestHandler = async ({ fetch, platform, url }) => {
 	const origin = resolveSiteOrigin(url.origin, platform?.env?.PUBLIC_SITE_URL);
-	const data = await loadReleasesData(fetch, platform);
+	const data = await prerendered<ReleasesData>(platform, url, '/releases/data.json', () =>
+		loadReleasesData(fetch, platform)
+	);
 
 	const releaseEntries: AtomEntry[] = (data.releases ?? []).map((r) => ({
 		id: r.html_url || `${origin}/releases#${r.tag_name}`,
@@ -31,11 +34,6 @@ export const GET: RequestHandler = async ({ fetch, platform, url }) => {
 	const xml = buildAtomFeed(origin, entries, data.latestTimestamp);
 
 	return new Response(xml, {
-		headers: {
-			'Content-Type': 'application/atom+xml; charset=utf-8',
-			'Cache-Control': data.live
-				? 'public, max-age=60, s-maxage=900'
-				: 'public, max-age=60, s-maxage=300'
-		}
+		headers: { 'Content-Type': 'application/atom+xml; charset=utf-8' }
 	});
 };

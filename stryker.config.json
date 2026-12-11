@@ -5,12 +5,7 @@
 	"vitest": {
 		"configFile": "vitest.config.ts"
 	},
-	"mutate": [
-		"src/lib/search/search.ts",
-		"src/lib/sw/strategy.ts",
-		"src/lib/server/feedback.ts",
-		"src/lib/seo.ts"
-	],
+	"mutate": ["src/lib/search/search.ts", "src/lib/server/feedback.ts", "src/lib/seo.ts"],
 	"concurrency": 2,
 	"timeoutMS": 20000,
 	"coverageAnalysis": "perTest",

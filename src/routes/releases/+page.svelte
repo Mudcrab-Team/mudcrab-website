@@ -2,7 +2,7 @@
 	import Download from '@lucide/svelte/icons/download';
 	import ExternalLink from '@lucide/svelte/icons/external-link';
 	import { headlines, journal, weekOf } from '$lib/journal';
-	import { reveal } from '$lib/motion';
+	import { plural } from '$lib/plural';
 	import { areaOrder, describeTitle, kindLabel, type ChangeKind } from '$lib/plain';
 	import { DISCORD_URL, GITHUB_URL } from '$lib/site';
 	import type { PageData } from './$types';
@@ -24,8 +24,8 @@
 	const latestRelease = $derived(data.releases?.[0]);
 	const olderReleases = $derived(data.releases?.slice(1, 6) ?? []);
 
-	const badgeTone: Record<ChangeKind, 'warning' | 'accent' | 'success' | 'neutral'> = {
-		new: 'warning',
+	const badgeTone: Record<ChangeKind, 'primary' | 'accent' | 'success' | 'neutral'> = {
+		new: 'primary',
 		fix: 'accent',
 		faster: 'success',
 		idea: 'neutral',
@@ -76,7 +76,7 @@
 	const areaName = (area: string) => (area === 'Other' ? 'General' : area);
 	const filterCount = (f: string) =>
 		f === 'All' ? changes.length : changes.filter((c) => c.area === f).length;
-	const count = (n: number) => `${n} ${n === 1 ? 'change' : 'changes'}`;
+	const count = (n: number) => `${n} ${plural(n, 'change', 'changes')}`;
 
 	const weeks = $derived.by(() => {
 		const activeFilter = totalWeeks > 1 ? filter : 'All';
@@ -200,7 +200,7 @@
 							</h3>
 							<span class="text-caption text-base-content/85">
 								{shown.length}
-								{shown.length === 1 ? 'highlight' : 'highlights'} from {count(group.items.length)}
+								{plural(shown.length, 'highlight', 'highlights')} from {count(group.items.length)}
 							</span>
 						</div>
 						<ul class="m-0 list-none space-y-4 p-0">
@@ -368,8 +368,11 @@
 					bind:value={filter}
 					items={filters.map((f) => ({ value: f, label: `${areaName(f)} ${filterCount(f)}` }))}
 				>
-					{#snippet contentSnippet()}
-						{@render journalWeeks()}
+					{#snippet contentSnippet(item)}
+						<!-- every panel shows the same filtered journal, so render it for the active tab only -->
+						{#if item.value === filter}
+							{@render journalWeeks()}
+						{/if}
 					{/snippet}
 				</Tabs>
 			{:else}

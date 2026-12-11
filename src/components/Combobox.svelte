@@ -18,7 +18,7 @@
 		items,
 		value = $bindable<string | string[] | undefined>(undefined),
 		multiple = false,
-		placeholder = 'Search options...',
+		placeholder = 'Search options…',
 		description,
 		error,
 		disabled = false,
@@ -117,9 +117,9 @@
 	class:error-state={error}
 	class:has-selection={multiple && Boolean(selectedLabels)}
 >
-	<label for={id}
-		>{label}{#if required}<span class="required" aria-hidden="true">*</span>{/if}</label
-	>
+	<label for={id}>
+		{label}{#if required}<span class="required" aria-hidden="true">*</span>{/if}
+	</label>
 	{#if isMobile}
 		<button
 			{id}
@@ -270,7 +270,7 @@
 		height: 3rem;
 		min-height: 3rem;
 		padding: 0.65rem 2.55rem 0.65rem 2.25rem;
-		border: 1px solid var(--color-border-strong);
+		border: 1px solid var(--color-border-control);
 		border-radius: var(--radius-sm);
 		outline: none;
 		background: var(--color-surface);
@@ -300,8 +300,10 @@
 		text-overflow: ellipsis;
 		transform: translateY(-50%);
 	}
-	:global(.combobox-input:hover:not(:disabled)) {
-		border-color: var(--color-accent-muted);
+	@media (hover: hover) {
+		:global(.combobox-input:hover:not(:disabled)) {
+			border-color: var(--color-secondary-muted);
+		}
 	}
 	:global(.combobox-input:focus) {
 		border-color: var(--color-border-focus);
@@ -335,7 +337,7 @@
 		cursor: pointer;
 	}
 	:global(.combobox-trigger:focus-visible) {
-		color: var(--color-accent-strong);
+		color: var(--color-interactive);
 	}
 	:global(.combobox-trigger:disabled) {
 		cursor: not-allowed;
@@ -377,7 +379,7 @@
 		opacity: 0.45;
 	}
 	:global(.combobox-indicator) {
-		color: var(--color-accent-strong);
+		color: var(--color-interactive);
 	}
 	.empty,
 	.field > p {
@@ -405,7 +407,7 @@
 		min-height: 3rem;
 		gap: 0.65rem;
 		padding: 0.65rem 0.75rem;
-		border: 1px solid var(--color-border-strong);
+		border: 1px solid var(--color-border-control);
 		border-radius: var(--radius-sm);
 		outline: none;
 		background: var(--color-surface);
@@ -419,8 +421,10 @@
 		justify-self: end;
 		color: var(--color-text-subtle);
 	}
-	.mobile-combobox-trigger:hover:not(:disabled) {
-		border-color: var(--color-accent-muted);
+	@media (hover: hover) {
+		.mobile-combobox-trigger:hover:not(:disabled) {
+			border-color: var(--color-secondary-muted);
+		}
 	}
 	.mobile-combobox-trigger:focus-visible,
 	:global(.mobile-combobox-close:focus-visible),
@@ -484,9 +488,11 @@
 		color: var(--color-text-subtle);
 		cursor: pointer;
 	}
-	:global(.mobile-combobox-close:hover) {
-		background: var(--color-surface-hover);
-		color: var(--color-text);
+	@media (hover: hover) {
+		:global(.mobile-combobox-close:hover) {
+			background: var(--color-surface-hover);
+			color: var(--color-text);
+		}
 	}
 	.mobile-combobox-body {
 		display: grid;
@@ -541,13 +547,19 @@
 		text-align: left;
 		cursor: pointer;
 	}
-	.mobile-combobox-item:hover:not(:disabled),
 	.mobile-combobox-item.selected {
 		background: var(--color-surface-hover);
 		color: var(--color-text);
 	}
+
+	@media (hover: hover) {
+		.mobile-combobox-item:hover:not(:disabled) {
+			background: var(--color-surface-hover);
+			color: var(--color-text);
+		}
+	}
 	.mobile-combobox-item.selected :global(svg) {
-		color: var(--color-accent-strong);
+		color: var(--color-interactive);
 	}
 	.mobile-combobox-item:disabled {
 		cursor: not-allowed;

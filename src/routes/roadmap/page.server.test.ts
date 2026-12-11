@@ -1,5 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+vi.mock('$app/environment', () => ({ building: false }));
+vi.mock('$env/dynamic/private', () => ({ env: {} }));
+vi.mock('$env/dynamic/public', () => ({ env: {} }));
+
 const sampleHtml = `<!doctype html><html><body>
 <script type="application/json" id="memex-columns-data">${JSON.stringify([
 	{
@@ -61,38 +65,29 @@ describe('roadmap +page.server load', () => {
 		const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => {
 			return new Response(sampleHtml, { status: 200 });
 		});
-		const setHeaders = vi.fn();
 		const { load } = await import('./+page.server');
 		const data = (await load({
-			fetch: fetchMock as unknown as typeof globalThis.fetch,
-			setHeaders
+			fetch: fetchMock as unknown as typeof globalThis.fetch
 		} as unknown as Parameters<typeof load>[0])) as {
 			columns: { id: string; cards: { number: number; title: string }[]; total: number | null }[];
-			savedAt: string | null;
 			error?: string;
 		};
 
 		expect(data.error).toBeUndefined();
-		expect(data.savedAt).toBeNull();
 		expect(data.columns).toHaveLength(5);
 		const todo = data.columns.find((c) => c.id === 'todo');
 		expect(todo?.total).toBe(12);
 		expect(todo?.cards).toHaveLength(1);
 		expect(todo?.cards[0]).toMatchObject({ number: 901, title: 'Draw distant trees' });
-		expect(setHeaders).toHaveBeenCalledWith({
-			'cache-control': 'public, max-age=60, s-maxage=300'
-		});
 	});
 
 	it('returns empty columns with error on GitHub 403', async () => {
 		const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => {
 			return new Response('Forbidden', { status: 403 });
 		});
-		const setHeaders = vi.fn();
 		const { load } = await import('./+page.server');
 		const data = (await load({
-			fetch: fetchMock as unknown as typeof globalThis.fetch,
-			setHeaders
+			fetch: fetchMock as unknown as typeof globalThis.fetch
 		} as unknown as Parameters<typeof load>[0])) as {
 			columns: { cards: unknown[] }[];
 			error?: string;
@@ -101,7 +96,6 @@ describe('roadmap +page.server load', () => {
 		expect(data.columns).toHaveLength(5);
 		expect(data.columns.every((c) => c.cards.length === 0)).toBe(true);
 		expect(data.error).toBeTruthy();
-		expect(setHeaders).toHaveBeenCalledWith({ 'cache-control': 'no-store' });
 	});
 
 	it('degrades gracefully when GitHub HTML is missing payload or has malformed JSON', async () => {
@@ -112,11 +106,9 @@ describe('roadmap +page.server load', () => {
 					{ status: 200 }
 				)
 		);
-		const setHeaders = vi.fn();
 		const { load } = await import('./+page.server');
 		const data = (await load({
-			fetch: fetchMock as unknown as typeof globalThis.fetch,
-			setHeaders
+			fetch: fetchMock as unknown as typeof globalThis.fetch
 		} as unknown as Parameters<typeof load>[0])) as {
 			columns: { cards: unknown[] }[];
 			error?: string;
@@ -124,7 +116,6 @@ describe('roadmap +page.server load', () => {
 
 		expect(data.columns).toHaveLength(5);
 		expect(data.error).toBeTruthy();
-		expect(setHeaders).toHaveBeenCalledWith({ 'cache-control': 'no-store' });
 	});
 
 	it('sends Authorization Bearer only when GITHUB_TOKEN is present and never logs it', async () => {
@@ -133,12 +124,10 @@ describe('roadmap +page.server load', () => {
 			return new Response('Forbidden', { status: 403 });
 		});
 		const errorSpy = vi.spyOn(console, 'error');
-		const setHeaders = vi.fn();
 		const { load } = await import('./+page.server');
 
 		await load({
 			fetch: fetchMock as unknown as typeof globalThis.fetch,
-			setHeaders,
 			platform: { env: { GITHUB_TOKEN: secret } }
 		} as unknown as Parameters<typeof load>[0]);
 
@@ -153,47 +142,14 @@ describe('roadmap +page.server load', () => {
 		const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => {
 			return new Response(sampleHtml, { status: 200 });
 		});
-		const setHeaders = vi.fn();
 		const { load } = await import('./+page.server');
 
 		await load({
 			fetch: fetchMock as unknown as typeof globalThis.fetch,
-			setHeaders,
 			platform: { env: {} }
 		} as unknown as Parameters<typeof load>[0]);
 
 		const callInit = fetchMock.mock.calls[0]?.[1] as RequestInit | undefined;
 		expect((callInit?.headers as Record<string, string>)?.Authorization).toBeUndefined();
-	});
-
-	it('serves stale board data with cache-control no-store on GitHub 403 after TTL', async () => {
-		vi.useFakeTimers();
-		vi.setSystemTime(new Date('2026-12-01T00:00:00Z'));
-
-		const fetchMock = vi
-			.fn()
-			.mockResolvedValueOnce(new Response(sampleHtml, { status: 200 }))
-			.mockResolvedValue(new Response('Forbidden', { status: 403 }));
-
-		const setHeaders = vi.fn();
-		const { load } = await import('./+page.server');
-		await load({
-			fetch: fetchMock as unknown as typeof globalThis.fetch,
-			setHeaders
-		} as unknown as Parameters<typeof load>[0]);
-
-		vi.advanceTimersByTime(11 * 60_000);
-		const staleData = (await load({
-			fetch: fetchMock as unknown as typeof globalThis.fetch,
-			setHeaders
-		} as unknown as Parameters<typeof load>[0])) as {
-			columns: { id: string; cards: unknown[] }[];
-			savedAt: string | null;
-		};
-
-		expect(staleData.columns.find((c) => c.id === 'todo')?.cards).toHaveLength(1);
-		expect(staleData.savedAt).toBeTruthy();
-		expect(setHeaders).toHaveBeenLastCalledWith({ 'cache-control': 'no-store' });
-		vi.useRealTimers();
 	});
 });

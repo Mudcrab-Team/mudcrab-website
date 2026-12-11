@@ -31,7 +31,7 @@
 <section
 	{id}
 	aria-labelledby={headingId}
-	class={['section-y scroll-mt-36', wrap && 'wrap', className]}
+	class={['section-y scroll-mt-4', wrap && 'wrap', className]}
 >
 	<SectionHeader {eyebrow} title={heading} id={headingId} description={lead} {align} {action} />
 	{@render children()}

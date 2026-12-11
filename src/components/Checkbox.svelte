@@ -69,7 +69,7 @@
 		height: 1.25rem;
 		margin-top: 0.05rem;
 		padding: 0;
-		border: 1px solid var(--color-border-strong);
+		border: 1px solid var(--color-border-control);
 		border-radius: var(--radius-sm);
 		outline: none;
 		background: var(--color-surface);
@@ -80,8 +80,10 @@
 			border-color var(--duration-normal) var(--ease-standard),
 			transform var(--duration-fast) var(--ease-standard);
 	}
-	:global(.checkbox:hover:not(:disabled)) {
-		border-color: var(--color-accent);
+	@media (hover: hover) {
+		:global(.checkbox:hover:not(:disabled)) {
+			border-color: var(--color-accent);
+		}
 	}
 	:global(.checkbox:focus-visible) {
 		border-color: var(--color-border-focus);
@@ -93,7 +95,7 @@
 		background: var(--color-accent);
 	}
 	:global(.checkbox:active:not(:disabled)) {
-		transform: scale(0.94);
+		transform: scale(0.96);
 	}
 	:global(.checkbox:disabled) {
 		cursor: not-allowed;
