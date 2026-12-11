@@ -9,7 +9,7 @@ test.describe('/feedback page', () => {
 	test('loads with privacy note, footer link, and no header nav entry', async ({ page }) => {
 		const res = await page.goto('/feedback', { waitUntil: 'domcontentloaded' });
 		expect(res?.status()).toBe(200);
-		await expect(page.locator('.privacy-note')).toContainText(/never store your\s+raw IP/i);
+		await expect(page.locator('.privacy-note')).toContainText(/never\s+store\s+your\s+raw\s+IP/i);
 
 		// Must not appear in header nav, must appear in footer
 		await expect(page.locator('header nav a[href="/feedback"]')).toHaveCount(0);
