@@ -2,6 +2,11 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('$env/dynamic/public', () => ({ env: {} }));
 
+const setAttribute = vi.fn();
+const tracedPlatform = {
+	ctx: { tracing: { getActiveSpan: () => ({ setAttribute }) } }
+};
+
 import { handle, handleError } from './hooks.server';
 import { CF_CONNECT_ORIGIN, CF_SCRIPT_ORIGIN } from '$lib/analytics';
 import { TURNSTILE_ORIGIN } from '$lib/turnstile';
@@ -12,6 +17,27 @@ function makeEvent(envOverrides: Record<string, string> = {}, pathname = '/') {
 		platform: Object.keys(envOverrides).length ? { env: envOverrides } : undefined
 	} as Parameters<typeof handle>[0]['event'];
 }
+
+describe('hooks.server handle tracing', () => {
+	it('tags the active span with the matched route id', async () => {
+		const event = {
+			...makeEvent(),
+			platform: tracedPlatform,
+			route: { id: '/roadmap' }
+		} as unknown as Parameters<typeof handle>[0]['event'];
+		await handle({ event, resolve: async () => new Response('ok') });
+		expect(setAttribute).toHaveBeenCalledWith('http.route', '/roadmap');
+	});
+
+	it('falls back when no route matched', async () => {
+		const event = {
+			...makeEvent(),
+			platform: tracedPlatform
+		} as unknown as Parameters<typeof handle>[0]['event'];
+		await handle({ event, resolve: async () => new Response('ok') });
+		expect(setAttribute).toHaveBeenLastCalledWith('http.route', 'unmatched');
+	});
+});
 
 describe('hooks.server handle CSP integration', () => {
 	it('keeps CSP strict when PUBLIC_CF_ANALYTICS_TOKEN is unset', async () => {

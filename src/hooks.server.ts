@@ -5,6 +5,9 @@ import { applyTurnstileCsp } from '$lib/turnstile';
 import { buildSecurityHeaders } from '$lib/server/headers';
 
 export const handle: Handle = async ({ event, resolve }) => {
+	event.platform?.ctx?.tracing
+		?.getActiveSpan()
+		?.setAttribute('http.route', event.route?.id ?? 'unmatched');
 	const response = await resolve(event);
 	const analyticsToken =
 		event.platform?.env?.PUBLIC_CF_ANALYTICS_TOKEN ?? env.PUBLIC_CF_ANALYTICS_TOKEN;
