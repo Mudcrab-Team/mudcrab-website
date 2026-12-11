@@ -1,6 +1,6 @@
 import type { RequestHandler } from './$types';
-import { resolveSiteOrigin } from '$lib/site';
-import { buildRobotsTxt } from '$lib/server/feeds';
+import { resolveSiteOrigin } from '#lib/site.ts';
+import { buildRobotsTxt } from '#lib/server/feeds.ts';
 
 export const GET: RequestHandler = ({ url, platform }) => {
 	const origin = resolveSiteOrigin(url.origin, platform?.env?.PUBLIC_SITE_URL);

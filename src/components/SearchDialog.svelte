@@ -5,9 +5,9 @@
 	import { tick } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { plural } from '$lib/plural';
-	import { SUGGESTED_ENTRY_IDS, searchEntries, type SearchEntry } from '$lib/search/entries';
-	import { search, type HighlightRange, type SearchResult } from '$lib/search/search';
+	import { plural } from '#lib/plural.ts';
+	import { SUGGESTED_ENTRY_IDS, searchEntries, type SearchEntry } from '#lib/search/entries.ts';
+	import { search, type HighlightRange, type SearchResult } from '#lib/search/search.ts';
 	import Badge from './Badge.svelte';
 	import Button from './Button.svelte';
 

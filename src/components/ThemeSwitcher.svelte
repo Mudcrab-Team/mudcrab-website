@@ -8,7 +8,7 @@
 	import Sun from '@lucide/svelte/icons/sun';
 	import { animate } from 'motion';
 	import { onMount } from 'svelte';
-	import { prefersReducedMotion, SPRING_TACTILE } from '$lib/motion';
+	import { prefersReducedMotion, SPRING_TACTILE } from '#lib/motion.ts';
 	import Button from './Button.svelte';
 
 	const storageKey = 'mudcrab-theme';

@@ -1,18 +1,18 @@
-import type { Handle, HandleServerError } from '@sveltejs/kit';
-import { env } from '$env/dynamic/public';
-import { applyAnalyticsCsp } from '$lib/analytics';
-import { applyTurnstileCsp } from '$lib/turnstile';
-import { buildSecurityHeaders } from '$lib/server/headers';
+import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
+import { PUBLIC_CF_ANALYTICS_TOKEN, PUBLIC_TURNSTILE_SITEKEY } from '$app/env/public';
+import { applyAnalyticsCsp } from '#lib/analytics.ts';
+import { applyTurnstileCsp } from '#lib/turnstile.ts';
+import { buildSecurityHeaders } from '#lib/server/headers.ts';
 
 export const handle: Handle = async ({ event, resolve }) => {
-	event.platform?.ctx?.tracing
-		?.getActiveSpan()
-		?.setAttribute('http.route', event.route?.id ?? 'unmatched');
+	// adapter-cloudflare's ambient ctx type predates Tracing.getActiveSpan; the runtime has it.
+	const tracing = event.platform?.ctx?.tracing as Tracing | undefined;
+	tracing?.getActiveSpan()?.setAttribute('http.route', event.route?.id ?? 'unmatched');
 	const response = await resolve(event);
 	const analyticsToken =
-		event.platform?.env?.PUBLIC_CF_ANALYTICS_TOKEN ?? env.PUBLIC_CF_ANALYTICS_TOKEN;
+		event.platform?.env?.PUBLIC_CF_ANALYTICS_TOKEN ?? PUBLIC_CF_ANALYTICS_TOKEN;
 	const turnstileSiteKey =
-		event.platform?.env?.PUBLIC_TURNSTILE_SITEKEY ?? env.PUBLIC_TURNSTILE_SITEKEY;
+		event.platform?.env?.PUBLIC_TURNSTILE_SITEKEY ?? PUBLIC_TURNSTILE_SITEKEY;
 	const isFeedbackRoute =
 		event.url?.pathname === '/feedback' || Boolean(event.url?.pathname?.startsWith('/feedback/'));
 	const existingCsp = response.headers.get('Content-Security-Policy');
@@ -29,10 +29,13 @@ export const handle: Handle = async ({ event, resolve }) => {
 	return response;
 };
 
-export const handleError: HandleServerError = ({ error, status }) => {
+export const handleError: HandleServerError = ({ kind, error }) => {
 	const id = crypto.randomUUID();
-	const summary = error instanceof Error ? error.message : String(error);
-	console.error(`[error:${id}] status=${status} ${summary}`);
+	const summary =
+		error instanceof Error || (typeof error === 'object' && error !== null && 'message' in error)
+			? String(error.message)
+			: String(error);
+	console.error(`[error:${id}] kind=${kind} ${summary}`);
 	return {
 		message: 'Unable to load this page. Try again in a moment.',
 		id

@@ -1,6 +1,6 @@
 import type { RequestHandler } from './$types';
-import { resolveSiteOrigin } from '$lib/site';
-import { buildSitemapXml } from '$lib/server/feeds';
+import { resolveSiteOrigin } from '#lib/site.ts';
+import { buildSitemapXml } from '#lib/server/feeds.ts';
 
 const PUBLIC_ROUTES = ['/', '/play', '/modding', '/releases', '/roadmap', '/feedback'] as const;
 

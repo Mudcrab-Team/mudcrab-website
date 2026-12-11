@@ -1,8 +1,8 @@
-import { json, type RequestHandler } from '@sveltejs/kit';
+import type { RequestHandler } from '@sveltejs/kit';
 
 export const GET: RequestHandler = ({ platform }) => {
 	const commit = platform?.env?.PUBLIC_COMMIT || 'dev';
-	return json(
+	return Response.json(
 		{
 			status: 'ok',
 			time: new Date().toISOString(),

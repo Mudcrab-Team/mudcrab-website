@@ -8,8 +8,14 @@
 	import Layers from '@lucide/svelte/icons/layers';
 	import Play from '@lucide/svelte/icons/play';
 	import { resolve } from '$app/paths';
-	import { reveal, staggerReveal } from '$lib/motion';
-	import { CONTRIBUTING_URL, DISCORD_URL, GITHUB_URL, INSTAGRAM_URL, YOUTUBE_URL } from '$lib/site';
+	import { reveal, staggerReveal } from '#lib/motion.ts';
+	import {
+		CONTRIBUTING_URL,
+		DISCORD_URL,
+		GITHUB_URL,
+		INSTAGRAM_URL,
+		YOUTUBE_URL
+	} from '#lib/site.ts';
 	import Badge from '../components/Badge.svelte';
 	import Button from '../components/Button.svelte';
 	import Card from '../components/Card.svelte';
@@ -170,7 +176,7 @@
 		lead="Mudcrab is early: quests, combat and saving do not work yet."
 	>
 		{#snippet action()}
-			<Link href={resolve('/roadmap')} arrow>See what comes next</Link>
+			<Link href={resolve('roadmap')} arrow>See what comes next</Link>
 		{/snippet}
 		<div use:staggerReveal={{ y: 14 }}>
 			<FeatureList columns={2}>
@@ -215,7 +221,7 @@
 			lead="Gold waystones are built and in testing; the rest are planned."
 		>
 			{#snippet action()}
-				<Link href={resolve('/roadmap')} arrow>Full roadmap</Link>
+				<Link href={resolve('roadmap')} arrow>Full roadmap</Link>
 			{/snippet}
 			<ol
 				class="m-0 grid list-none gap-6 p-0 sm:grid-cols-5 sm:gap-4 lg:gap-8"
@@ -228,7 +234,7 @@
 						style="--i: {i}"
 					>
 						<a
-							href={`${resolve('/roadmap')}?phase=${i + 1}#phases`}
+							href={`${resolve('roadmap')}?phase=${i + 1}#phases`}
 							class="group flex min-h-12 items-start gap-6 pb-4 no-underline sm:flex-col sm:gap-0 sm:pr-2 sm:pb-0"
 						>
 							<span
@@ -315,8 +321,9 @@
 							</span>
 						</Link>
 					</li>
+
 					<li class="flex min-h-14 items-center border-b border-secondary/40 py-2">
-						<Link href={resolve('/feedback')} arrow>Report mod compatibility or bugs</Link>
+						<Link href={resolve('feedback')} arrow>Report mod compatibility or bugs</Link>
 					</li>
 				</ul>
 				<div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { imageDimensions } from '$lib/images';
-	import { tactile, torchGlow } from '$lib/motion';
+	import { imageDimensions } from '#lib/images.ts';
+	import { tactile, torchGlow } from '#lib/motion.ts';
 
 	type Variant = 'default' | 'feature' | 'media' | 'interactive';
 

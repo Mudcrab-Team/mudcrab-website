@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('$env/dynamic/public', () => ({ env: {} }));
+vi.mock('$app/env/public', () => ({
+	PUBLIC_CF_ANALYTICS_TOKEN: undefined,
+	PUBLIC_TURNSTILE_SITEKEY: undefined
+}));
 
 const setAttribute = vi.fn();
 const tracedPlatform = {
@@ -8,8 +11,8 @@ const tracedPlatform = {
 };
 
 import { handle, handleError } from './hooks.server';
-import { CF_CONNECT_ORIGIN, CF_SCRIPT_ORIGIN } from '$lib/analytics';
-import { TURNSTILE_ORIGIN } from '$lib/turnstile';
+import { CF_CONNECT_ORIGIN, CF_SCRIPT_ORIGIN } from '#lib/analytics.ts';
+import { TURNSTILE_ORIGIN } from '#lib/turnstile.ts';
 
 function makeEvent(envOverrides: Record<string, string> = {}, pathname = '/') {
 	return {
@@ -100,23 +103,24 @@ describe('hooks.server handle CSP integration', () => {
 	it('handleError logs error summary and returns safe message with UUID', () => {
 		const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 		const out1 = handleError({
+			kind: 'unknown',
 			error: new Error('boom'),
-			event: makeEvent(),
-			status: 500,
-			message: 'Internal Error'
+			event: makeEvent()
 		}) as { message: string; id: string };
 		expect(out1.message).toBe('Unable to load this page. Try again in a moment.');
 		expect(out1.id).toMatch(/^[0-9a-f-]{36}$/);
-		expect(errSpy).toHaveBeenCalledWith(expect.stringContaining('status=500 boom'));
+		expect(errSpy).toHaveBeenCalledWith(expect.stringContaining('kind=unknown boom'));
 
 		const out2 = handleError({
-			error: 'plain string error',
-			event: makeEvent(),
-			status: 404,
-			message: 'Not Found'
+			kind: 'framework',
+			error: { status: 404, message: 'Not Found' },
+			event: makeEvent()
 		}) as { message: string; id: string };
 		expect(out2.id).toMatch(/^[0-9a-f-]{36}$/);
-		expect(errSpy).toHaveBeenCalledWith(expect.stringContaining('status=404 plain string error'));
+		expect(errSpy).toHaveBeenCalledWith(expect.stringContaining('kind=framework Not Found'));
+
+		handleError({ kind: 'unknown', error: 'plain string', event: makeEvent() });
+		expect(errSpy).toHaveBeenCalledWith(expect.stringContaining('kind=unknown plain string'));
 		errSpy.mockRestore();
 	});
 });

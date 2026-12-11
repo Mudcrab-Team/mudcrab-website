@@ -1,5 +1,5 @@
 import type { LayoutServerLoad } from './$types';
-import { resolveSiteOrigin } from '$lib/site';
+import { resolveSiteOrigin } from '#lib/site.ts';
 
 export const load: LayoutServerLoad = ({ url, platform }) => {
 	return {

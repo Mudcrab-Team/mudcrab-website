@@ -2,7 +2,7 @@
 	import X from '@lucide/svelte/icons/x';
 	import { Dialog } from 'bits-ui';
 	import type { Snippet } from 'svelte';
-	import { panelEnter } from '$lib/motion';
+	import { panelEnter } from '#lib/motion.ts';
 
 	let {
 		open = $bindable(false),

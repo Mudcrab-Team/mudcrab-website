@@ -2,7 +2,7 @@
 	import { onMount, untrack, type Snippet } from 'svelte';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import { Accordion } from 'bits-ui';
-	import { disclosure } from '$lib/motion';
+	import { disclosure } from '#lib/motion.ts';
 
 	type AccordionItem = {
 		value: string;

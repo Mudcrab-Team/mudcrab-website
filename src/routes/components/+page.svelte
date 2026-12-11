@@ -6,7 +6,7 @@
 	import Info from '@lucide/svelte/icons/info';
 	import Plus from '@lucide/svelte/icons/plus';
 	import X from '@lucide/svelte/icons/x';
-	import { inscribeReveal, reveal, staggerReveal } from '$lib/motion';
+	import { inscribeReveal, reveal, staggerReveal } from '#lib/motion.ts';
 	import Button from '../../components/Button.svelte';
 	import Link from '../../components/Link.svelte';
 	import Badge from '../../components/Badge.svelte';

@@ -1,9 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import snapshot from '$lib/server/changes-snapshot.json';
+import snapshot from '#lib/server/changes-snapshot.json';
 
-vi.mock('$app/environment', () => ({ building: false }));
-vi.mock('$env/dynamic/private', () => ({ env: {} }));
-vi.mock('$env/dynamic/public', () => ({ env: {} }));
+vi.mock('$app/env', () => ({ building: false }));
+vi.mock('$app/env/private', () => ({
+	GITHUB_TOKEN: undefined,
+	TURNSTILE_SECRET: undefined,
+	FEEDBACK_SALT: undefined
+}));
+vi.mock('$app/env/public', () => ({
+	PUBLIC_CF_ANALYTICS_TOKEN: undefined,
+	PUBLIC_TURNSTILE_SITEKEY: undefined
+}));
 
 describe('releases +page.server load', () => {
 	beforeEach(() => {

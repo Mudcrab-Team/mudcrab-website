@@ -8,8 +8,8 @@
 		MOD_NAME_MAX,
 		MOD_VERSION_MAX,
 		type FeedbackErrors
-	} from '$lib/feedback-limits';
-	import { TURNSTILE_SCRIPT_SRC } from '$lib/turnstile';
+	} from '#lib/feedback-limits.ts';
+	import { TURNSTILE_SCRIPT_SRC } from '#lib/turnstile.ts';
 	import Alert from '../../components/Alert.svelte';
 	import Button from '../../components/Button.svelte';
 	import PageHero from '../../components/PageHero.svelte';

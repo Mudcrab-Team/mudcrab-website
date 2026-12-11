@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { diamondRule } from '$lib/motion';
+	import { diamondRule } from '#lib/motion.ts';
 
 	let {
 		ornament = false,

@@ -1,6 +1,6 @@
-import { building } from '$app/environment';
-import { env } from '$env/dynamic/private';
-import snapshot from '$lib/server/changes-snapshot.json';
+import { building } from '$app/env';
+import { GITHUB_TOKEN } from '$app/env/private';
+import snapshot from '#lib/server/changes-snapshot.json';
 
 export interface ReleaseAsset {
 	name: string;
@@ -39,13 +39,24 @@ async function github<T>(fetch: typeof globalThis.fetch, path: string, token?: s
 /** Recently merged features, fixes and speed-ups. */
 async function loadChanges(fetch: typeof globalThis.fetch, token?: string): Promise<Change[]> {
 	const pulls = await github<
-		{ number: number; title: string; html_url: string; merged_at: string | null }[]
+		{
+			number: number;
+			title: string;
+			html_url: string;
+			merged_at: string | null;
+		}[]
 	>(fetch, '/pulls?state=closed&base=main&sort=updated&direction=desc&per_page=100', token);
+
 	return pulls
 		.filter((p) => p.merged_at && /^(feat|fix|perf)\b/i.test(p.title))
 		.sort((a, b) => Date.parse(b.merged_at!) - Date.parse(a.merged_at!))
 		.slice(0, 60)
-		.map((p) => ({ number: p.number, title: p.title, url: p.html_url, mergedAt: p.merged_at! }));
+		.map((p) => ({
+			number: p.number,
+			title: p.title,
+			url: p.html_url,
+			mergedAt: p.merged_at!
+		}));
 }
 
 /**
@@ -54,7 +65,7 @@ async function loadChanges(fetch: typeof globalThis.fetch, token?: string): Prom
  * good deploy; outside the build (dev) a failed feed degrades to the committed snapshot.
  */
 export async function loadReleasesData(fetch: typeof globalThis.fetch, platform?: App.Platform) {
-	const token = platform?.env?.GITHUB_TOKEN ?? env.GITHUB_TOKEN;
+	const token = platform?.env?.GITHUB_TOKEN ?? GITHUB_TOKEN;
 	const [changesResult, releasesResult] = await Promise.allSettled([
 		loadChanges(fetch, token),
 		github<Release[]>(fetch, '/releases', token)

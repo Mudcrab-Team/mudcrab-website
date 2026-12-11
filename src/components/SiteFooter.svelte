@@ -9,7 +9,7 @@
 		LEGAL_URL,
 		ROADMAP_DOCS_URL,
 		YOUTUBE_URL
-	} from '$lib/site';
+	} from '#lib/site.ts';
 	import BrandMark from './BrandMark.svelte';
 	import MotionToggle from './MotionToggle.svelte';
 

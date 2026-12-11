@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { buildResponsiveSrcset, imageDimensions } from '$lib/images';
-	import { parallax } from '$lib/motion';
+	import { buildResponsiveSrcset, imageDimensions } from '#lib/images.ts';
+	import { parallax } from '#lib/motion.ts';
 	import { page } from '$app/state';
 	import Discovered from './Discovered.svelte';
 	import MastFx from './MastFx.svelte';

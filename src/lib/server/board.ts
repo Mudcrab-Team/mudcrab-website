@@ -1,5 +1,5 @@
-import { building } from '$app/environment';
-import { env } from '$env/dynamic/private';
+import { building } from '$app/env';
+import { GITHUB_TOKEN } from '$app/env/private';
 
 export type KanbanCard = {
 	id: number;
@@ -151,7 +151,7 @@ export type BoardData = Awaited<ReturnType<typeof loadBoardData>>;
 
 /** GitHub is contacted at build time only; a failed build keeps the previous deploy. */
 export async function loadBoardData(fetch: typeof globalThis.fetch, platform?: App.Platform) {
-	const token = platform?.env?.GITHUB_TOKEN ?? env.GITHUB_TOKEN;
+	const token = platform?.env?.GITHUB_TOKEN ?? GITHUB_TOKEN;
 	try {
 		return { columns: await loadBoard(fetch, token), projectUrl: PROJECT_URL, error: undefined };
 	} catch (err) {

@@ -1,21 +1,21 @@
 import { fail } from '@sveltejs/kit';
-import { dev } from '$app/environment';
-import { env as privateEnv } from '$env/dynamic/private';
-import { env as publicEnv } from '$env/dynamic/public';
+import { dev } from '$app/env';
+import { TURNSTILE_SECRET, FEEDBACK_SALT } from '$app/env/private';
+import { PUBLIC_TURNSTILE_SITEKEY } from '$app/env/public';
 import {
 	hashIp,
 	validateFeedback,
 	type CleanFeedback,
 	type FeedbackErrors
-} from '$lib/server/feedback';
+} from '#lib/server/feedback.ts';
 import {
 	checkRateLimit,
 	D1FeedbackStore,
 	devMemoryStore,
 	IP_HASH_RETENTION_MS,
 	type FeedbackStore
-} from '$lib/server/store';
-import { verifyTurnstile } from '$lib/server/turnstile';
+} from '#lib/server/store.ts';
+import { verifyTurnstile } from '#lib/server/turnstile.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export interface FeedbackFormValues {
@@ -35,9 +35,8 @@ export interface FeedbackActionResult {
 
 export const load: PageServerLoad = ({ platform }) => {
 	const siteKey =
-		platform?.env?.PUBLIC_TURNSTILE_SITEKEY?.trim() ||
-		publicEnv.PUBLIC_TURNSTILE_SITEKEY?.trim() ||
-		null;
+		platform?.env?.PUBLIC_TURNSTILE_SITEKEY?.trim() || PUBLIC_TURNSTILE_SITEKEY?.trim() || null;
+
 	return { siteKey };
 };
 
@@ -90,7 +89,7 @@ export const actions: Actions = {
 
 		const isLoopback = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
 		const ip = request.headers.get('cf-connecting-ip')?.trim() || getClientAddress();
-		const turnstileSecret = platform?.env?.TURNSTILE_SECRET ?? privateEnv.TURNSTILE_SECRET;
+		const turnstileSecret = platform?.env?.TURNSTILE_SECRET ?? TURNSTILE_SECRET;
 		const turnstile = await verifyTurnstile({
 			token: cfToken,
 			secret: turnstileSecret,
@@ -122,7 +121,7 @@ export const actions: Actions = {
 		}
 
 		const now = new Date();
-		const salt = platform?.env?.FEEDBACK_SALT ?? privateEnv.FEEDBACK_SALT;
+		const salt = platform?.env?.FEEDBACK_SALT ?? FEEDBACK_SALT;
 		const ipHash = await hashIp(ip, salt, now);
 
 		let outcome: { limited: true; retryAfterSeconds: number } | { limited: false };

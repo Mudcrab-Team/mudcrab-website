@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { headingIdFor } from '$lib/primitives';
+	import { headingIdFor } from '#lib/primitives.ts';
 	import SectionHeader from './SectionHeader.svelte';
 
 	let {

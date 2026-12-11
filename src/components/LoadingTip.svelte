@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { rise } from '$lib/motion';
+	import { rise } from '#lib/motion.ts';
 	import Mist from './Mist.svelte';
 
 	let { path }: { path: string } = $props();

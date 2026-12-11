@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { seo } from '$lib/seo';
+	import { seo } from '#lib/seo.ts';
 
 	let {
 		title,

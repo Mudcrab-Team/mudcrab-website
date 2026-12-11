@@ -6,7 +6,7 @@ import {
 	MOD_NAME_MAX,
 	MOD_VERSION_MAX,
 	type FeedbackKind
-} from '$lib/feedback-limits';
+} from '#lib/feedback-limits.ts';
 
 export {
 	CONTACT_MAX,

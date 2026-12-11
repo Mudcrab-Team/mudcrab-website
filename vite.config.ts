@@ -34,5 +34,22 @@ export default defineConfig({
 			}
 		})
 	],
+	// SvelteKit 3 + adapter-cloudflare optimize SSR deps in dev. Late discovery re-optimizes and
+	// reloads the SSR module graph mid-request (500s on first load), so pre-include what we use.
+	environments: {
+		ssr: {
+			optimizeDeps: {
+				include: [
+					'bits-ui',
+					'@ogygia/machine',
+					'devalue',
+					'highlight.js/lib/core',
+					'highlight.js/lib/languages/*'
+				],
+				// Icons are imported one by one (@lucide/svelte/icons/*); they are cheap to leave unbundled.
+				exclude: ['@lucide/svelte']
+			}
+		}
+	},
 	devtools: { apply: 'serve', clientAuth: true }
 });

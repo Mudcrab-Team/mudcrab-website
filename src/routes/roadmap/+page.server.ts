@@ -1,8 +1,8 @@
 import type { PageServerLoad } from './$types';
-import { loadBoardData, type BoardData } from '$lib/server/board';
-import { prerendered } from '$lib/server/prerendered';
+import { loadBoardData, type BoardData } from '#lib/server/board.ts';
+import { prerendered } from '#lib/server/prerendered.ts';
 
-export type { KanbanCard, KanbanColumn } from '$lib/server/board';
+export type { KanbanCard, KanbanColumn } from '#lib/server/board.ts';
 
 export const prerender = false;
 

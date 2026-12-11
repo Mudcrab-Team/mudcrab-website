@@ -1,10 +1,10 @@
 <script lang="ts">
 	import Download from '@lucide/svelte/icons/download';
 	import ExternalLink from '@lucide/svelte/icons/external-link';
-	import { headlines, journal, weekOf } from '$lib/journal';
-	import { plural } from '$lib/plural';
-	import { areaOrder, describeTitle, kindLabel, type ChangeKind } from '$lib/plain';
-	import { DISCORD_URL, GITHUB_URL } from '$lib/site';
+	import { headlines, journal, weekOf } from '#lib/journal.ts';
+	import { plural } from '#lib/plural.ts';
+	import { areaOrder, describeTitle, kindLabel, type ChangeKind } from '#lib/plain.ts';
+	import { DISCORD_URL, GITHUB_URL } from '#lib/site.ts';
 	import type { PageData } from './$types';
 	import Accordion from '../../components/Accordion.svelte';
 	import Alert from '../../components/Alert.svelte';

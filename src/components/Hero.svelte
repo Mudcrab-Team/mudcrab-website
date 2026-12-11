@@ -1,8 +1,8 @@
 <script lang="ts">
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import { resolve } from '$app/paths';
-	import { buildResponsiveSrcset } from '$lib/images';
-	import { EASE } from '$lib/motion';
+	import { buildResponsiveSrcset } from '#lib/images.ts';
+	import { EASE } from '#lib/motion.ts';
 	import Button from './Button.svelte';
 	import Link from './Link.svelte';
 	import Mist from './Mist.svelte';
@@ -62,6 +62,7 @@
 		<div class="w-fit max-w-full [text-shadow:0_2px_22px_rgb(0_0_0/0.9)]">
 			<h1 id="hero-title">
 				<span class="enter text-display block tracking-[0.04em]" style="--delay: 0ms">Mudcrab</span>
+
 				<span
 					class="enter text-h2 mt-4 block max-w-[24ch] leading-tight tracking-[0.06em] text-balance"
 					style="--delay: 60ms"
@@ -80,7 +81,7 @@
 		<div
 			class="mt-4 flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-6 md:mt-8"
 		>
-			<Button href={resolve('/play')} variant="primary" size="lg" class="w-full sm:w-auto">
+			<Button href={resolve('play')} variant="primary" size="lg" class="w-full sm:w-auto">
 				Try Mudcrab
 				{#snippet trailing()}
 					<ArrowRight size={19} aria-hidden="true" />

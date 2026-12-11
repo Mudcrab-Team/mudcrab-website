@@ -1,8 +1,15 @@
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('$app/environment', () => ({ dev: false }));
-vi.mock('$env/dynamic/private', () => ({ env: {} }));
-vi.mock('$env/dynamic/public', () => ({ env: {} }));
+vi.mock('$app/env', () => ({ dev: false }));
+vi.mock('$app/env/private', () => ({
+	GITHUB_TOKEN: undefined,
+	TURNSTILE_SECRET: undefined,
+	FEEDBACK_SALT: undefined
+}));
+vi.mock('$app/env/public', () => ({
+	PUBLIC_CF_ANALYTICS_TOKEN: undefined,
+	PUBLIC_TURNSTILE_SITEKEY: undefined
+}));
 
 import { actions, load } from './+page.server';
 

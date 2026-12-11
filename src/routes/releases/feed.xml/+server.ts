@@ -1,9 +1,9 @@
 import type { RequestHandler } from './$types';
-import { resolveSiteOrigin } from '$lib/site';
-import { buildAtomFeed, type AtomEntry } from '$lib/server/feeds';
-import { loadReleasesData, type ReleasesData } from '$lib/server/releases';
-import { prerendered } from '$lib/server/prerendered';
-import { describeTitle } from '$lib/plain';
+import { resolveSiteOrigin } from '#lib/site.ts';
+import { buildAtomFeed, type AtomEntry } from '#lib/server/feeds.ts';
+import { loadReleasesData, type ReleasesData } from '#lib/server/releases.ts';
+import { prerendered } from '#lib/server/prerendered.ts';
+import { describeTitle } from '#lib/plain.ts';
 
 export const GET: RequestHandler = async ({ fetch, platform, url }) => {
 	const origin = resolveSiteOrigin(url.origin, platform?.env?.PUBLIC_SITE_URL);

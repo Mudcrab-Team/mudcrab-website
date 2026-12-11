@@ -2,14 +2,14 @@
 	// oxlint-disable-next-line import/no-unassigned-import -- global Tailwind/daisyUI stylesheet
 	import './layout.css';
 	import { onMount } from 'svelte';
-	import { env } from '$env/dynamic/public';
+	import { PUBLIC_CF_ANALYTICS_TOKEN } from '$app/env/public';
 	import { page } from '$app/state';
-	import favicon from '$lib/assets/favicon.svg';
-	import { buildCfBeaconAttrs } from '$lib/analytics';
+	import favicon from '#lib/assets/favicon.svg';
+	import { buildCfBeaconAttrs } from '#lib/analytics.ts';
 	import cinzelLatin from '@fontsource/cinzel/files/cinzel-latin-500-normal.woff2?url';
 	import sofiaLatin from '@fontsource-variable/sofia-sans-semi-condensed/files/sofia-sans-semi-condensed-latin-wght-normal.woff2?url';
 	import { onNavigate } from '$app/navigation';
-	import { pageTransition, prefersReducedMotion } from '$lib/motion';
+	import { pageTransition, prefersReducedMotion } from '#lib/motion.ts';
 	import BrandMark from '../components/BrandMark.svelte';
 	import SearchDialog from '../components/SearchDialog.svelte';
 	import SiteHeader from '../components/SiteHeader.svelte';
@@ -42,6 +42,7 @@
 	}
 
 	onNavigate((nav) => {
+		if (nav.shallow && nav.type === 'goto') return;
 		if (!document.startViewTransition || prefersReducedMotion()) return;
 		if (nav.from?.url.pathname === nav.to?.url.pathname) return;
 		return new Promise((resolve) => {
@@ -61,7 +62,7 @@
 	});
 
 	const isHome = $derived(page.url.pathname === '/');
-	const cfBeacon = $derived(buildCfBeaconAttrs(env.PUBLIC_CF_ANALYTICS_TOKEN));
+	const cfBeacon = $derived(buildCfBeaconAttrs(PUBLIC_CF_ANALYTICS_TOKEN));
 </script>
 
 <svelte:head>
@@ -69,7 +70,9 @@
 	<link rel="preload" href={cinzelLatin} as="font" type="font/woff2" crossorigin="anonymous" />
 	<link rel="icon" href={favicon} />
 	<link rel="manifest" href="/manifest.webmanifest" />
+
 	<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+
 	<link
 		rel="alternate"
 		type="application/atom+xml"

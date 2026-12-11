@@ -3,9 +3,16 @@ import { GET as getRobots } from './robots.txt/+server';
 import { GET as getSitemap } from './sitemap.xml/+server';
 import { GET as getFeed } from './releases/feed.xml/+server';
 
-vi.mock('$app/environment', () => ({ building: false }));
-vi.mock('$env/dynamic/private', () => ({ env: {} }));
-vi.mock('$env/dynamic/public', () => ({ env: {} }));
+vi.mock('$app/env', () => ({ building: false }));
+vi.mock('$app/env/private', () => ({
+	GITHUB_TOKEN: undefined,
+	TURNSTILE_SECRET: undefined,
+	FEEDBACK_SALT: undefined
+}));
+vi.mock('$app/env/public', () => ({
+	PUBLIC_CF_ANALYTICS_TOKEN: undefined,
+	PUBLIC_TURNSTILE_SITEKEY: undefined
+}));
 
 describe('feed & crawl endpoints', () => {
 	it('robots.txt returns text/plain with Disallow and Sitemap', async () => {

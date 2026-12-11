@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ambient } from '$lib/motion';
+	import { ambient } from '#lib/motion.ts';
 
 	/** One quiet signature motion per masthead. Decorative; transform and opacity only. */
 	let { kind }: { kind: 'embers' | 'torch' | 'snow' } = $props();

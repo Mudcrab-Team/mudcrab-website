@@ -5,14 +5,14 @@
 	import Sparkles from '@lucide/svelte/icons/sparkles';
 	import Wrench from '@lucide/svelte/icons/wrench';
 	import Zap from '@lucide/svelte/icons/zap';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
-	import { reveal, rise } from '$lib/motion';
-	import { plural } from '$lib/plural';
-	import { describeTitle, kindLabel, type ChangeKind } from '$lib/plain';
-	import { GITHUB_URL, ROADMAP_DOCS_URL, ROADMAP_PHASE_URLS } from '$lib/site';
-	import { plainTasks } from '$lib/tasks';
+	import { reveal, rise } from '#lib/motion.ts';
+	import { plural } from '#lib/plural.ts';
+	import { describeTitle, kindLabel, type ChangeKind } from '#lib/plain.ts';
+	import { GITHUB_URL, ROADMAP_DOCS_URL, ROADMAP_PHASE_URLS } from '#lib/site.ts';
+	import { plainTasks } from '#lib/tasks.ts';
 	import type { PageData } from './$types';
 	import Alert from '../../components/Alert.svelte';
 	import Button from '../../components/Button.svelte';
@@ -96,7 +96,9 @@
 	// The ?phase= deep link is client-only: this page is prerendered, so the server has no query.
 	const urlPhase = $derived(browser ? parsePhaseParam(page.url.searchParams.get('phase')) : null);
 
-	afterNavigate(() => {
+	afterNavigate(({ shallow, type }) => {
+		if (shallow && type === 'goto') return;
+
 		selectedPhase = null;
 	});
 
@@ -330,10 +332,7 @@
 			<Tabs
 				orientation="vertical"
 				bind:value={() => selectedPhase ?? urlPhase ?? '0', (v) => (selectedPhase = v)}
-				items={phases.map((phase, i) => ({
-					value: String(i),
-					label: `${i + 1}. ${phase.short}`
-				}))}
+				items={phases.map((phase, i) => ({ value: String(i), label: `${i + 1}. ${phase.short}` }))}
 			>
 				{#snippet tabSnippet(item)}
 					{@const i = Number(item.value)}

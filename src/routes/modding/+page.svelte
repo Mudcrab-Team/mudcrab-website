@@ -8,13 +8,13 @@
 	import Mountain from '@lucide/svelte/icons/mountain';
 	import Package from '@lucide/svelte/icons/package';
 	import { resolve } from '$app/paths';
-	import { ambient, drawIn } from '$lib/motion';
+	import { ambient, drawIn } from '#lib/motion.ts';
 	import {
 		CONVERTER_GUIDE_URL,
 		DISCORD_URL,
 		MODDING_SPECS_URL,
 		ROADMAP_PHASE_URLS
-	} from '$lib/site';
+	} from '#lib/site.ts';
 	import Accordion from '../../components/Accordion.svelte';
 	import CodeBlock from '../../components/CodeBlock.svelte';
 	import FeatureList from '../../components/FeatureList.svelte';
@@ -226,7 +226,8 @@ ${mo2Flags}`;
 			</ol>
 			<div class="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2">
 				<p class="text-body">
-					Build the launcher: <Link href={resolve('/play')}>Get started</Link>
+					Build the launcher:
+					<Link href={resolve('play')}>Get started</Link>
 				</p>
 				<Link href={CONVERTER_GUIDE_URL} external>Full MO2 steps</Link>
 			</div>
@@ -298,7 +299,9 @@ ${mo2Flags}`;
 					Use the same configuration as the original conversion, including any
 					<code>--texture-encoder</code> options.
 				</li>
+
 				<li>Close the engine first: repair takes an exclusive lock on the output.</li>
+
 				<li>
 					For MO2, the profile name and enabled-mod list must match the original conversion. If the
 					enabled mods changed, run a normal conversion first.

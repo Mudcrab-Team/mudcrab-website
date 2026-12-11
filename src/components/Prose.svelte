@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { proseMeasureClass, type ProseMeasure } from '$lib/primitives';
+	import { proseMeasureClass, type ProseMeasure } from '#lib/primitives.ts';
 
 	let {
 		measure = 'narrow',

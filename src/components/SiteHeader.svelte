@@ -4,8 +4,8 @@
 	import type { Snippet } from 'svelte';
 	import { fade } from 'svelte/transition';
 	import { page } from '$app/state';
-	import { rise } from '$lib/motion';
-	import { DISCORD_URL, GITHUB_URL } from '$lib/site';
+	import { rise } from '#lib/motion.ts';
+	import { DISCORD_URL, GITHUB_URL } from '#lib/site.ts';
 	import Button from './Button.svelte';
 	import DiscordIcon from './icons/DiscordIcon.svelte';
 	import GithubIcon from './icons/GithubIcon.svelte';

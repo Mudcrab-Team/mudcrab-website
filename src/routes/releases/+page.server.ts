@@ -1,6 +1,6 @@
 import type { PageServerLoad } from './$types';
-import { prerendered } from '$lib/server/prerendered';
-import { loadReleasesData, type ReleasesData } from '$lib/server/releases';
+import { prerendered } from '#lib/server/prerendered.ts';
+import { loadReleasesData, type ReleasesData } from '#lib/server/releases.ts';
 
 export const prerender = false;
 

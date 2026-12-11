@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { replaceState } from '$app/navigation';
+	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { onMount, tick } from 'svelte';
 	import Cpu from '@lucide/svelte/icons/cpu';
@@ -17,8 +17,8 @@
 		prefersReducedMotion,
 		reveal,
 		staggerReveal
-	} from '$lib/motion';
-	import { DISCORD_URL, ENGINE_GUIDE_URL, ISSUES_URL, REQUIREMENTS_URL } from '$lib/site';
+	} from '#lib/motion.ts';
+	import { DISCORD_URL, ENGINE_GUIDE_URL, ISSUES_URL, REQUIREMENTS_URL } from '#lib/site.ts';
 	import Accordion from '../../components/Accordion.svelte';
 	import Button from '../../components/Button.svelte';
 	import CodeBlock from '../../components/CodeBlock.svelte';
@@ -73,9 +73,11 @@
 				{ duration: DURATION.standard, ease: EASE }
 			);
 		const url = new URL(location.href);
+
 		if (next === 'synthetic') url.searchParams.set('source', next);
 		else url.searchParams.delete('source');
-		replaceState(url, {});
+
+		goto(url, { shallow: true, replace: true });
 	}
 
 	const cloneAndBuild = `git clone https://github.com/Mudcrab-Team/mudcrab.git
@@ -423,9 +425,8 @@ cargo run -p converter --bin converter -- Data modern_assets`,
 								<p class="text-body mt-1">
 									{step.body}
 									{#if step.title === 'Start the launcher'}
-										For Mod Organizer 2, see <Link href={resolve('/modding')} variant="inline">
-											modding
-										</Link>.
+										For Mod Organizer 2, see
+										<Link href={resolve('modding')} variant="inline">modding</Link>.
 									{/if}
 								</p>
 							</div>
@@ -444,7 +445,7 @@ cargo run -p converter --bin converter -- Data modern_assets`,
 				<Section id="install" heading="Install and run" wrap={false}>
 					<p class="text-body mb-4 text-base-content/90">
 						Mudcrab is not playable as a full game yet:
-						<Link href={resolve('/roadmap')} variant="inline" arrow>see what is planned</Link>.
+						<Link href={resolve('roadmap')} variant="inline" arrow>see what is planned</Link>.
 					</p>
 					<Accordion
 						defaultValue="before"

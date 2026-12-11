@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ambient } from '$lib/motion';
+	import { ambient } from '#lib/motion.ts';
 </script>
 
 <!-- Slow-drifting low mist, purely decorative -->

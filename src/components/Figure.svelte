@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { buildResponsiveSrcset, imageDimensions } from '$lib/images';
-	import { aspectClassFor, type FigureAspect } from '$lib/primitives';
+	import { buildResponsiveSrcset, imageDimensions } from '#lib/images.ts';
+	import { aspectClassFor, type FigureAspect } from '#lib/primitives.ts';
 
 	let {
 		src,

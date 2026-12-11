@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { prefersReducedMotion } from '$lib/motion';
+	import { prefersReducedMotion } from '#lib/motion.ts';
 
 	let { path }: { path: string } = $props();
 
