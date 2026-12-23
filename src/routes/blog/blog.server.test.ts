@@ -13,6 +13,7 @@ vi.mock('#lib/server/blog.ts', async (importOriginal) => {
 		}
 	};
 });
+import { buildAtomFeed, escapeXml } from '#lib/server/feeds.ts';
 import { load as loadIndex } from './+page.server';
 import { load as loadPost } from './[slug]/+page.server';
 import { GET as getBlogFeed } from './feed.xml/+server';
@@ -54,8 +55,31 @@ describe('blog routes', () => {
 		expect(xml).toContain('<title>Mudcrab Blog</title>');
 		for (const post of listBlogPosts()) {
 			expect(xml).toContain(`<link href="https://mudcrab.dev/blog/${post.slug}" />`);
-			expect(xml).toContain(post.title);
+			expect(xml).toContain(`<title>${escapeXml(post.title)}</title>`);
 		}
+	});
+
+	it('feed escapes ampersands in entry titles', () => {
+		const xml = buildAtomFeed(
+			'https://mudcrab.dev',
+			[
+				{
+					id: 'https://mudcrab.dev/blog/rendering-and-tools',
+					title: 'Rendering & Tools',
+					url: 'https://mudcrab.dev/blog/rendering-and-tools',
+					updated: '2026-12-23'
+				}
+			],
+			'2026-12-23',
+			{
+				title: 'Mudcrab Blog',
+				subtitle: 'Weekly changelogs',
+				path: '/blog/feed.xml',
+				pagePath: '/blog'
+			}
+		);
+		expect(xml).toContain('<title>Rendering &amp; Tools</title>');
+		expect(xml).not.toContain('<title>Rendering & Tools</title>');
 	});
 
 	it('sitemap includes the blog index and every post', async () => {

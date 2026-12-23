@@ -1,8 +1,9 @@
+import { marked, type Token } from 'marked';
 import { BLOG_PROJECTS, type BlogProject } from '../blog.ts';
 
 /**
  * Pure frontmatter parsing and content validation for blog posts. Kept free of
- * `import.meta.glob` and the markdown renderer so the Vite build plugin can import it
+ * `import.meta.glob` and the article renderer so the Vite build plugin can import it
  * and fail `vite build` on a malformed post instead of deploying it.
  */
 
@@ -39,18 +40,31 @@ function parseTags(value: string | undefined): string[] {
 function stripInlineComment(value: string): string {
 	let quote: string | undefined;
 	let depth = 0;
+	// A quote only opens a quoted scalar where one can start: at the start of the
+	// value or right after a flow-collection opener/separator. An apostrophe inside
+	// a plain word (`It's done`) is text, not a quote opener.
+	let atScalarStart = true;
 	for (let i = 0; i < value.length; i++) {
 		const char = value[i];
 		if (quote) {
-			if (char === quote) quote = undefined;
-		} else if (char === "'" || char === '"') {
+			if (char === quote) {
+				quote = undefined;
+				atScalarStart = false;
+			}
+		} else if ((char === "'" || char === '"') && atScalarStart) {
 			quote = char;
 		} else if (char === '[' || char === '{') {
 			depth++;
+			atScalarStart = true;
 		} else if (char === ']' || char === '}') {
 			depth = Math.max(0, depth - 1);
+			atScalarStart = false;
+		} else if (char === ',') {
+			atScalarStart = true;
 		} else if (char === '#' && depth === 0 && i > 0 && /\s/.test(value[i - 1])) {
 			return value.slice(0, i).trimEnd();
+		} else if (!/\s/.test(char)) {
+			atScalarStart = false;
 		}
 	}
 	return value;
@@ -121,26 +135,25 @@ export function parsePost(slug: string, raw: string): ParsedPost {
 	};
 }
 
-/** Remove fenced code blocks so example markup inside them is not treated as content. */
-export function stripFencedCode(markdown: string): string {
-	const lines = markdown.split('\n');
-	const kept: string[] = [];
-	let fence: { marker: string; length: number } | undefined;
-	for (const line of lines) {
-		const match = line.match(/^ {0,3}(`{3,}|~{3,})/);
-		if (!fence && match) {
-			fence = { marker: match[1][0], length: match[1].length };
-			continue;
-		}
-		if (fence) {
-			if (match && match[1][0] === fence.marker && match[1].length >= fence.length) {
-				fence = undefined;
+/**
+ * Image hrefs the article actually renders, from the parsed markdown tokens. Inline
+ * and fenced code examples are not image tokens, so they are ignored; inline,
+ * reference-style and titled images all resolve to their href.
+ */
+function collectImageHrefs(markdown: string): string[] {
+	const hrefs: string[] = [];
+	const walk = (tokens: Token[]) => {
+		for (const token of tokens) {
+			if (token.type === 'image') hrefs.push(token.href);
+			if ('tokens' in token && token.tokens) walk(token.tokens);
+			if (token.type === 'list') walk(token.items);
+			if (token.type === 'table') {
+				for (const cell of [...token.header, ...token.rows.flat()]) walk(cell.tokens);
 			}
-			continue;
 		}
-		kept.push(line);
-	}
-	return kept.join('\n');
+	};
+	walk(marked.lexer(markdown));
+	return hrefs;
 }
 
 export interface BlogContentEntry {
@@ -196,8 +209,8 @@ export function validateBlogContent(
 		};
 
 		if (parsed.meta.cover) checkAsset(parsed.meta.cover, 'cover');
-		for (const image of stripFencedCode(parsed.body).matchAll(/!\[[^\]]*\]\(([^)\s]+)\)/g)) {
-			checkAsset(image[1], 'image');
+		for (const href of collectImageHrefs(parsed.body)) {
+			checkAsset(href, 'image');
 		}
 	}
 
