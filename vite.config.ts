@@ -3,10 +3,45 @@ import tailwindcss from '@tailwindcss/vite';
 import adapter from '@sveltejs/adapter-cloudflare';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { ogygia } from 'ogygia/vite';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
+import fs from 'node:fs';
+import path from 'node:path';
+import { validateBlogContent } from './src/lib/server/blog-parse.ts';
+
+/**
+ * Fail the build on malformed blog content (bad frontmatter, duplicate slug, cover or
+ * image reference with no file under static/) instead of deploying it and breaking the
+ * blog, feed and sitemap at runtime. Runs at buildStart so it fires before any
+ * prerendering, including the GitHub-backed releases/roadmap data.
+ */
+function validateBlog(): Plugin {
+	return {
+		name: 'validate-blog-content',
+		apply: 'build',
+		buildStart() {
+			const root = process.cwd();
+			const contentDir = path.join(root, 'content/blog');
+			const entries = fs
+				.readdirSync(contentDir)
+				.filter((name) => name.endsWith('.md') && name !== 'README.md')
+				.map((name) => ({
+					slug: name.replace(/\.md$/, ''),
+					raw: fs.readFileSync(path.join(contentDir, name), 'utf8')
+				}));
+			const problems = validateBlogContent(entries, (sitePath) => {
+				const file = path.normalize(path.join(root, 'static', sitePath));
+				return file.startsWith(path.join(root, 'static')) && fs.existsSync(file);
+			});
+			if (problems.length) {
+				throw new Error(`Invalid blog content:\n${problems.map((p) => `  - ${p}`).join('\n')}`);
+			}
+		}
+	};
+}
 
 export default defineConfig({
 	plugins: [
+		validateBlog(),
 		svelteDevtools(),
 		tailwindcss(),
 		ogygia(),

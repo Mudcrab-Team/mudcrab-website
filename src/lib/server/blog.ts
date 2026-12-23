@@ -12,6 +12,9 @@ import sql from 'highlight.js/lib/languages/sql';
 import typescript from 'highlight.js/lib/languages/typescript';
 import { Marked, type RendererThis, type Tokens } from 'marked';
 import { BLOG_PROJECTS, type BlogProject } from '#lib/blog.ts';
+import { parsePost, type ParsedPostMeta } from './blog-parse.ts';
+
+export { parsePost, type ParsedPost } from './blog-parse.ts';
 
 /**
  * Blog posts live in the repository as markdown under `content/blog/`, one file per post,
@@ -22,16 +25,8 @@ import { BLOG_PROJECTS, type BlogProject } from '#lib/blog.ts';
 
 export { BLOG_PROJECTS, type BlogProject };
 
-export interface BlogPostMeta {
+export interface BlogPostMeta extends ParsedPostMeta {
 	slug: string;
-	title: string;
-	/** Publication date, `YYYY-MM-DD`. */
-	date: string;
-	project: BlogProject;
-	description: string;
-	tags: string[];
-	/** Absolute site path of the cover image, when the post declares one. */
-	cover?: string;
 }
 
 export interface BlogPost extends BlogPostMeta {
@@ -113,9 +108,12 @@ function highlightCode(text: string, lang?: string): string {
  * figure. The placeholder is swapped back in by the HTML renderer, so raw HTML written
  * in a post can be escaped without breaking generated figures.
  */
-function extractFigures(markdown: string, figures: string[]): string {
+const FIGURE_PATTERN =
+	/^!\[([^\]]*)\]\(([^)\s]+)\)[ \t]*\n(?:[ \t]*\n(?:\*([^*\n]+)\*|_([^_\n]+)_)[ \t]*\n)?/gm;
+
+function extractFiguresFrom(markdown: string, figures: string[]): string {
 	return markdown.replace(
-		/^!\[([^\]]*)\]\(([^)\s]+)\)[ \t]*\n(?:[ \t]*\n(?:\*([^*\n]+)\*|_([^_\n]+)_)[ \t]*\n)?/gm,
+		FIGURE_PATTERN,
 		(_match, alt: string, src: string, starCaption?: string, underscoreCaption?: string) => {
 			const caption = starCaption ?? underscoreCaption;
 			const captionHtml = caption ? `\n<figcaption>${inlineMarkdown(caption)}</figcaption>` : '';
@@ -127,17 +125,65 @@ function extractFigures(markdown: string, figures: string[]): string {
 	);
 }
 
+/**
+ * Extract figures only outside fenced code blocks, so an article can show image
+ * markdown as an example without it turning into a figure.
+ */
+function extractFigures(markdown: string, figures: string[]): string {
+	const lines = markdown.split('\n');
+	const out: string[] = [];
+	let prose: string[] = [];
+	let fence: { marker: string; length: number } | undefined;
+	const flushProse = () => {
+		if (prose.length) out.push(extractFiguresFrom(prose.join('\n'), figures));
+		prose = [];
+	};
+	for (const line of lines) {
+		const match = line.match(/^ {0,3}(`{3,}|~{3,})/);
+		if (!fence && match) {
+			flushProse();
+			fence = { marker: match[1][0], length: match[1].length };
+			out.push(line);
+		} else if (fence) {
+			out.push(line);
+			if (match && match[1][0] === fence.marker && match[1].length >= fence.length) {
+				fence = undefined;
+			}
+		} else {
+			prose.push(line);
+		}
+	}
+	flushProse();
+	return out.join('\n');
+}
+
+/**
+ * Only http(s), mailto and scheme-less URLs (paths, anchors, protocol-relative) may
+ * become href/src attributes; anything else (`javascript:`, `data:`, `vbscript:`, …)
+ * is dropped so authored markdown cannot smuggle an executable URL into the page.
+ * Leading control characters and embedded tabs/newlines are ignored the way browsers
+ * ignore them when resolving the scheme.
+ */
+function isSafeUrl(url: string): boolean {
+	const normalized = [...url].filter((char) => char.charCodeAt(0) > 0x20).join('');
+	const scheme = normalized.match(/^([a-z][a-z0-9+.-]*):/i);
+	if (!scheme) return true;
+	return ['http', 'https', 'mailto'].includes(scheme[1].toLowerCase());
+}
+
 function createMarked(figures: string[]): Marked {
-	const headingIds = new Map<string, number>();
+	const usedHeadingIds = new Set<string>();
 	return new Marked({
 		gfm: true,
 		renderer: {
 			heading(this: RendererThis, { tokens, depth }: Tokens.Heading) {
 				const inner = this.parser.parseInline(tokens);
 				const base = slugifyHeading(stripTags(inner));
-				const seen = headingIds.get(base) ?? 0;
-				headingIds.set(base, seen + 1);
-				const id = seen === 0 ? base : `${base}-${seen}`;
+				let id = base;
+				for (let suffix = 1; usedHeadingIds.has(id); suffix++) {
+					id = `${base}-${suffix}`;
+				}
+				usedHeadingIds.add(id);
 				return `<h${depth} id="${id}">${inner}</h${depth}>\n`;
 			},
 			code({ text, lang }: Tokens.Code) {
@@ -167,12 +213,14 @@ function createMarked(figures: string[]): Marked {
 			},
 			link(this: RendererThis, { href, title, tokens }: Tokens.Link) {
 				const inner = this.parser.parseInline(tokens);
+				if (!isSafeUrl(href)) return inner;
 				const titleAttr = title ? ` title="${escapeHtml(title)}"` : '';
-				const external = /^https?:\/\//i.test(href);
+				const external = /^(?:https?:)?\/\//i.test(href);
 				const rel = external ? ' target="_blank" rel="noopener noreferrer"' : '';
 				return `<a href="${escapeHtml(href)}"${titleAttr}${rel}>${inner}</a>`;
 			},
 			image({ href, title, text }: Tokens.Image) {
+				if (!isSafeUrl(href)) return escapeHtml(text);
 				const titleAttr = title ? ` title="${escapeHtml(title)}"` : '';
 				return `<img src="${escapeHtml(href)}" alt="${escapeHtml(text)}"${titleAttr} loading="lazy" decoding="async" />`;
 			},
@@ -187,8 +235,12 @@ function createMarked(figures: string[]): Marked {
 	});
 }
 
+/**
+ * Captions go through the same renderers as the body, so raw HTML in a caption is
+ * escaped and link schemes are checked exactly like everywhere else.
+ */
 function inlineMarkdown(text: string): string {
-	return new Marked({ gfm: true }).parseInline(text) as string;
+	return createMarked([]).parseInline(text) as string;
 }
 
 /** Render one post body (markdown without frontmatter) to article HTML. */
@@ -196,67 +248,6 @@ export function renderMarkdown(markdown: string): string {
 	const figures: string[] = [];
 	const prepared = extractFigures(markdown, figures);
 	return createMarked(figures).parse(prepared) as string;
-}
-
-export interface ParsedPost {
-	meta: Omit<BlogPostMeta, 'slug'>;
-	body: string;
-}
-
-function parseTags(value: string | undefined): string[] {
-	if (!value) return [];
-	return value
-		.replace(/^\[|\]$/g, '')
-		.split(',')
-		.map((tag) => tag.trim().replace(/^['"]|['"]$/g, ''))
-		.filter(Boolean);
-}
-
-/**
- * Parse the small YAML subset used by blog frontmatter: flat `key: value` pairs, with
- * `tags` as a comma list or `[a, b]`. Throws with the slug in the message so a malformed
- * post fails the build loudly instead of publishing broken metadata.
- */
-export function parsePost(slug: string, raw: string): ParsedPost {
-	const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
-	if (!match) throw new Error(`content/blog/${slug}.md: missing frontmatter block`);
-
-	const fields = new Map<string, string>();
-	for (const line of match[1].split(/\r?\n/)) {
-		if (!line.trim() || line.trim().startsWith('#')) continue;
-		const pair = line.match(/^([A-Za-z][\w-]*):\s*(.*)$/);
-		if (!pair) throw new Error(`content/blog/${slug}.md: bad frontmatter line "${line}"`);
-		fields.set(pair[1], pair[2].trim().replace(/^['"]|['"]$/g, ''));
-	}
-
-	const required = (key: string): string => {
-		const value = fields.get(key);
-		if (!value) throw new Error(`content/blog/${slug}.md: frontmatter is missing "${key}"`);
-		return value;
-	};
-
-	const date = required('date');
-	if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date))) {
-		throw new Error(`content/blog/${slug}.md: date must be YYYY-MM-DD, got "${date}"`);
-	}
-	const project = required('project');
-	if (!(BLOG_PROJECTS as readonly string[]).includes(project)) {
-		throw new Error(
-			`content/blog/${slug}.md: project must be one of ${BLOG_PROJECTS.join(', ')}, got "${project}"`
-		);
-	}
-
-	return {
-		meta: {
-			title: required('title'),
-			date,
-			project: project as BlogProject,
-			description: required('description'),
-			tags: parseTags(fields.get('tags')),
-			cover: fields.get('cover') || undefined
-		},
-		body: raw.slice(match[0].length)
-	};
 }
 
 function slugFromPath(path: string): string {

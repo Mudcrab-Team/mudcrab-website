@@ -19,9 +19,13 @@ cover: /blog/<slug>/cover.png # optional, used as the social card image
 ---
 ```
 
-`title`, `date` (`YYYY-MM-DD`, the publication date), `project` and `description` are
-required; a malformed post fails the build instead of publishing broken metadata. Do not
-repeat the title as an `# H1` in the body — the page renders it from the frontmatter.
+`title`, `date` (`YYYY-MM-DD`, a real calendar date, the publication date), `project` and
+`description` are required. `#` comments are allowed, whole-line or inline after a value
+(`project: mudcrab # note`); a `#` without a space before it (e.g. `Fog (#1277)`) is part
+of the value. The build validates every post — frontmatter, slug uniqueness, and that the
+cover and every referenced image exist under `static/` — and fails instead of publishing
+broken metadata. Do not repeat the title as an `# H1` in the body — the page renders it
+from the frontmatter.
 
 ## Body conventions
 

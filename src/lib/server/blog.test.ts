@@ -46,7 +46,7 @@ describe('parsePost', () => {
 			/missing "title"/
 		);
 		expect(() => parsePost('a-post', VALID.replace('2026-12-23', '23/12/2026'))).toThrow(
-			/date must be YYYY-MM-DD/
+			/date must be a real YYYY-MM-DD date/
 		);
 		expect(() => parsePost('a-post', VALID.replace('skyrim-decomp', 'other'))).toThrow(
 			/project must be one of/
@@ -116,17 +116,67 @@ describe('renderMarkdown', () => {
 		expect(html).not.toContain('<script>');
 		expect(html).toContain('&lt;script&gt;');
 	});
+
+	it('escapes raw HTML in figure captions but keeps inline formatting', () => {
+		const html = renderMarkdown(
+			'![Chart](/blog/post/chart.png)\n\n*Caption <img src=x onerror=alert(1)> with [a link](https://example.com).*\n'
+		);
+		expect(html).toContain('<figcaption>');
+		expect(html).not.toContain('<img src=x');
+		expect(html).toContain('&lt;img src=x onerror=alert(1)&gt;');
+		expect(html).toContain('<a href="https://example.com"');
+	});
+
+	it('drops dangerous link and image schemes, keeps safe ones', () => {
+		const html = renderMarkdown(
+			'[x](javascript:alert(1)) [y](data:text/html;base64,PHNjcmlwdD4=) ' +
+				'[z](vbscript:msgbox) [mail](mailto:team@mudcrab.dev) [rel](/blog) [anchor](#top)\n'
+		);
+		expect(html).not.toContain('javascript:');
+		expect(html).not.toContain('data:text/html');
+		expect(html).not.toContain('vbscript:');
+		expect(html).toContain('<a href="mailto:team@mudcrab.dev">mail</a>');
+		expect(html).toContain('<a href="/blog">rel</a>');
+		expect(html).toContain('<a href="#top">anchor</a>');
+		const image = renderMarkdown('Text ![alt](javascript:alert(1)) more.\n');
+		expect(image).not.toContain('<img');
+		expect(image).toContain('alt');
+	});
+
+	it('does not extract figures from fenced code blocks', () => {
+		const html = renderMarkdown(
+			'```markdown\n![Example](/blog/post/chart.png)\n\n*Not a caption.*\n```\n'
+		);
+		expect(html).not.toContain('<figure');
+		expect(html).toContain('![Example](/blog/post/chart.png)');
+	});
+
+	it('keeps heading ids unique against generated suffixes', () => {
+		const html = renderMarkdown('## A\n\n## A\n\n## A-1\n\n## A\n');
+		const ids = [...html.matchAll(/<h2 id="([^"]+)"/g)].map((match) => match[1]);
+		expect(ids.slice(0, 2)).toEqual(['a', 'a-1']);
+		expect(new Set(ids).size).toBe(ids.length);
+	});
 });
 
 describe('seeded posts', () => {
-	it('lists the December 14–20, 2026 articles newest first', () => {
+	it('lists every post newest first with unique slugs, whatever the inventory', () => {
 		const posts = listBlogPosts();
-		expect(posts.map((post) => post.slug)).toEqual([
-			'2026-12-14-20-mudcrab-weekly-changelog',
-			'2026-12-14-20-skyrim-decomp-weekly-changelog'
-		]);
-		expect(posts[0].project).toBe('mudcrab');
-		expect(posts[1].project).toBe('skyrim-decomp');
+		expect(posts.length).toBeGreaterThan(0);
+		expect(new Set(posts.map((post) => post.slug)).size).toBe(posts.length);
+		const sorted = [...posts].sort(
+			(a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug)
+		);
+		expect(posts.map((post) => post.slug)).toEqual(sorted.map((post) => post.slug));
+		for (const post of posts) {
+			expect(post.title).toBeTruthy();
+			expect(post.description).toBeTruthy();
+			expect(getBlogPost(post.slug)?.html).toBeTruthy();
+		}
+		// The December 14–20, 2026 seed articles stay published.
+		const slugs = posts.map((post) => post.slug);
+		expect(slugs).toContain('2026-12-14-20-mudcrab-weekly-changelog');
+		expect(slugs).toContain('2026-12-14-20-skyrim-decomp-weekly-changelog');
 	});
 
 	it('renders figures, captions and table-of-contents anchors', () => {
