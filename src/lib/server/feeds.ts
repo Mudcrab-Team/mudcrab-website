@@ -56,7 +56,28 @@ export interface AtomEntry {
 	summary?: string;
 }
 
-export function buildAtomFeed(siteUrl: string, entries: AtomEntry[], updatedAt: string): string {
+export interface AtomFeedMeta {
+	/** Feed path on the site, e.g. `/releases/feed.xml`. */
+	path: string;
+	/** Path of the human-readable page the feed belongs to, e.g. `/releases`. */
+	pagePath: string;
+	title: string;
+	subtitle: string;
+}
+
+const RELEASES_FEED: AtomFeedMeta = {
+	path: '/releases/feed.xml',
+	pagePath: '/releases',
+	title: 'Mudcrab Releases & Changes',
+	subtitle: 'Weekly merged changes and releases for the Mudcrab open-source Skyrim engine.'
+};
+
+export function buildAtomFeed(
+	siteUrl: string,
+	entries: AtomEntry[],
+	updatedAt: string,
+	meta: AtomFeedMeta = RELEASES_FEED
+): string {
 	const base = siteUrl.replace(/\/+$/, '');
 	const feedUpdated = toRfc3339(updatedAt);
 	const items = entries
@@ -80,15 +101,15 @@ export function buildAtomFeed(siteUrl: string, entries: AtomEntry[], updatedAt: 
 	return [
 		'<?xml version="1.0" encoding="UTF-8"?>',
 		'<feed xmlns="http://www.w3.org/2005/Atom">',
-		`  <id>${escapeXml(base)}/releases/feed.xml</id>`,
-		'  <title>Mudcrab Releases &amp; Changes</title>',
-		`  <link href="${escapeXml(base)}/releases/feed.xml" rel="self" />`,
-		`  <link href="${escapeXml(base)}/releases" />`,
+		`  <id>${escapeXml(base)}${meta.path}</id>`,
+		`  <title>${escapeXml(meta.title)}</title>`,
+		`  <link href="${escapeXml(base)}${meta.path}" rel="self" />`,
+		`  <link href="${escapeXml(base)}${meta.pagePath}" />`,
 		`  <updated>${escapeXml(feedUpdated)}</updated>`,
 		'  <author>',
 		'    <name>Mudcrab Team</name>',
 		'  </author>',
-		`  <subtitle>Weekly merged changes and releases for the Mudcrab open-source Skyrim engine.</subtitle>${body}</feed>`,
+		`  <subtitle>${escapeXml(meta.subtitle)}</subtitle>${body}</feed>`,
 		''
 	].join('\n');
 }

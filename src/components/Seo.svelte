@@ -6,16 +6,18 @@
 		title,
 		description,
 		path,
-		image
+		image,
+		type
 	}: {
 		title: string;
 		description: string;
 		path: string;
 		image?: string;
+		type?: 'website' | 'article';
 	} = $props();
 
 	const origin = $derived(page.data?.origin || page.url.origin);
-	const meta = $derived(seo({ title, description, path, image }, origin));
+	const meta = $derived(seo({ title, description, path, image, type }, origin));
 </script>
 
 <svelte:head>
