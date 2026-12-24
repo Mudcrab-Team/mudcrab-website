@@ -171,6 +171,7 @@ test('robots.txt, sitemap.xml, and releases/feed.xml return valid responses and 
 	expect(sitemap.headers()['content-type']).toContain('application/xml');
 	const sitemapXml = await sitemap.text();
 	expect(sitemapXml).toContain(`<loc>${origin}/</loc>`);
+	expect(sitemapXml).toContain(`<loc>${origin}/blog</loc>`);
 
 	const feed = await request.get('/releases/feed.xml');
 	expect(feed.status()).toBe(200);
@@ -194,7 +195,9 @@ test('robots.txt, sitemap.xml, and releases/feed.xml return valid responses and 
 		{ sXml: sitemapXml, fXml: feedXml }
 	);
 	expect(parsed.sErr).toBeNull();
-	expect(parsed.sUrls).toBe(6);
+	// 7 static routes (incl. /blog) plus one URL per blog post; the post count
+	// grows weekly, so assert the floor instead of an exact inventory.
+	expect(parsed.sUrls).toBeGreaterThanOrEqual(8);
 	expect(parsed.fErr).toBeNull();
 	expect(parsed.fEntries).toBeGreaterThan(0);
 });
