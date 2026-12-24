@@ -270,6 +270,7 @@
 									{/if}
 								</span>
 							</span>
+							<span class="sr-only"> (opens in new tab)</span>
 							<span class="inline-flex h-12 w-12 shrink-0 items-center justify-center">
 								<ChevronRight
 									size={24}

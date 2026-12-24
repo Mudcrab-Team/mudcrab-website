@@ -79,6 +79,7 @@
 								>
 									<span>{link.label}</span>
 									{#if link.external}
+										<span class="sr-only"> (opens in new tab)</span>
 										<ArrowUpRight
 											class="shrink-0 opacity-70 transition-[opacity,transform] duration-200 group-hover:translate-x-0.5 group-hover:opacity-100"
 											size={15}

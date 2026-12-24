@@ -217,7 +217,8 @@ function createMarked(figures: string[]): Marked {
 				const titleAttr = title ? ` title="${escapeHtml(title)}"` : '';
 				const external = /^(?:https?:)?\/\//i.test(href);
 				const rel = external ? ' target="_blank" rel="noopener noreferrer"' : '';
-				return `<a href="${escapeHtml(href)}"${titleAttr}${rel}>${inner}</a>`;
+				const hint = external ? '<span class="sr-only"> (opens in new tab)</span>' : '';
+				return `<a href="${escapeHtml(href)}"${titleAttr}${rel}>${inner}${hint}</a>`;
 			},
 			image({ href, title, text }: Tokens.Image) {
 				if (!isSafeUrl(href)) return escapeHtml(text);

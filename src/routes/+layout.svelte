@@ -35,6 +35,8 @@
 		)) {
 			a.dataset.ext = '1';
 			a.rel = 'noopener noreferrer';
+			const name = a.getAttribute('aria-label') || a.textContent || '';
+			if (/opens in new tab/i.test(name)) continue;
 			const hint = document.createElement('span');
 			hint.className = 'sr-only';
 			hint.textContent = ' (opens in new tab)';

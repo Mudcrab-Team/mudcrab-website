@@ -47,6 +47,7 @@
 			{@render trailing()}
 		{/if}
 		{#if external}
+			<span class="sr-only"> (opens in new tab)</span>
 			<ArrowUpRight size={16} aria-hidden="true" />
 		{:else}
 			<ArrowRight size={16} aria-hidden="true" />

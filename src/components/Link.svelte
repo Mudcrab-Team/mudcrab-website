@@ -32,6 +32,7 @@
 >
 	<span>{@render children()}</span>
 	{#if external}
+		<span class="sr-only"> (opens in new tab)</span>
 		<ArrowUpRight class="link-icon" size={15} strokeWidth={1.75} aria-hidden="true" />
 	{:else if arrow}
 		<ArrowRight class="link-icon" size={15} strokeWidth={1.75} aria-hidden="true" />

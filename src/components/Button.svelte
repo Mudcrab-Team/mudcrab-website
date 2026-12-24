@@ -40,6 +40,13 @@
 		trailing?: Snippet;
 		[key: string]: unknown;
 	} = $props();
+
+	const rawLabel = $derived(label ?? (rest['aria-label'] as string | undefined));
+	const ariaLabel = $derived(
+		rawLabel && href && target === '_blank' && !/opens in new tab/i.test(rawLabel)
+			? `${rawLabel} (opens in new tab)`
+			: rawLabel
+	);
 </script>
 
 {#snippet content()}
@@ -49,6 +56,9 @@
 		<span class="icon" aria-hidden="true">{@render leading()}</span>
 	{/if}
 	{#if children}{@render children()}{/if}
+	{#if href && target === '_blank' && !label && !rest['aria-label']}
+		<span class="sr-only"> (opens in new tab)</span>
+	{/if}
 	{#if !loading && trailing}
 		<span class="icon" aria-hidden="true">{@render trailing()}</span>
 	{/if}
@@ -65,7 +75,7 @@
 		{href}
 		{target}
 		rel={target === '_blank' ? 'noopener noreferrer' : undefined}
-		aria-label={label ?? (rest['aria-label'] as string | undefined)}
+		aria-label={ariaLabel}
 		aria-busy={loading}
 		{onclick}
 	>
