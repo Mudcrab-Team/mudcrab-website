@@ -24,7 +24,8 @@
 		{ label: 'Get started', href: '/play', active: page.url.pathname.startsWith('/play') },
 		{ label: 'Modding', href: '/modding', active: page.url.pathname.startsWith('/modding') },
 		{ label: 'Roadmap', href: '/roadmap', active: page.url.pathname.startsWith('/roadmap') },
-		{ label: 'Releases', href: '/releases', active: page.url.pathname.startsWith('/releases') }
+		{ label: 'Releases', href: '/releases', active: page.url.pathname.startsWith('/releases') },
+		{ label: 'Blog', href: '/blog', active: page.url.pathname.startsWith('/blog') }
 	]);
 
 	/** Harden external links: noopener noreferrer plus a screen-reader hint. */
@@ -34,6 +35,8 @@
 		)) {
 			a.dataset.ext = '1';
 			a.rel = 'noopener noreferrer';
+			const name = a.getAttribute('aria-label') || a.textContent || '';
+			if (/opens in new tab/i.test(name)) continue;
 			const hint = document.createElement('span');
 			hint.className = 'sr-only';
 			hint.textContent = ' (opens in new tab)';
@@ -79,6 +82,7 @@
 		title="Mudcrab Releases"
 		href="/releases/feed.xml"
 	/>
+	<link rel="alternate" type="application/atom+xml" title="Mudcrab Blog" href="/blog/feed.xml" />
 	<meta name="theme-color" content="#080c12" media="(prefers-color-scheme: dark)" />
 	<meta name="theme-color" content="#ece0c2" media="(prefers-color-scheme: light)" />
 	{#if cfBeacon}

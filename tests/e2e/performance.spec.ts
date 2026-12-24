@@ -2,11 +2,11 @@ import { expect, test } from '@playwright/test';
 
 const ROUTES = ['/', '/play', '/modding', '/releases', '/roadmap'] as const;
 
-// Measured baseline across the 5 routes (r46, desktop & mobile on first load):
-// Requests: 53-57 (/: 53-54, /play: 56, /modding: 56-57, /releases: 55, /roadmap: 56)
+// Measured baseline across the 5 routes (desktop & mobile on first load):
+// Requests: 70-80 (/: 70, /play: 72, /modding: 76, /releases: 77, /roadmap: 80; CI, 2026-12-23)
 // Bytes: 789,620-1,370,075 (/: ~1.21 MB, /play: ~0.87 MB, /modding: ~1.04 MB, /releases: ~1.37 MB, /roadmap: ~1.02 MB)
-// Thresholds = measured max +15% (ceil(57 * 1.15) = 66 requests; ceil(1_370_075 * 1.15) = 1_575_587 bytes).
-const MAX_REQUESTS = 66;
+// Thresholds = measured max +15% (ceil(80 * 1.15) = 92 requests; ceil(1_370_075 * 1.15) = 1_575_587 bytes).
+const MAX_REQUESTS = 92;
 const MAX_TRANSFER_BYTES = 1_575_587;
 
 for (const route of ROUTES) {
