@@ -1,5 +1,5 @@
 ---
-title: "Mudcrab: A Short Year-End Note (Dec 21–27, 2026)"
+title: 'Mudcrab: A Short Year-End Note (Dec 21–27, 2026)'
 date: 2026-12-28
 project: mudcrab
 description: No merges this holiday week — a short year-end note and the launch of the mudcrab.dev blog.
@@ -19,6 +19,7 @@ Regular weekly updates resume in January. Happy holidays, and see you in 2027.
 — The Mudcrab Team
 
 Links:
+
 - GitHub: https://github.com/Mudcrab-Team/mudcrab
 - Blog: https://mudcrab.dev/blog
 - Ko-fi: https://ko-fi.com/mudcrabproject
