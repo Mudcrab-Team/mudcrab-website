@@ -1,8 +1,8 @@
 ---
-title: "skyrim_decomp Weekly Changelog (December 21–27, 2026)"
+title: 'skyrim_decomp Weekly Changelog (December 21–27, 2026)'
 date: 2026-12-29
 project: skyrim-decomp
-description: "1,359 PRs merged in one week: the full executable in scope, 9,020 target hashes published, 165 string literals fixed, and CI scaled past 300 merges a day."
+description: '1,359 PRs merged in one week: the full executable in scope, 9,020 target hashes published, 165 string literals fixed, and CI scaled past 300 merges a day.'
 tags: [skyrim-decomp, weekly-changelog, reverse-engineering]
 cover: /blog/2026-12-21-27-skyrim-decomp-weekly-changelog/skyrim-decomp-weekly-velocity-2026-12-21-27.png
 ---
@@ -29,20 +29,20 @@ Daily merge velocity climbed every day from Monday through Saturday—rising fro
 
 ![skyrim_decomp weekly PR velocity and top 10 contributors for December 21–27, 2026 (BRT)](/blog/2026-12-21-27-skyrim-decomp-weekly-changelog/skyrim-decomp-weekly-velocity-2026-12-21-27.png)
 
-| PR | Author | Area | Summary |
-|---|---|---|---|
-| [#4093](https://github.com/Mudcrab-Team/skyrim_decomp/pull/4093) | `@Staff-Member` | Scope / Docs | Declare every function in the executable in scope |
-| [#4246](https://github.com/Mudcrab-Team/skyrim_decomp/pull/4246) | `@Staff-Member` | Provenance | Allow permissive open-source libraries without per-library approval |
-| [#5011](https://github.com/Mudcrab-Team/skyrim_decomp/pull/5011) | `@Staff-Member` | Policy / Tooling | Allow short functional string literals in units, tool-checked |
-| [#5504](https://github.com/Mudcrab-Team/skyrim_decomp/pull/5504) | `@Staff-Member` | Docs / Legal | Record the `c2scope` and MSVC decompilation decision (`#5490`) |
-| [#3668](https://github.com/Mudcrab-Team/skyrim_decomp/pull/3668) | `@Staff-Member` | Data / Pipeline | Publish target hashes for 9,020 previously unreferenced functions |
-| [#3217](https://github.com/Mudcrab-Team/skyrim_decomp/pull/3217) | `@Staff-Member` | Accuracy | Replace 165 wrong/placeholder string literals with target strings |
-| [#4156](https://github.com/Mudcrab-Team/skyrim_decomp/pull/4156) | `@Staff-Member` | CI Performance | Stop rereading every record pack (`19,827` switches across `365` packs) |
-| [#3549](https://github.com/Mudcrab-Team/skyrim_decomp/pull/3549) | `@Staff-Member` | PR Bot | Add live status board, `/update` command, and hourly check on `#3534` |
-| [#4440](https://github.com/Mudcrab-Team/skyrim_decomp/pull/4440) | `@Staff-Member` | PR Bot | Refuse hand-written vtables via `vtable_check.py`; 120 functions/call |
-| [#4567](https://github.com/Mudcrab-Team/skyrim_decomp/pull/4567) | `@Staff-Member` | Compilers / CI | Install VS 2015 Update 1 (`19.00.23506`) when a recipe names it |
-| [#4045](https://github.com/Mudcrab-Team/skyrim_decomp/pull/4045) | `@Staff-Member` | README / UX | Skyrim-style summary SVG and sortable contributor leaderboard |
-| [#5521](https://github.com/Mudcrab-Team/skyrim_decomp/pull/5521) | `@ComputerGiraffics` | Reconstruction | Finish 134 functions left out of earlier merged PRs |
+| PR                                                               | Author               | Area             | Summary                                                                 |
+| ---------------------------------------------------------------- | -------------------- | ---------------- | ----------------------------------------------------------------------- |
+| [#4093](https://github.com/Mudcrab-Team/skyrim_decomp/pull/4093) | `@Staff-Member`      | Scope / Docs     | Declare every function in the executable in scope                       |
+| [#4246](https://github.com/Mudcrab-Team/skyrim_decomp/pull/4246) | `@Staff-Member`      | Provenance       | Allow permissive open-source libraries without per-library approval     |
+| [#5011](https://github.com/Mudcrab-Team/skyrim_decomp/pull/5011) | `@Staff-Member`      | Policy / Tooling | Allow short functional string literals in units, tool-checked           |
+| [#5504](https://github.com/Mudcrab-Team/skyrim_decomp/pull/5504) | `@Staff-Member`      | Docs / Legal     | Record the `c2scope` and MSVC decompilation decision (`#5490`)          |
+| [#3668](https://github.com/Mudcrab-Team/skyrim_decomp/pull/3668) | `@Staff-Member`      | Data / Pipeline  | Publish target hashes for 9,020 previously unreferenced functions       |
+| [#3217](https://github.com/Mudcrab-Team/skyrim_decomp/pull/3217) | `@Staff-Member`      | Accuracy         | Replace 165 wrong/placeholder string literals with target strings       |
+| [#4156](https://github.com/Mudcrab-Team/skyrim_decomp/pull/4156) | `@Staff-Member`      | CI Performance   | Stop rereading every record pack (`19,827` switches across `365` packs) |
+| [#3549](https://github.com/Mudcrab-Team/skyrim_decomp/pull/3549) | `@Staff-Member`      | PR Bot           | Add live status board, `/update` command, and hourly check on `#3534`   |
+| [#4440](https://github.com/Mudcrab-Team/skyrim_decomp/pull/4440) | `@Staff-Member`      | PR Bot           | Refuse hand-written vtables via `vtable_check.py`; 120 functions/call   |
+| [#4567](https://github.com/Mudcrab-Team/skyrim_decomp/pull/4567) | `@Staff-Member`      | Compilers / CI   | Install VS 2015 Update 1 (`19.00.23506`) when a recipe names it         |
+| [#4045](https://github.com/Mudcrab-Team/skyrim_decomp/pull/4045) | `@Staff-Member`      | README / UX      | Skyrim-style summary SVG and sortable contributor leaderboard           |
+| [#5521](https://github.com/Mudcrab-Team/skyrim_decomp/pull/5521) | `@ComputerGiraffics` | Reconstruction   | Finish 134 functions left out of earlier merged PRs                     |
 
 ## Governance & Scope: Everything in the Executable Is In Scope
 
@@ -72,7 +72,7 @@ As daily merges jumped past 300, quadratic work inside CI became immediately vis
 
 ![Diagram of CI record pack scaling, multi-bot status board, and automated checks shipped December 21–27, 2026](/blog/2026-12-21-27-skyrim-decomp-weekly-changelog/skyrim-decomp-ci-and-bot-architecture-2026-12-21-27.png)
 
-In **`#4156`**, the `hash` job was spending **3 to 6 minutes** *before* compiling—even though compilation itself usually took under 40 seconds. The culprit was `bindings`, which looked up every accepted function's match record one at a time in inventory order. That order jumped between record packs **19,827 times across 365 packs**, forcing the same packs to be decompressed repeatedly.
+In **`#4156`**, the `hash` job was spending **3 to 6 minutes** _before_ compiling—even though compilation itself usually took under 40 seconds. The culprit was `bindings`, which looked up every accepted function's match record one at a time in inventory order. That order jumped between record packs **19,827 times across 365 packs**, forcing the same packs to be decompressed repeatedly.
 
 Grouping reads by pack inside `record_store`, paired with follow-up caching PRs by `@awarebayes` (`#4979` checked record cache, `#4990` daily CI history cache renewal, `#5008` single-`git`-process PR file reads), eliminated that redundant work.
 
