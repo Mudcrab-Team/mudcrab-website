@@ -2,10 +2,11 @@
 """Extract a compact public JSON snapshot from a local skyrim_decomp clone.
 
 Usage:
-    python3 scripts/sync-decomp.py /home/luke/skyrim_decomp
+    python3 scripts/sync-decomp.py /home/luke/skyrim_decomp [--trends path/to/trends.json]
 """
 from __future__ import annotations
 
+import argparse
 from datetime import date, timedelta
 import json
 from pathlib import Path
@@ -13,7 +14,7 @@ import re
 import sys
 
 
-def parse_leaderboard(md_path: Path, limit: int = 20) -> tuple[list[dict], int]:
+def parse_leaderboard(md_path: Path, limit: int | None = None) -> tuple[list[dict], int]:
     rows: list[dict] = []
     total = 0
     for line in md_path.read_text(encoding="utf-8").splitlines():
@@ -23,7 +24,7 @@ def parse_leaderboard(md_path: Path, limit: int = 20) -> tuple[list[dict], int]:
         if len(parts) != 5 or not parts[0].isdigit():
             continue
         total += 1
-        if len(rows) < limit:
+        if limit is None or len(rows) < limit:
             rows.append(
                 {
                     "rank": int(parts[0]),
@@ -41,13 +42,9 @@ def parse_daily_from_trend_svg(svg_path: Path, end_day: date) -> dict:
     svg = svg_path.read_text(encoding="utf-8")
     paths = re.findall(r'<path[^>]+d="([^"]+)"[^>]*>', svg)
 
-    # build_trend_svg.py uses Axes(x + 52, 122, 312, 150, days, max(values), label)
-    # Line 1 (bytes): x=96..408, y=122..272
-    # Line 2 (functions): x=480..792, y=122..272
     def extract_points(d: str) -> list[tuple[float, float]]:
         return [(float(x), float(y)) for x, y in re.findall(r"[ML]([\d.]+)\s+([\d.]+)", d)]
 
-    # Y-axis top labels appear right after each chart title.
     def max_axis_value(title: str) -> float:
         m = re.search(rf">{re.escape(title)}</text>(.*?)<text class=\"n e\"", svg, re.S)
         if not m:
@@ -101,15 +98,104 @@ def parse_daily_from_trend_svg(svg_path: Path, end_day: date) -> dict:
             }
         )
 
-    return {"source": "docs/progress-trend.svg", "bytesAxisMax": bytes_top, "functionsAxisMax": funcs_top, "series": series}
+    return {
+        "source": "docs/progress-trend.svg",
+        "bytesAxisMax": bytes_top,
+        "functionsAxisMax": funcs_top,
+        "series": series,
+    }
+
+
+def daily_from_model_trend(trend_rows: dict) -> dict:
+    """Convert build_model_trend.py rows JSON into our snapshot daily shape with family attribution."""
+    series = []
+    max_bytes = 0
+    max_funcs = 0
+    for day in sorted(trend_rows):
+        row = trend_rows[day]
+        total_bytes = int(row.get("total_bytes", 0))
+        total_funcs = int(row.get("total_functions", 0))
+        families = {k: int(v) for k, v in row.get("families", {}).items() if int(v) > 0}
+        new_bytes = sum(families.values()) if families else int(row.get("new_bytes", 0))
+        models = row.get("models", {})
+        distinct_models = len(
+            [m for m in models if m not in ("Not reported", "Scripts and tools", "Contributors (human / unstated)")]
+        )
+        max_bytes = max(max_bytes, total_bytes)
+        max_funcs = max(max_funcs, total_funcs)
+        series.append(
+            {
+                "date": day,
+                "bytes": total_bytes,
+                "functions": total_funcs,
+                "newBytes": new_bytes,
+                "families": families,
+                "distinctModels": distinct_models,
+            }
+        )
+    return {
+        "source": "build_model_trend.py",
+        "bytesAxisMax": max_bytes,
+        "functionsAxisMax": max_funcs,
+        "series": series,
+    }
+
+
+def extract_top_classes(scope: dict, max_per_area: int = 8) -> dict[str, list[dict]]:
+    out: dict[str, list[dict]] = {}
+    for block in scope.get("areas", {}).get("blocks", []):
+        label = block.get("label")
+        if not label:
+            continue
+        classes = block.get("classes") or []
+        top = [
+            {
+                "name": c["name"],
+                "functions": int(c.get("functions", 0)),
+                "bytes": int(c.get("bytes", 0)),
+            }
+            for c in classes[:max_per_area]
+            if c.get("name")
+        ]
+        if top:
+            out[label] = top
+    return out
+
+
+def extract_costs(repo: Path, data: dict, cost_ledger_mod) -> dict | None:
+    costs_path = repo / "data/costs.json"
+    if not costs_path.exists():
+        return None
+    raw = json.loads(costs_path.read_text(encoding="utf-8"))
+    if not raw.get("records"):
+        return None
+    s = cost_ledger_mod.summary(cost_ledger_mod.validate(raw, data), data)
+    avg = s.get("average") or {}
+    return {
+        "inputTokens": int(s["input_all"]),
+        "outputTokens": int(s["output"]),
+        "boatHours": round(float(s["boat_hours"]), 2),
+        "accepted": int(s["accepted"]),
+        "avgInputPerFunc": round(float(avg.get("input", 0))),
+        "avgOutputPerFunc": round(float(avg.get("output", 0))),
+        "avgBoatSeconds": round(float(avg.get("boat_seconds", 0)), 2),
+        "orchestratorIncluded": bool(s.get("orchestrator", False)),
+        "incompleteRuns": int(s.get("incomplete", 0)),
+    }
 
 
 def main() -> None:
-    repo = Path(sys.argv[1] if len(sys.argv) > 1 else "/home/luke/skyrim_decomp").resolve()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("repo", nargs="?", default="/home/luke/skyrim_decomp")
+    parser.add_argument("--trends", help="Optional JSON output from tools/build_model_trend.py --rows-out")
+    args = parser.parse_args()
+
+    repo = Path(args.repo).resolve()
     out_path = Path(__file__).resolve().parents[1] / "src/lib/decomp-snapshot.json"
 
     sys.path.insert(0, str(repo / "tools"))
     import build_progress_svg as ps  # type: ignore
+    import cost_ledger  # type: ignore
 
     data, scope = ps.load(repo)
     st = ps.stats(data, repo)
@@ -140,31 +226,62 @@ def main() -> None:
         if g["bytes"] > 0
     ]
 
+    classes_by_area = extract_top_classes(scope, max_per_area=8)
     areas = [
         {
             "label": label,
             "accepted": accepted,
             "functions": functions,
             "left": max(0, functions - accepted),
+            "topClasses": classes_by_area.get(label, []),
         }
         for label, accepted, functions in ps.area_rows(scope, st)
     ]
 
-    daily = parse_daily_from_trend_svg(repo / "docs/progress-trend.svg", end_day)
-    # Anchor the last point to exact measured totals from progress.json
+    if args.trends and Path(args.trends).exists():
+        import build_model_trend  # type: ignore
+
+        daily = daily_from_model_trend(build_model_trend.load_rows(args.trends))
+    else:
+        daily = parse_daily_from_trend_svg(repo / "docs/progress-trend.svg", end_day)
+
     if daily["series"]:
         daily["series"][-1]["bytes"] = matched_bytes
         daily["series"][-1]["functions"] = st["matched_in"]
-        if len(daily["series"]) >= 2:
+        if len(daily["series"]) >= 2 and not daily["series"][-1].get("families"):
             daily["series"][-1]["newBytes"] = max(0, matched_bytes - daily["series"][-2]["bytes"])
 
-    leaderboard, total_contributors = parse_leaderboard(repo / "LEADERBOARD.md", limit=20)
+    leaderboard, total_contributors = parse_leaderboard(repo / "LEADERBOARD.md", limit=None)
+    costs = extract_costs(repo, data, cost_ledger)
+
+    work_items = [
+        {
+            "id": str(item.get("id", "")),
+            "title": str(item.get("title", "")),
+            "status": str(item.get("status", "planned")),
+            "owner": str(item.get("owner", "")),
+            "acceptance": str(item.get("acceptance", "")),
+            "issueUrl": str(item["issue_url"]) if item.get("issue_url") else None,
+        }
+        for item in data.get("work_items", [])
+    ]
+
+    milestones = [
+        {
+            "date": str(ev.get("date", "")),
+            "title": str(ev.get("title", "")),
+            "detail": str(ev.get("detail", "")),
+        }
+        for ev in reversed(data.get("milestones", []))
+    ]
 
     snapshot = {
         "repoUrl": "https://github.com/Mudcrab-Team/skyrim_decomp",
         "siteUrl": "https://mudcrab-team.github.io/skyrim_decomp/",
         "targetBuildId": build_id,
         "updatedAt": updated_at,
+        "phase": str(data.get("phase", "")),
+        "agentPrompt": "Read https://mudcrab-team.github.io/skyrim_decomp/agents.md and go.",
         "denominator": {
             "functions": den["functions"],
             "bytes": den["bytes"],
@@ -186,13 +303,17 @@ def main() -> None:
             "totalContributors": total_contributors,
             "top": leaderboard,
         },
+        "costs": costs,
+        "workItems": work_items,
+        "milestones": milestones,
     }
 
     out_path.write_text(json.dumps(snapshot, indent=2) + "\n", encoding="utf-8")
     print(
-        f"Wrote {out_path} ({len(daily['series'])} daily points, "
-        f"{st['matched_in']:,}/{den['functions']:,} funcs, "
-        f"{matched_bytes / 1e6:.2f}/{den['bytes'] / 1e6:.2f} MB)"
+        f"Wrote {out_path} ({len(daily['series'])} daily pts, "
+        f"{len(leaderboard)}/{total_contributors} contributors, "
+        f"{len(work_items)} work items, {len(milestones)} milestones, "
+        f"costs={'yes' if costs else 'no'})"
     )
 
 

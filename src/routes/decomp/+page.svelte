@@ -1,13 +1,18 @@
 <script lang="ts">
+	import Check from '@lucide/svelte/icons/check';
+	import Copy from '@lucide/svelte/icons/copy';
 	import ExternalLink from '@lucide/svelte/icons/external-link';
+	import Search from '@lucide/svelte/icons/search';
 	import {
+		MODEL_FAMILIES,
 		decompSnapshot,
 		formatAxisBytes,
 		formatAxisCount,
 		formatFullDate,
 		formatMB,
 		formatPct,
-		formatShortDate
+		formatShortDate,
+		formatTokens
 	} from '#lib/decomp.ts';
 	import { buildResponsiveSrcset } from '#lib/images.ts';
 	import { getDecompArea, getDecompSnapshot } from './decomp.remote.ts';
@@ -30,14 +35,63 @@
 	const series = $derived(daily.series);
 
 	let sortBy = $state<'bytes' | 'functions'>('bytes');
+	let leaderSearch = $state('');
+	let copiedPrompt = $state(false);
 	let activeDay = $state(Math.max(0, decompSnapshot.daily.series.length - 1));
 
 	const selectedPoint = $derived(series[activeDay] ?? series[series.length - 1]);
+	const hasFamilyData = $derived(
+		series.some((pt) => pt.families && Object.keys(pt.families).length > 0)
+	);
+	const familyTotals = $derived.by(() => {
+		const totals: Record<string, number> = {};
+		for (const pt of series) {
+			if (!pt.families) continue;
+			for (const [k, v] of Object.entries(pt.families)) {
+				totals[k] = (totals[k] ?? 0) + v;
+			}
+		}
+		return totals;
+	});
+	const hasRecentWindow = $derived(
+		leaderboard.top.some((r) => typeof r.recent7d === 'number' || typeof r.recent24h === 'number')
+	);
+
+	const agentPrompt = $derived(
+		snapshot.agentPrompt ?? 'Read https://mudcrab-team.github.io/skyrim_decomp/agents.md and go.'
+	);
+
+	async function copyPrompt() {
+		try {
+			await navigator.clipboard.writeText(agentPrompt);
+			copiedPrompt = true;
+			setTimeout(() => (copiedPrompt = false), 2000);
+		} catch {
+			copiedPrompt = false;
+		}
+	}
 
 	const sortedContributors = $derived.by(() => {
-		const copy = [...leaderboard.top];
-		copy.sort((a, b) => (sortBy === 'bytes' ? b.bytes - a.bytes : b.functions - a.functions));
-		return copy;
+		const q = leaderSearch.trim().toLowerCase();
+		const filtered = q
+			? leaderboard.top.filter((r) => r.handle.toLowerCase().includes(q))
+			: [...leaderboard.top];
+		filtered.sort((a, b) => (sortBy === 'bytes' ? b.bytes - a.bytes : b.functions - a.functions));
+		return filtered;
+	});
+
+	const workItems = $derived(snapshot.workItems ?? []);
+	const milestones = $derived(snapshot.milestones ?? []);
+	const costs = $derived(snapshot.costs ?? null);
+	const workCounts = $derived.by(() => {
+		const counts = { active: 0, blocked: 0, planned: 0, done: 0 };
+		for (const item of workItems) {
+			if (item.status === 'active') counts.active += 1;
+			else if (item.status === 'blocked') counts.blocked += 1;
+			else if (item.status === 'done') counts.done += 1;
+			else counts.planned += 1;
+		}
+		return counts;
 	});
 
 	const pipelineRows = $derived([
@@ -247,6 +301,46 @@
 	</header>
 
 	<div class="page-container space-y-12 pb-20">
+		<!-- Join / Contribute CTA -->
+		<section aria-labelledby="join-heading" class="panel-card">
+			<div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+				<div>
+					<h2 id="join-heading" class="section-heading">Help match functions</h2>
+					<p class="mt-1.5 text-sm text-[#b9c4cf]">
+						Point your coding agent at the instructions below. Requires your own Steam copy of Skyrim
+						Special Edition.
+					</p>
+				</div>
+				<a
+					href="{snapshot.siteUrl}join.html"
+					target="_blank"
+					rel="noopener noreferrer"
+					class="ext-pill ext-pill-ghost shrink-0 self-start text-sm md:self-auto"
+				>
+					<span>Read full guide</span>
+					<ExternalLink size={14} aria-hidden="true" />
+				</a>
+			</div>
+			<div class="mt-4 flex flex-wrap items-center gap-2 border border-white/15 bg-[#080c12] p-2.5">
+				<code class="min-w-0 flex-1 break-all font-mono text-xs text-[#dce6ef] sm:text-sm"
+					>{agentPrompt}</code
+				>
+				<button
+					type="button"
+					class="inline-flex shrink-0 cursor-pointer items-center gap-1.5 border border-[#91bdd3]/45 bg-[#14202d] px-3 py-1.5 text-xs text-[#eaf2f8] hover:border-[#91bdd3]"
+					onclick={copyPrompt}
+				>
+					{#if copiedPrompt}
+						<Check size={14} aria-hidden="true" />
+						<span>Copied</span>
+					{:else}
+						<Copy size={14} aria-hidden="true" />
+						<span>Copy</span>
+					{/if}
+				</button>
+			</div>
+		</section>
+
 		<!-- Summary KPIs & Dual Progress Bars -->
 		<section aria-labelledby="summary-heading" class="panel-card">
 			<span class="corners" aria-hidden="true">
@@ -455,12 +549,27 @@
 				</figure>
 			</div>
 
-			<!-- New bytes per day bar chart -->
+			<!-- New bytes per day bar chart (stacked by model family when attribution data is present) -->
 			<figure class="panel-card chart-card mt-5">
 				<figcaption class="chart-caption">
-					<span>New bytes matched per day</span>
+					<span>{hasFamilyData ? 'New bytes matched by model family' : 'New bytes matched per day'}</span>
 					<small>peak {formatMB(maxNewBytes)}</small>
 				</figcaption>
+				{#if hasFamilyData}
+					<ul class="m-0 mb-4 flex list-none flex-wrap justify-center gap-x-4 gap-y-1.5 p-0 text-xs text-[#b9c4cf]">
+						{#each MODEL_FAMILIES as fam (fam.name)}
+							<li class="inline-flex items-center gap-1.5">
+								<span
+									class="inline-block h-2.5 w-2.5 rotate-45"
+									style="background-color: {fam.color}"
+									aria-hidden="true"
+								></span>
+								<span>{fam.name}</span>
+								<b class="font-mono text-[#eef2f6]">{formatMB(familyTotals[fam.name] ?? 0)}</b>
+							</li>
+						{/each}
+					</ul>
+				{/if}
 				<div class="chart-field chart-field-bars">
 					<span class="y-label y-top">{formatAxisBytes(maxNewBytes)}</span>
 					<span class="y-label y-mid">{formatAxisBytes(maxNewBytes / 2)}</span>
@@ -476,10 +585,27 @@
 								onmouseenter={() => (activeDay = i)}
 								onclick={() => (activeDay = i)}
 							>
-								<span
-									class="bar-col"
-									style="height: {point.newBytes > 0 ? Math.max(1.5, h) : 0}%"
-								></span>
+								{#if hasFamilyData && point.families && point.newBytes > 0}
+									<span
+										class="flex w-full flex-col-reverse"
+										style="height: {Math.max(1.5, h)}%"
+									>
+										{#each MODEL_FAMILIES as fam (fam.name)}
+											{@const famBytes = point.families[fam.name] ?? 0}
+											{#if famBytes > 0}
+												<span
+													class="block w-full"
+													style="height: {(famBytes / point.newBytes) * 100}%; background-color: {fam.color}"
+												></span>
+											{/if}
+										{/each}
+									</span>
+								{:else}
+									<span
+										class="bar-col"
+										style="height: {point.newBytes > 0 ? Math.max(1.5, h) : 0}%"
+									></span>
+								{/if}
 							</button>
 						{/each}
 					</div>
@@ -616,10 +742,67 @@
 								style="width: {barPct(detail.accepted, detail.functions)}%"
 							></div>
 						</div>
+						{#if area.topClasses && area.topClasses.length > 0}
+							<details class="mt-2">
+								<summary class="cursor-pointer text-xs text-[#91bdd3] hover:text-[#dbefff]">
+									Top {area.topClasses.length} classes
+								</summary>
+								<ul class="m-0 mt-1.5 list-none space-y-1 border-l border-white/15 pl-3 text-xs text-[#b9c4cf]">
+									{#each area.topClasses as cls (cls.name)}
+										<li class="flex justify-between gap-2 font-mono">
+											<span class="truncate">{cls.name}</span>
+											<span class="shrink-0 text-[#8d98a3]">
+												{cls.functions} fn &middot; {formatMB(cls.bytes)}
+											</span>
+										</li>
+									{/each}
+								</ul>
+							</details>
+						{/if}
 					</li>
 				{/each}
 			</ul>
 		</section>
+
+		<!-- Compute & Token Costs -->
+		{#if costs}
+			<section aria-labelledby="costs-heading" class="panel-card">
+				<div class="flex flex-wrap items-baseline justify-between gap-2">
+					<h2 id="costs-heading" class="section-heading">Compute &amp; token ledger</h2>
+					<span class="text-xs text-[#9aa5b0]">
+						{costs.orchestratorIncluded ? 'Includes orchestrator + subagents' : 'Subagents only'}
+						{#if costs.incompleteRuns > 0}
+							&middot; {costs.incompleteRuns} in progress
+						{/if}
+					</span>
+				</div>
+				<div class="kpi-grid mt-5">
+					<div class="kpi-cell">
+						<p class="kpi-label">Input tokens (incl. cache)</p>
+						<strong class="kpi-value">{formatTokens(costs.inputTokens)}</strong>
+						<small class="kpi-note">{costs.inputTokens.toLocaleString('en-US')}</small>
+					</div>
+					<div class="kpi-cell">
+						<p class="kpi-label">Output tokens</p>
+						<strong class="kpi-value">{formatTokens(costs.outputTokens)}</strong>
+						<small class="kpi-note">{costs.outputTokens.toLocaleString('en-US')}</small>
+					</div>
+					<div class="kpi-cell">
+						<p class="kpi-label">Boat verifier compute</p>
+						<strong class="kpi-value">{costs.boatHours.toFixed(2)} h</strong>
+						<small class="kpi-note">partly estimated</small>
+					</div>
+					<div class="kpi-cell">
+						<p class="kpi-label">Avg / accepted function</p>
+						<strong class="kpi-value">{costs.avgInputPerFunc.toLocaleString('en-US')} in</strong>
+						<small class="kpi-note">
+							{costs.avgOutputPerFunc.toLocaleString('en-US')} out &middot; {costs.avgBoatSeconds}s
+							Boat
+						</small>
+					</div>
+				</div>
+			</section>
+		{/if}
 
 		<!-- Contributor Leaderboard -->
 		<section aria-labelledby="leaderboard-heading" class="panel-card">
@@ -627,31 +810,47 @@
 				<div>
 					<h2 id="leaderboard-heading" class="section-heading">Contributor leaderboard</h2>
 					<p class="mt-1 text-xs text-[#9aa5b0]">
-						Top {leaderboard.top.length} of {leaderboard.totalContributors} recorded contributors. Credit
-						is a recorded claim, not proof of authorship.
+						Showing {sortedContributors.length} of {leaderboard.totalContributors} recorded contributors.
+						Credit is a recorded claim, not proof of authorship.
 					</p>
 				</div>
-				<div class="sort-group" role="group" aria-label="Sort leaderboard">
-					<button
-						type="button"
-						class={['sort-btn', { 'is-active': sortBy === 'bytes' }]}
-						aria-pressed={sortBy === 'bytes'}
-						onclick={() => (sortBy = 'bytes')}
-					>
-						Sort by bytes
-					</button>
-					<button
-						type="button"
-						class={['sort-btn', { 'is-active': sortBy === 'functions' }]}
-						aria-pressed={sortBy === 'functions'}
-						onclick={() => (sortBy = 'functions')}
-					>
-						Sort by functions
-					</button>
+				<div class="flex flex-wrap items-center gap-2">
+					<div class="relative">
+						<Search
+							size={14}
+							class="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-[#8d98a3]"
+							aria-hidden="true"
+						/>
+						<input
+							type="search"
+							bind:value={leaderSearch}
+							placeholder="Filter handle..."
+							aria-label="Filter contributors"
+							class="w-40 border border-white/20 bg-[#080c12] py-1.5 pr-2.5 pl-8 text-xs text-[#e6ebf0] placeholder:text-[#7c8894]"
+						/>
+					</div>
+					<div class="sort-group" role="group" aria-label="Sort leaderboard">
+						<button
+							type="button"
+							class={['sort-btn', { 'is-active': sortBy === 'bytes' }]}
+							aria-pressed={sortBy === 'bytes'}
+							onclick={() => (sortBy = 'bytes')}
+						>
+							Sort by bytes
+						</button>
+						<button
+							type="button"
+							class={['sort-btn', { 'is-active': sortBy === 'functions' }]}
+							aria-pressed={sortBy === 'functions'}
+							onclick={() => (sortBy = 'functions')}
+						>
+							Sort by functions
+						</button>
+					</div>
 				</div>
 			</div>
 
-			<div class="mt-5 overflow-x-auto" role="region" aria-label="Leaderboard table">
+			<div class="mt-5 max-h-[30rem] overflow-auto" role="region" aria-label="Leaderboard table">
 				<table class="leader-table">
 					<thead>
 						<tr>
@@ -659,6 +858,9 @@
 							<th>Contributor</th>
 							<th class="text-right">Functions</th>
 							<th class="text-right">Bytes</th>
+							{#if hasRecentWindow}
+								<th class="text-right">7d</th>
+							{/if}
 							<th class="text-right">Tier</th>
 						</tr>
 					</thead>
@@ -678,6 +880,11 @@
 								</td>
 								<td class="text-right font-mono">{row.functions.toLocaleString('en-US')}</td>
 								<td class="text-right font-mono">{row.bytes.toLocaleString('en-US')}</td>
+								{#if hasRecentWindow}
+									<td class="text-right font-mono text-[#91bdd3]">
+										{row.recent7d ? `+${row.recent7d}` : '—'}
+									</td>
+								{/if}
 								<td class="text-right">
 									<span class="tier-pill">{row.tier}</span>
 								</td>
@@ -687,6 +894,71 @@
 				</table>
 			</div>
 		</section>
+
+		<!-- Project Phase, Work Queue & Milestone Timeline -->
+		{#if workItems.length > 0 || milestones.length > 0}
+			<div class="grid gap-6 lg:grid-cols-2">
+				{#if workItems.length > 0}
+					<section aria-labelledby="work-heading" class="panel-card">
+						<div class="flex flex-wrap items-baseline justify-between gap-2">
+							<h2 id="work-heading" class="section-heading">
+								Work queue{snapshot.phase ? ` · ${snapshot.phase}` : ''}
+							</h2>
+							<span class="text-xs text-[#9aa5b0]">
+								{workCounts.active} active &middot; {workCounts.blocked} blocked &middot; {workCounts.planned}
+								planned &middot; {workCounts.done} done
+							</span>
+						</div>
+						<ul class="m-0 mt-5 list-none space-y-3 p-0">
+							{#each workItems as item (item.id || item.title)}
+								<li class="border border-white/10 bg-[#0b1118] p-3">
+									<div class="flex flex-wrap items-center justify-between gap-2">
+										<span class="tier-pill">{item.status}</span>
+										{#if item.owner}
+											<span class="font-mono text-xs text-[#8d98a3]">@{item.owner}</span>
+										{/if}
+									</div>
+									<h3 class="mt-2 text-sm font-medium text-[#eef2f6]">
+										{#if item.issueUrl}
+											<a
+												href={item.issueUrl}
+												target="_blank"
+												rel="noopener noreferrer"
+												class="leader-link"
+											>
+												{item.title}
+											</a>
+										{:else}
+											{item.title}
+										{/if}
+									</h3>
+									{#if item.acceptance}
+										<p class="mt-1 text-xs text-[#9aa5b0]">{item.acceptance}</p>
+									{/if}
+								</li>
+							{/each}
+						</ul>
+					</section>
+				{/if}
+
+				{#if milestones.length > 0}
+					<section aria-labelledby="milestones-heading" class="panel-card">
+						<h2 id="milestones-heading" class="section-heading">Milestone timeline</h2>
+						<ol class="m-0 mt-5 list-none space-y-4 border-l border-[#91bdd3]/30 pl-4">
+							{#each milestones as ev (ev.date + ev.title)}
+								<li>
+									<time datetime={ev.date} class="font-mono text-xs text-[#91bdd3]">
+										{formatFullDate(ev.date)}
+									</time>
+									<h3 class="mt-0.5 text-sm font-medium text-[#eef2f6]">{ev.title}</h3>
+									<p class="mt-1 text-xs text-[#9aa5b0]">{ev.detail}</p>
+								</li>
+							{/each}
+						</ol>
+					</section>
+				{/if}
+			</div>
+		{/if}
 
 		<!-- How it works + Legal boundary -->
 		<section aria-labelledby="how-heading" class="grid gap-5 md:grid-cols-3">

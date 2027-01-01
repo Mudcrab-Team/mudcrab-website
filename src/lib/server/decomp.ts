@@ -31,6 +31,15 @@ export function validateDecompSnapshot(
 	if (!isNonEmptyString(raw.targetBuildId, 128) || !isNonEmptyString(raw.updatedAt, 64)) {
 		return { ok: false, error: 'Missing or invalid targetBuildId / updatedAt.' };
 	}
+	if (raw.phase !== undefined && (typeof raw.phase !== 'string' || raw.phase.length > 128)) {
+		return { ok: false, error: 'Invalid phase.' };
+	}
+	if (
+		raw.agentPrompt !== undefined &&
+		(typeof raw.agentPrompt !== 'string' || raw.agentPrompt.length > 512)
+	) {
+		return { ok: false, error: 'Invalid agentPrompt.' };
+	}
 
 	const denom = raw.denominator;
 	if (!isRecord(denom) || !isFiniteNonNeg(denom.functions) || !isFiniteNonNeg(denom.bytes)) {
@@ -81,6 +90,21 @@ export function validateDecompSnapshot(
 		) {
 			return { ok: false, error: 'Invalid area entry.' };
 		}
+		if (area.topClasses !== undefined) {
+			if (!Array.isArray(area.topClasses) || area.topClasses.length > 32) {
+				return { ok: false, error: 'Invalid area topClasses.' };
+			}
+			for (const cls of area.topClasses) {
+				if (
+					!isRecord(cls) ||
+					!isNonEmptyString(cls.name, 160) ||
+					!isFiniteNonNeg(cls.functions) ||
+					!isFiniteNonNeg(cls.bytes)
+				) {
+					return { ok: false, error: 'Invalid class item.' };
+				}
+			}
+		}
 	}
 
 	const daily = raw.daily;
@@ -105,6 +129,15 @@ export function validateDecompSnapshot(
 		) {
 			return { ok: false, error: 'Invalid daily series point.' };
 		}
+		if (pt.families !== undefined) {
+			if (!isRecord(pt.families)) return { ok: false, error: 'Invalid daily families map.' };
+			for (const val of Object.values(pt.families)) {
+				if (!isFiniteNonNeg(val)) return { ok: false, error: 'Invalid family byte value.' };
+			}
+		}
+		if (pt.distinctModels !== undefined && !isFiniteNonNeg(pt.distinctModels)) {
+			return { ok: false, error: 'Invalid distinctModels value.' };
+		}
 	}
 
 	const leaderboard = raw.leaderboard;
@@ -112,7 +145,7 @@ export function validateDecompSnapshot(
 		!isRecord(leaderboard) ||
 		!isFiniteNonNeg(leaderboard.totalContributors) ||
 		!Array.isArray(leaderboard.top) ||
-		leaderboard.top.length > 200
+		leaderboard.top.length > 500
 	) {
 		return { ok: false, error: 'Invalid leaderboard object.' };
 	}
@@ -126,6 +159,58 @@ export function validateDecompSnapshot(
 			!isNonEmptyString(row.tier, 32)
 		) {
 			return { ok: false, error: 'Invalid leaderboard entry.' };
+		}
+	}
+
+	if (raw.costs !== undefined && raw.costs !== null) {
+		const c = raw.costs;
+		if (
+			!isRecord(c) ||
+			!isFiniteNonNeg(c.inputTokens) ||
+			!isFiniteNonNeg(c.outputTokens) ||
+			!isFiniteNonNeg(c.boatHours) ||
+			!isFiniteNonNeg(c.accepted) ||
+			!isFiniteNonNeg(c.avgInputPerFunc) ||
+			!isFiniteNonNeg(c.avgOutputPerFunc) ||
+			!isFiniteNonNeg(c.avgBoatSeconds) ||
+			typeof c.orchestratorIncluded !== 'boolean' ||
+			!isFiniteNonNeg(c.incompleteRuns)
+		) {
+			return { ok: false, error: 'Invalid costs object.' };
+		}
+	}
+
+	if (raw.workItems !== undefined) {
+		if (!Array.isArray(raw.workItems) || raw.workItems.length > 200) {
+			return { ok: false, error: 'Invalid workItems array.' };
+		}
+		for (const item of raw.workItems) {
+			if (
+				!isRecord(item) ||
+				!isNonEmptyString(item.id, 128) ||
+				!isNonEmptyString(item.title, 256) ||
+				!isNonEmptyString(item.status, 32) ||
+				typeof item.owner !== 'string' ||
+				typeof item.acceptance !== 'string'
+			) {
+				return { ok: false, error: 'Invalid work item.' };
+			}
+		}
+	}
+
+	if (raw.milestones !== undefined) {
+		if (!Array.isArray(raw.milestones) || raw.milestones.length > 200) {
+			return { ok: false, error: 'Invalid milestones array.' };
+		}
+		for (const ev of raw.milestones) {
+			if (
+				!isRecord(ev) ||
+				!isNonEmptyString(ev.date, 32) ||
+				!isNonEmptyString(ev.title, 256) ||
+				typeof ev.detail !== 'string'
+			) {
+				return { ok: false, error: 'Invalid milestone entry.' };
+			}
 		}
 	}
 
@@ -207,19 +292,25 @@ export async function loadDecompFromD1(db?: D1Database): Promise<DecompDataResul
 			return { ...decompSnapshot, source: 'fallback', ingestedAt: null };
 		}
 
-		const dailyRows = await db
-			.prepare('SELECT date, bytes, functions, new_bytes FROM decomp_daily ORDER BY date ASC')
-			.all<{ date: string; bytes: number; functions: number; new_bytes: number }>();
+		const hasFamilyAttribution = parsed.value.daily.series.some(
+			(pt) => pt.families && Object.keys(pt.families).length > 0
+		);
+		let series: DecompDailyPoint[] = parsed.value.daily.series;
 
-		const series: DecompDailyPoint[] =
-			dailyRows.results && dailyRows.results.length > 0
-				? dailyRows.results.map((r) => ({
-						date: r.date,
-						bytes: r.bytes,
-						functions: r.functions,
-						newBytes: r.new_bytes
-					}))
-				: parsed.value.daily.series;
+		// Only overlay decomp_daily rows when the payload has no per-day model-family breakdown
+		if (!hasFamilyAttribution) {
+			const dailyRows = await db
+				.prepare('SELECT date, bytes, functions, new_bytes FROM decomp_daily ORDER BY date ASC')
+				.all<{ date: string; bytes: number; functions: number; new_bytes: number }>();
+			if (dailyRows.results && dailyRows.results.length > 0) {
+				series = dailyRows.results.map((r) => ({
+					date: r.date,
+					bytes: r.bytes,
+					functions: r.functions,
+					newBytes: r.new_bytes
+				}));
+			}
+		}
 
 		return {
 			...parsed.value,

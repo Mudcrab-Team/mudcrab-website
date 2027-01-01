@@ -1,0 +1,49 @@
+# Drop this workflow into Mudcrab-Team/skyrim_decomp/.github/workflows/push-mudcrab-summary.yml
+# Requires Actions secret DECOMP_INGEST_TOKEN (already configured on Mudcrab-Team/skyrim_decomp).
+name: Push summary to mudcrab.dev
+
+on:
+  schedule:
+    # Every 30 minutes (avoids running on every single PR merge)
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: push-mudcrab-summary
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout skyrim_decomp (full history for model trends)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Checkout mudcrab-website sync script
+        uses: actions/checkout@v4
+        with:
+          repository: Mudcrab-Team/mudcrab-website
+          path: mudcrab-website
+          sparse-checkout: scripts/sync-decomp.py
+
+      - name: Build model trends JSON
+        run: python3 tools/build_model_trend.py --rows-out /tmp/trends.json
+
+      - name: Build compact snapshot JSON
+        run: |
+          python3 mudcrab-website/scripts/sync-decomp.py . --trends /tmp/trends.json
+          mv mudcrab-website/src/lib/decomp-snapshot.json /tmp/decomp-snapshot.json
+
+      - name: Push snapshot to mudcrab.dev D1 ingest endpoint
+        env:
+          DECOMP_INGEST_TOKEN: ${{ secrets.DECOMP_INGEST_TOKEN }}
+        run: |
+          curl -fsS -X POST "https://mudcrab.dev/api/decomp/ingest" \
+            -H "Authorization: Bearer ${DECOMP_INGEST_TOKEN}" \
+            -H "Content-Type: application/json" \
+            --data-binary @/tmp/decomp-snapshot.json

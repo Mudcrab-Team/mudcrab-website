@@ -8,11 +8,18 @@ export type DecompSegment = {
 	acceptedBytes: number;
 };
 
+export type DecompClassItem = {
+	name: string;
+	functions: number;
+	bytes: number;
+};
+
 export type DecompArea = {
 	label: string;
 	accepted: number;
 	functions: number;
 	left: number;
+	topClasses?: DecompClassItem[];
 };
 
 export type DecompDailyPoint = {
@@ -20,6 +27,8 @@ export type DecompDailyPoint = {
 	bytes: number;
 	functions: number;
 	newBytes: number;
+	families?: Record<string, number>;
+	distinctModels?: number;
 };
 
 export type DecompContributor = {
@@ -28,6 +37,35 @@ export type DecompContributor = {
 	functions: number;
 	bytes: number;
 	tier: string;
+	recent24h?: number;
+	recent7d?: number;
+};
+
+export type DecompCosts = {
+	inputTokens: number;
+	outputTokens: number;
+	boatHours: number;
+	accepted: number;
+	avgInputPerFunc: number;
+	avgOutputPerFunc: number;
+	avgBoatSeconds: number;
+	orchestratorIncluded: boolean;
+	incompleteRuns: number;
+};
+
+export type DecompWorkItem = {
+	id: string;
+	title: string;
+	status: string;
+	owner: string;
+	acceptance: string;
+	issueUrl: string | null;
+};
+
+export type DecompMilestone = {
+	date: string;
+	title: string;
+	detail: string;
 };
 
 export type DecompSnapshot = {
@@ -35,6 +73,8 @@ export type DecompSnapshot = {
 	siteUrl: string;
 	targetBuildId: string;
 	updatedAt: string;
+	phase?: string;
+	agentPrompt?: string;
 	denominator: {
 		functions: number;
 		bytes: number;
@@ -61,12 +101,31 @@ export type DecompSnapshot = {
 		totalContributors: number;
 		top: DecompContributor[];
 	};
+	costs?: DecompCosts | null;
+	workItems?: DecompWorkItem[];
+	milestones?: DecompMilestone[];
 };
+
+/** Stacking order & colorblind-validated palette matching skyrim_decomp/tools/site_charts.py. */
+export const MODEL_FAMILIES = [
+	{ name: 'Claude', color: '#d9644a' },
+	{ name: 'GPT / Codex', color: '#3f86e0' },
+	{ name: 'Scripts and tools', color: '#c08c14' },
+	{ name: 'Other models', color: '#a97bd0' },
+	{ name: 'Contributors (human / unstated)', color: '#2e9a5c' },
+	{ name: 'Not reported', color: '#7d807a' }
+] as const;
 
 export const decompSnapshot = snapshotData as DecompSnapshot;
 
 export function formatMB(bytes: number): string {
 	return bytes >= 1e6 ? `${(bytes / 1e6).toFixed(2)} MB` : `${(bytes / 1e3).toFixed(1)} KB`;
+}
+
+export function formatTokens(n: number): string {
+	if (n >= 1e6) return `${(n / 1e6).toFixed(1)}M`;
+	if (n >= 1e3) return `${(n / 1e3).toFixed(1)}K`;
+	return n.toLocaleString('en-US');
 }
 
 export function formatPct(part: number, whole: number): string {

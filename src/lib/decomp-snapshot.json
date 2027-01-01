@@ -3,6 +3,8 @@
   "siteUrl": "https://mudcrab-team.github.io/skyrim_decomp/",
   "targetBuildId": "sse-steam-1-7-104",
   "updatedAt": "2027-01-01T14:02:00Z",
+  "phase": "First matches",
+  "agentPrompt": "Read https://mudcrab-team.github.io/skyrim_decomp/agents.md and go.",
   "denominator": {
     "functions": 133292,
     "bytes": 22450467
@@ -59,49 +61,293 @@
       "label": "Other engine classes",
       "accepted": 11392,
       "functions": 11959,
-      "left": 567
+      "left": 567,
+      "topClasses": [
+        {
+          "name": "CombatBehaviorTreeNodeObjectBase<>",
+          "functions": 688,
+          "bytes": 47427
+        },
+        {
+          "name": "CombatNavmeshSearchT<>",
+          "functions": 112,
+          "bytes": 43047
+        },
+        {
+          "name": "ConcreteFormFactory<>",
+          "functions": 460,
+          "bytes": 36479
+        },
+        {
+          "name": "CombatInventoryItemMagicT<>",
+          "functions": 525,
+          "bytes": 32240
+        },
+        {
+          "name": "SkyrimVM",
+          "functions": 111,
+          "bytes": 26344
+        },
+        {
+          "name": "CombatPathT<>",
+          "functions": 287,
+          "bytes": 25974
+        },
+        {
+          "name": "CopyableCallable<>",
+          "functions": 264,
+          "bytes": 20130
+        },
+        {
+          "name": "AutoRegisterFactory<>",
+          "functions": 433,
+          "bytes": 18619
+        }
+      ]
     },
     {
       "label": "Bethesda engine (BS*)",
       "accepted": 6066,
       "functions": 6241,
-      "left": 175
+      "left": 175,
+      "topClasses": [
+        {
+          "name": "BSTDerivedCreator<>",
+          "functions": 1296,
+          "bytes": 85491
+        },
+        {
+          "name": "NativeFunction1<>",
+          "functions": 342,
+          "bytes": 40801
+        },
+        {
+          "name": "BSScript::Internal::VirtualMachine",
+          "functions": 90,
+          "bytes": 36632
+        },
+        {
+          "name": "NativeFunction2<>",
+          "functions": 189,
+          "bytes": 29033
+        },
+        {
+          "name": "NativeFunction0<>",
+          "functions": 270,
+          "bytes": 22948
+        },
+        {
+          "name": "EntryDB<>",
+          "functions": 66,
+          "bytes": 14824
+        },
+        {
+          "name": "BSLightingShaderProperty",
+          "functions": 27,
+          "bytes": 13280
+        },
+        {
+          "name": "BSPlatform::BSUserContentSearcherAgent",
+          "functions": 16,
+          "bytes": 11885
+        }
+      ]
     },
     {
       "label": "Forms (TES*, BGS*)",
       "accepted": 3214,
       "functions": 3472,
-      "left": 258
+      "left": 258,
+      "topClasses": [
+        {
+          "name": "TESObjectREFR",
+          "functions": 168,
+          "bytes": 45743
+        },
+        {
+          "name": "TESNPC",
+          "functions": 45,
+          "bytes": 25466
+        },
+        {
+          "name": "Projectile",
+          "functions": 54,
+          "bytes": 15034
+        },
+        {
+          "name": "TESRace",
+          "functions": 15,
+          "bytes": 11449
+        },
+        {
+          "name": "TESQuest",
+          "functions": 17,
+          "bytes": 10526
+        },
+        {
+          "name": "TESObjectWEAP",
+          "functions": 28,
+          "bytes": 9265
+        },
+        {
+          "name": "TESPackage",
+          "functions": 15,
+          "bytes": 8881
+        },
+        {
+          "name": "TESObjectCELL",
+          "functions": 22,
+          "bytes": 7191
+        }
+      ]
     },
     {
       "label": "NetImmerse (Ni*)",
       "accepted": 2086,
       "functions": 2152,
-      "left": 66
+      "left": 66,
+      "topClasses": [
+        {
+          "name": "NiStream",
+          "functions": 24,
+          "bytes": 7385
+        },
+        {
+          "name": "NiNode",
+          "functions": 31,
+          "bytes": 6340
+        },
+        {
+          "name": "NiPSysEmitterCtlr",
+          "functions": 25,
+          "bytes": 5990
+        },
+        {
+          "name": "NiControllerSequence",
+          "functions": 13,
+          "bytes": 5313
+        },
+        {
+          "name": "NiPSysPlanarCollider",
+          "functions": 11,
+          "bytes": 5223
+        },
+        {
+          "name": "NiPSysGravityModifier",
+          "functions": 9,
+          "bytes": 4654
+        },
+        {
+          "name": "NiGeometry",
+          "functions": 22,
+          "bytes": 4501
+        },
+        {
+          "name": "NiLookAtInterpolator",
+          "functions": 17,
+          "bytes": 4101
+        }
+      ]
     },
     {
       "label": "Magic",
       "accepted": 525,
       "functions": 552,
-      "left": 27
+      "left": 27,
+      "topClasses": [
+        {
+          "name": "ActorMagicCaster",
+          "functions": 36,
+          "bytes": 9400
+        },
+        {
+          "name": "MagicCaster",
+          "functions": 37,
+          "bytes": 7888
+        },
+        {
+          "name": "MagicMenu",
+          "functions": 4,
+          "bytes": 4167
+        },
+        {
+          "name": "SummonCreatureEffect",
+          "functions": 10,
+          "bytes": 3544
+        },
+        {
+          "name": "ActiveEffect",
+          "functions": 27,
+          "bytes": 3257
+        },
+        {
+          "name": "MagicItem",
+          "functions": 36,
+          "bytes": 2662
+        },
+        {
+          "name": "ValueModifierEffect",
+          "functions": 18,
+          "bytes": 2511
+        },
+        {
+          "name": "AlchemyItem",
+          "functions": 30,
+          "bytes": 2284
+        }
+      ]
     },
     {
       "label": "Actors",
       "accepted": 493,
       "functions": 538,
-      "left": 45
+      "left": 45,
+      "topClasses": [
+        {
+          "name": "Actor",
+          "functions": 339,
+          "bytes": 121303
+        },
+        {
+          "name": "PlayerCharacter",
+          "functions": 157,
+          "bytes": 51099
+        },
+        {
+          "name": "AIProcess",
+          "functions": 9,
+          "bytes": 4390
+        },
+        {
+          "name": "Character",
+          "functions": 30,
+          "bytes": 3797
+        },
+        {
+          "name": "BGSVisitProceduresProcess",
+          "functions": 2,
+          "bytes": 81
+        },
+        {
+          "name": "Actor::ForEachSpellVisitor",
+          "functions": 1,
+          "bytes": 43
+        }
+      ]
     },
     {
       "label": "No class known",
       "accepted": 73023,
       "functions": 81378,
-      "left": 8355
+      "left": 8355,
+      "topClasses": []
     },
     {
       "label": "Middleware, class known",
       "accepted": 4081,
       "functions": 4340,
-      "left": 259
+      "left": 259,
+      "topClasses": []
     }
   ],
   "daily": {
@@ -565,7 +811,451 @@
         "functions": 680,
         "bytes": 123927,
         "tier": "100+"
+      },
+      {
+        "rank": 21,
+        "handle": "@flamingdoritos",
+        "functions": 831,
+        "bytes": 118063,
+        "tier": "100+"
+      },
+      {
+        "rank": 22,
+        "handle": "@piktrip",
+        "functions": 599,
+        "bytes": 108162,
+        "tier": "100+"
+      },
+      {
+        "rank": 23,
+        "handle": "@kobabyte",
+        "functions": 482,
+        "bytes": 83250,
+        "tier": "100+"
+      },
+      {
+        "rank": 24,
+        "handle": "@yn1046",
+        "functions": 354,
+        "bytes": 64759,
+        "tier": "100+"
+      },
+      {
+        "rank": 25,
+        "handle": "@ichxorya",
+        "functions": 443,
+        "bytes": 38375,
+        "tier": "100+"
+      },
+      {
+        "rank": 26,
+        "handle": "@smilingpumkin",
+        "functions": 102,
+        "bytes": 36500,
+        "tier": "100+"
+      },
+      {
+        "rank": 27,
+        "handle": "@v0id-array",
+        "functions": 436,
+        "bytes": 34943,
+        "tier": "100+"
+      },
+      {
+        "rank": 28,
+        "handle": "@profunctorial",
+        "functions": 891,
+        "bytes": 34666,
+        "tier": "100+"
+      },
+      {
+        "rank": 29,
+        "handle": "@pondturtle",
+        "functions": 197,
+        "bytes": 29194,
+        "tier": "100+"
+      },
+      {
+        "rank": 30,
+        "handle": "@brekembe",
+        "functions": 364,
+        "bytes": 27558,
+        "tier": "100+"
+      },
+      {
+        "rank": 31,
+        "handle": "@maddsoap",
+        "functions": 53,
+        "bytes": 27417,
+        "tier": "10+"
+      },
+      {
+        "rank": 32,
+        "handle": "@jiro3000",
+        "functions": 120,
+        "bytes": 26812,
+        "tier": "100+"
+      },
+      {
+        "rank": 33,
+        "handle": "@moppy771",
+        "functions": 44,
+        "bytes": 24207,
+        "tier": "10+"
+      },
+      {
+        "rank": 34,
+        "handle": "@sresende-ux",
+        "functions": 176,
+        "bytes": 22310,
+        "tier": "100+"
+      },
+      {
+        "rank": 35,
+        "handle": "@durakstoneeater",
+        "functions": 149,
+        "bytes": 18926,
+        "tier": "100+"
+      },
+      {
+        "rank": 36,
+        "handle": "@patrickjnr",
+        "functions": 159,
+        "bytes": 16553,
+        "tier": "100+"
+      },
+      {
+        "rank": 37,
+        "handle": "@therealnero",
+        "functions": 94,
+        "bytes": 13623,
+        "tier": "10+"
+      },
+      {
+        "rank": 38,
+        "handle": "@vibudh007",
+        "functions": 100,
+        "bytes": 13372,
+        "tier": "100+"
+      },
+      {
+        "rank": 39,
+        "handle": "@johnnyboyy",
+        "functions": 195,
+        "bytes": 13136,
+        "tier": "100+"
+      },
+      {
+        "rank": 40,
+        "handle": "@sensei-backseater",
+        "functions": 329,
+        "bytes": 12749,
+        "tier": "100+"
+      },
+      {
+        "rank": 41,
+        "handle": "@wyrmkeep",
+        "functions": 51,
+        "bytes": 10342,
+        "tier": "10+"
+      },
+      {
+        "rank": 42,
+        "handle": "@donttouchmyhentai",
+        "functions": 122,
+        "bytes": 9221,
+        "tier": "100+"
+      },
+      {
+        "rank": 43,
+        "handle": "@moreirapenna2",
+        "functions": 226,
+        "bytes": 7494,
+        "tier": "100+"
+      },
+      {
+        "rank": 44,
+        "handle": "@orstedra",
+        "functions": 34,
+        "bytes": 7209,
+        "tier": "10+"
+      },
+      {
+        "rank": 45,
+        "handle": "@v-macrev",
+        "functions": 130,
+        "bytes": 6450,
+        "tier": "100+"
+      },
+      {
+        "rank": 46,
+        "handle": "@coder-maxer",
+        "functions": 8,
+        "bytes": 5539,
+        "tier": "Contributor"
+      },
+      {
+        "rank": 47,
+        "handle": "@thinhcaocow",
+        "functions": 13,
+        "bytes": 4300,
+        "tier": "10+"
+      },
+      {
+        "rank": 48,
+        "handle": "@vomidug",
+        "functions": 27,
+        "bytes": 3427,
+        "tier": "10+"
+      },
+      {
+        "rank": 49,
+        "handle": "@df4l",
+        "functions": 14,
+        "bytes": 2928,
+        "tier": "10+"
+      },
+      {
+        "rank": 50,
+        "handle": "@eclepso",
+        "functions": 43,
+        "bytes": 2720,
+        "tier": "10+"
+      },
+      {
+        "rank": 51,
+        "handle": "@hinkiii",
+        "functions": 90,
+        "bytes": 2032,
+        "tier": "10+"
+      },
+      {
+        "rank": 52,
+        "handle": "@realfakenerd",
+        "functions": 14,
+        "bytes": 1999,
+        "tier": "10+"
+      },
+      {
+        "rank": 53,
+        "handle": "@sirenbrink",
+        "functions": 10,
+        "bytes": 1845,
+        "tier": "10+"
+      },
+      {
+        "rank": 54,
+        "handle": "@tharshan-jeeva",
+        "functions": 45,
+        "bytes": 1832,
+        "tier": "10+"
+      },
+      {
+        "rank": 55,
+        "handle": "@ariizona",
+        "functions": 58,
+        "bytes": 1636,
+        "tier": "10+"
+      },
+      {
+        "rank": 56,
+        "handle": "@cbwpoet7",
+        "functions": 17,
+        "bytes": 1610,
+        "tier": "10+"
+      },
+      {
+        "rank": 57,
+        "handle": "@dovasins",
+        "functions": 1,
+        "bytes": 1440,
+        "tier": "Contributor"
+      },
+      {
+        "rank": 58,
+        "handle": "@samintanim",
+        "functions": 14,
+        "bytes": 1050,
+        "tier": "10+"
+      },
+      {
+        "rank": 59,
+        "handle": "@re1010",
+        "functions": 1,
+        "bytes": 881,
+        "tier": "Contributor"
+      },
+      {
+        "rank": 60,
+        "handle": "@wewusladdeus",
+        "functions": 8,
+        "bytes": 627,
+        "tier": "Contributor"
+      },
+      {
+        "rank": 61,
+        "handle": "@paultony7",
+        "functions": 10,
+        "bytes": 519,
+        "tier": "10+"
+      },
+      {
+        "rank": 62,
+        "handle": "@tobincavanaugh",
+        "functions": 1,
+        "bytes": 515,
+        "tier": "Contributor"
+      },
+      {
+        "rank": 63,
+        "handle": "@wardboumans",
+        "functions": 17,
+        "bytes": 443,
+        "tier": "10+"
+      },
+      {
+        "rank": 64,
+        "handle": "@godschildgaming",
+        "functions": 20,
+        "bytes": 203,
+        "tier": "10+"
+      },
+      {
+        "rank": 65,
+        "handle": "@hondasasimo",
+        "functions": 1,
+        "bytes": 200,
+        "tier": "Contributor"
+      },
+      {
+        "rank": 66,
+        "handle": "@frank6247",
+        "functions": 7,
+        "bytes": 190,
+        "tier": "Contributor"
+      },
+      {
+        "rank": 67,
+        "handle": "@rubengarciavilches",
+        "functions": 21,
+        "bytes": 125,
+        "tier": "10+"
+      },
+      {
+        "rank": 68,
+        "handle": "@buffgwen725-afk",
+        "functions": 2,
+        "bytes": 110,
+        "tier": "Contributor"
+      },
+      {
+        "rank": 69,
+        "handle": "@daxtron2",
+        "functions": 1,
+        "bytes": 15,
+        "tier": "Contributor"
       }
     ]
-  }
+  },
+  "costs": {
+    "inputTokens": 844343505,
+    "outputTokens": 6092831,
+    "boatHours": 10.11,
+    "accepted": 125141,
+    "avgInputPerFunc": 2166,
+    "avgOutputPerFunc": 19,
+    "avgBoatSeconds": 0.12,
+    "orchestratorIncluded": true,
+    "incompleteRuns": 7
+  },
+  "workItems": [
+    {
+      "id": "pin-target",
+      "title": "Pin one legally obtained Skyrim executable",
+      "status": "done",
+      "owner": "awarebayes",
+      "acceptance": "Record store, actual version, x86-64 architecture, SHA-256 and scope notes; no game bytes.",
+      "issueUrl": "https://github.com/awarebayes/skyrim-research/issues/1"
+    },
+    {
+      "id": "reproduce-import",
+      "title": "Reproduce Ghidra types and address import",
+      "status": "done",
+      "owner": "awarebayes",
+      "acceptance": "Record tool/archive revisions and validate representative types and address mappings on the selected build.",
+      "issueUrl": "https://github.com/awarebayes/skyrim-research/issues/2"
+    },
+    {
+      "id": "compiler-worker",
+      "title": "Prove a Windows compiler worker",
+      "status": "done",
+      "owner": "awarebayes",
+      "acceptance": "Compile a synthetic fixture, identify Skyrim compiler candidates, and record exact tools and VM compatibility.",
+      "issueUrl": "https://github.com/awarebayes/skyrim-research/issues/3"
+    },
+    {
+      "id": "boat-worker",
+      "title": "Validate Boat as an x64 build worker",
+      "status": "done",
+      "owner": "awarebayes",
+      "acceptance": "Synthetic exact-MSVC compile under Wine, recorded toolchain, cost limit and cleanup; no proprietary uploads without separate authorization.",
+      "issueUrl": "https://github.com/awarebayes/skyrim-research/issues/4"
+    },
+    {
+      "id": "matching-gate",
+      "title": "Implement and review the matching gate",
+      "status": "done",
+      "owner": "awarebayes",
+      "acceptance": "Use synthetic negative fixtures for bytes, relocations, calls, data references and exception coverage; reproduce locally before enabling matches; the gate change passes its own Reviewer pass under the acceptance rule. So far: gate implemented in tools/check.py with a Reviewer record and negative tests, run as the CI consistency check; the first real comparison is reproduced on more than one host. The gate passed its Reviewer pass after four fix rounds.",
+      "issueUrl": "https://github.com/awarebayes/skyrim-research/issues/5"
+    },
+    {
+      "id": "first-function",
+      "title": "Recover and verify the first small function",
+      "status": "done",
+      "owner": "awarebayes",
+      "acceptance": "Accept one small function under the acceptance rule: reproduced comparator pass, a fresh Reviewer approve recorded by tools/accept_function.py, and sanitized reproducible evidence. So far: 0x73ad90 reconstructed, integrated and reproduced on 3 hosts; Reviewer approved; accepted as matched.",
+      "issueUrl": "https://github.com/awarebayes/skyrim-research/issues/6"
+    },
+    {
+      "id": "movement-contract",
+      "title": "Investigate movement-type selection",
+      "status": "planned",
+      "owner": "awarebayes",
+      "acceptance": "Separate observed behavior from inference, and produce a reviewed behavior specification with synthetic cases.",
+      "issueUrl": "https://github.com/awarebayes/skyrim-research/issues/7"
+    }
+  ],
+  "milestones": [
+    {
+      "date": "2026-11-12",
+      "title": "Six functions accepted as byte-matched",
+      "detail": "Five more functions of varied shape (calls, a global read, floating point, a loop with branches) reconstructed by Sonnet drafters with one-command attempts, reproduced on two compile hosts and approved in one batch review; the first function was re-confirmed after its unit was extended. 595 bytes in total. The second host is a disk fork of the first, so host independence is partial. Scope is still undefined."
+    },
+    {
+      "date": "2026-11-11",
+      "title": "First function accepted as byte-matched",
+      "detail": "ArmorRatingVisitor::HaveNotVisitedArmor (community name, unverified), RVA 0x73ad90, 84 bytes: comparator pass with full code and unwind coverage reproduced on 2 compile hosts and 3 compare hosts with partial independence, plus a Reviewer approve. A byte match of the checked code only; scope is still undefined, so no completion percentage."
+    },
+    {
+      "date": "2026-11-11",
+      "title": "Compiler worker reproduced on Boat with synthetic code",
+      "detail": "MSVC cl 19.16.27054 (VS 2017 15.9 Build Tools) under Wine on one Boat machine compiled original synthetic C++ with identical code across clean builds; the comparator passed five synthetic functions and rejected three negative cases. Establishes a worker only: not shown to be the game's original compiler, nothing compared against the game, setup not yet repeated on a second machine."
+    },
+    {
+      "date": "2026-11-11",
+      "title": "Ghidra import and address-mapping anchors checked",
+      "detail": "Pinned image imported and analyzed in Ghidra 12.2; Address Library 1.7.104.0 mapping checked against the image. RTTI vtable and type-descriptor ids agree (8,013 of 8,015; 7,319 of 7,321), with 4 identity failures and 1 unexplained case; function identity is supported only for about 20 individually checked anchors. One host, one run; no matches or completion figures claimed."
+    },
+    {
+      "date": "2026-11-11",
+      "title": "Target executable pinned",
+      "detail": "Steam SkyrimSE.exe 1.7.104.0 (build id sse-steam-1-7-104) fingerprinted locally by SHA-256. Metadata only; no function analysis or matching yet."
+    },
+    {
+      "date": "2026-11-11",
+      "title": "Research repository scaffolded",
+      "detail": "Agent guidance, publication policies, research templates and a versioned progress report created. No target or match claims."
+    }
+  ]
 }
