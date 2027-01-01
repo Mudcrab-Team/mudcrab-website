@@ -31,12 +31,14 @@
 		code,
 		language = 'text',
 		filename,
-		copyable = true
+		copyable = true,
+		nordic = false
 	}: {
 		code: string;
 		language?: string;
 		filename?: string;
 		copyable?: boolean;
+		nordic?: boolean;
 	} = $props();
 
 	let copied = $state(false);
@@ -77,13 +79,25 @@
 	}
 </script>
 
-<div class="w-full min-w-0 border-l-2 border-primary bg-base-200 text-base-content shadow-lg">
+<div
+	class={nordic
+		? 'nordic-code w-full min-w-0 border border-[#2a343f] bg-[#0b1015] text-[#dce2e8]'
+		: 'w-full min-w-0 border-l-2 border-primary bg-base-200 text-base-content shadow-lg'}
+>
 	<div
-		class="flex min-h-10 items-center justify-between gap-4 border-b border-base-300 bg-base-100/55 px-4 py-2"
+		class="flex min-h-10 items-center justify-between gap-4 border-b px-4 py-2 {nordic
+			? 'border-[#222c36] bg-[#121820]'
+			: 'border-base-300 bg-base-100/55'}"
 	>
 		<div class="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2 text-base">
 			{#if filename}
-				<span class="font-medium break-words text-base-content">{filename}</span>
+				<span
+					class="break-words {nordic
+						? 'text-sm font-medium tracking-[0.02em] text-[#cfd6dd]'
+						: 'font-medium text-base-content'}"
+				>
+					{filename}
+				</span>
 			{/if}
 			{#if !filename}<span
 					class="rounded-sm border border-secondary/40 bg-secondary/10 px-2 font-mono text-sm text-base-content/90"
@@ -92,21 +106,38 @@
 				</span>{/if}
 		</div>
 		{#if copyable}
-			<Button
-				variant="secondary"
-				size="sm"
-				onclick={copyCode}
-				label={copied ? 'Code copied' : 'Copy code'}
-				class="w-28 gap-2 border-base-content/20 px-3 text-sm font-medium tracking-normal text-base-content/90 normal-case hover:bg-base-300 hover:text-base-content"
-			>
-				{#if copied}
-					<Check size={14} aria-hidden="true" class="text-info" />
-					<span>Copied</span>
-				{:else}
-					<Clipboard size={14} aria-hidden="true" />
-					<span>Copy</span>
-				{/if}
-			</Button>
+			{#if nordic}
+				<button
+					type="button"
+					onclick={copyCode}
+					aria-label={copied ? 'Code copied' : 'Copy code'}
+					class="inline-flex min-h-8 items-center gap-1.5 border border-[#424f5c] bg-transparent px-3 text-xs font-medium tracking-[0.03em] text-[#d5dce3] transition-colors hover:border-[#788898] hover:text-white"
+				>
+					{#if copied}
+						<Check size={13} aria-hidden="true" />
+						<span>Copied</span>
+					{:else}
+						<Clipboard size={13} aria-hidden="true" />
+						<span>Copy</span>
+					{/if}
+				</button>
+			{:else}
+				<Button
+					variant="secondary"
+					size="sm"
+					onclick={copyCode}
+					label={copied ? 'Code copied' : 'Copy code'}
+					class="w-28 gap-2 border-base-content/20 px-3 text-sm font-medium tracking-normal text-base-content/90 normal-case hover:bg-base-300 hover:text-base-content"
+				>
+					{#if copied}
+						<Check size={14} aria-hidden="true" class="text-info" />
+						<span>Copied</span>
+					{:else}
+						<Clipboard size={14} aria-hidden="true" />
+						<span>Copy</span>
+					{/if}
+				</Button>
+			{/if}
 		{/if}
 	</div>
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex (keyboard users scroll long commands) -->
@@ -153,5 +184,28 @@
 	:global(.hljs-type),
 	:global(.hljs-symbol) {
 		color: var(--color-info);
+	}
+	:global(.nordic-code .hljs-comment),
+	:global(.nordic-code .hljs-quote) {
+		color: #6b7682;
+	}
+	:global(.nordic-code .hljs-keyword),
+	:global(.nordic-code .hljs-selector-tag),
+	:global(.nordic-code .hljs-literal),
+	:global(.nordic-code .hljs-string),
+	:global(.nordic-code .hljs-title),
+	:global(.nordic-code .hljs-section),
+	:global(.nordic-code .hljs-attribute),
+	:global(.nordic-code .hljs-number),
+	:global(.nordic-code .hljs-variable),
+	:global(.nordic-code .hljs-template-variable),
+	:global(.nordic-code .hljs-built_in),
+	:global(.nordic-code .hljs-type),
+	:global(.nordic-code .hljs-symbol) {
+		color: #cfd8e0;
+	}
+	:global(.nordic-code pre .flag),
+	:global(.nordic-code pre .ph) {
+		color: #a9b5c1;
 	}
 </style>

@@ -20,11 +20,23 @@
 
 	let { children } = $props();
 
+	const isHome = $derived(page.url.pathname === '/');
+	const isPlay = $derived(page.url.pathname === '/play' || page.url.pathname === '/play/');
+	const isModding = $derived(page.url.pathname === '/modding' || page.url.pathname === '/modding/');
+	const isRoadmap = $derived(page.url.pathname === '/roadmap' || page.url.pathname === '/roadmap/');
+	const isReleases = $derived(page.url.pathname === '/releases' || page.url.pathname === '/releases/');
+	const isDecomp = $derived(page.url.pathname === '/decomp' || page.url.pathname === '/decomp/');
+	const isBlog = $derived(page.url.pathname.startsWith('/blog'));
+	const isNordic = $derived(
+		isHome || isPlay || isModding || isRoadmap || isReleases || isDecomp || isBlog
+	);
+
 	const navigation = $derived([
-		{ label: 'Get started', href: '/play', active: page.url.pathname.startsWith('/play') },
+		{ label: 'Get Started', href: '/play', active: page.url.pathname.startsWith('/play') },
 		{ label: 'Modding', href: '/modding', active: page.url.pathname.startsWith('/modding') },
 		{ label: 'Roadmap', href: '/roadmap', active: page.url.pathname.startsWith('/roadmap') },
 		{ label: 'Releases', href: '/releases', active: page.url.pathname.startsWith('/releases') },
+		{ label: 'Decomp', href: '/decomp', active: page.url.pathname.startsWith('/decomp') },
 		{ label: 'Blog', href: '/blog', active: page.url.pathname.startsWith('/blog') }
 	]);
 
@@ -64,7 +76,6 @@
 		return () => observer.disconnect();
 	});
 
-	const isHome = $derived(page.url.pathname === '/');
 	const cfBeacon = $derived(buildCfBeaconAttrs(PUBLIC_CF_ANALYTICS_TOKEN));
 </script>
 
@@ -97,12 +108,12 @@
 	Skip to content
 </a>
 
-<SiteHeader items={navigation}>
-	{#snippet brand()}<BrandMark collapsible />{/snippet}
+<SiteHeader items={navigation} hero={isNordic}>
+	{#snippet brand()}<BrandMark collapsible monochrome={isNordic} />{/snippet}
 	{#snippet actions()}<SearchDialog /><ThemeSwitcher />{/snippet}
 </SiteHeader>
 
-{#if isHome}
+{#if isNordic}
 	{@render children()}
 {:else}
 	<PageShell>
@@ -114,7 +125,7 @@
 	</PageShell>
 {/if}
 
-{#if !isHome}
+{#if !isNordic}
 	<LoadingTip path={page.url.pathname} />
+	<SiteFooter analyticsEnabled={Boolean(cfBeacon)} />
 {/if}
-<SiteFooter analyticsEnabled={Boolean(cfBeacon)} />

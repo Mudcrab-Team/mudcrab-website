@@ -8,7 +8,7 @@
 	import Mountain from '@lucide/svelte/icons/mountain';
 	import Package from '@lucide/svelte/icons/package';
 	import { resolve } from '$app/paths';
-	import { ambient, drawIn } from '#lib/motion.ts';
+	import { buildResponsiveSrcset } from '#lib/images.ts';
 	import {
 		CONVERTER_GUIDE_URL,
 		DISCORD_URL,
@@ -17,22 +17,33 @@
 	} from '#lib/site.ts';
 	import Accordion from '../../components/Accordion.svelte';
 	import CodeBlock from '../../components/CodeBlock.svelte';
-	import FeatureList from '../../components/FeatureList.svelte';
-	import FeatureRow from '../../components/FeatureRow.svelte';
 	import Figure from '../../components/Figure.svelte';
 	import Link from '../../components/Link.svelte';
-	import PageHero from '../../components/PageHero.svelte';
 	import Prose from '../../components/Prose.svelte';
-	import Section from '../../components/Section.svelte';
 	import Seo from '../../components/Seo.svelte';
-	import SectionHeader from '../../components/SectionHeader.svelte';
-	import SectionNav from '../../components/SectionNav.svelte';
-	import Tabs from '../../components/Tabs.svelte';
+
+	const heroSrc = '/images/path-mod.webp';
+	const heroSrcset = buildResponsiveSrcset(heroSrc);
 
 	const sections = [
-		{ id: 'compatibility', label: 'What converts', short: 'Converts' },
-		{ id: 'mo2', label: 'Mod Organizer 2', short: 'MO2' },
-		{ id: 'repair', label: 'Repair and later', short: 'Repair' }
+		{ id: 'compatibility', label: 'What converts' },
+		{ id: 'mo2', label: 'Mod Organizer 2' },
+		{ id: 'repair', label: 'Repair and later' }
+	];
+
+	const highlights = [
+		{
+			title: 'Reads in place',
+			body: 'Original Skyrim Data folder and MO2 profile are left untouched.'
+		},
+		{
+			title: 'Open formats',
+			body: 'Outputs glTF 2.0 models, KTX2 textures, and one world database.'
+		},
+		{
+			title: 'Incremental runs',
+			body: 'Re-runs skip unchanged assets automatically.'
+		}
 	];
 
 	const words = [
@@ -74,7 +85,7 @@
 		}
 	];
 
-	let mo2Way = $state('launcher');
+	let mo2Way = $state<'launcher' | 'cli'>('launcher');
 
 	const works = [
 		{
@@ -192,7 +203,7 @@ ${mo2Flags}`;
 			code: publishCli
 		}
 	];
-	let repair = $state('check');
+	let repair = $state<'check' | 'preview' | 'apply'>('check');
 
 	const icons = [FolderOpen, Hammer, Package, Mountain];
 	const formatIcons: Record<string, typeof Box> = {
@@ -201,7 +212,22 @@ ${mo2Flags}`;
 		'3D models': Box,
 		Textures: Image
 	};
+
+	const activeRepair = $derived(repairSteps.find((r) => r.value === repair) ?? repairSteps[0]);
 </script>
+
+<svelte:head>
+	{#if heroSrcset}
+		<link
+			rel="preload"
+			as="image"
+			href={heroSrc}
+			imagesrcset={heroSrcset}
+			imagesizes="100vw"
+			fetchpriority="high"
+		/>
+	{/if}
+</svelte:head>
 
 <Seo
 	title="Modding"
@@ -209,99 +235,30 @@ ${mo2Flags}`;
 	path="/modding"
 />
 
-{#snippet mo2LauncherPanel()}
-	<div class="grid gap-8 lg:grid-cols-2 lg:items-stretch">
-		<div class="flex flex-col justify-between gap-4">
-			<ol class="quest-rail mo2-rail m-0 list-none space-y-6 p-0">
-				{#each mo2Steps as step, i (i)}
-					<li class="flex items-start gap-4">
-						<span class="flex w-10 shrink-0 justify-center pt-1" aria-hidden="true">
-							<span class="diamond-marker">
-								<span>{i + 1}</span>
-							</span>
-						</span>
-						<Prose><p>{step}</p></Prose>
-					</li>
-				{/each}
-			</ol>
-			<div class="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2">
-				<p class="text-body">
-					Build the launcher:
-					<Link href={resolve('play')}>Get started</Link>
-				</p>
-				<Link href={CONVERTER_GUIDE_URL} external>Full MO2 steps</Link>
-			</div>
-		</div>
-		<Figure
-			src="/images/showcase-05.webp"
-			width="1600"
-			height="900"
-			aspect="16/9"
-			class="h-full"
-			imgClass="h-full flex-1 object-cover"
-			alt="Inside a timber hall rendered by the Mudcrab engine (work-in-progress interior lighting): tables with food, shelves with candles, a double door and a wooden floor with rugs."
-		>
-			{#snippet caption()}
-				<span>
-					Converted interior scene rendered by the Mudcrab engine (<Link
-						href="https://github.com/Mudcrab-Team/mudcrab/pull/1110"
-						external
-					>
-						PR #1110
-					</Link>); character and interior rendering are still a work in progress.
-				</span>
-			{/snippet}
-		</Figure>
-	</div>
-{/snippet}
-
-{#snippet mo2CliPanel()}
-	<div class="space-y-4">
-		<Prose>
-			<p>
-				Replace the three values in angle brackets with your own. The result is written to
-				<code>modern_assets</code>. In PowerShell, replace each trailing <code>\</code> with a
-				backtick.
-			</p>
-		</Prose>
-		<CodeBlock code={mo2Cli} language="bash" filename="Convert with an MO2 profile" />
-		<Link href={CONVERTER_GUIDE_URL} external>Full MO2 steps</Link>
-	</div>
-{/snippet}
-
 {#snippet glossaryBody()}
-	<dl class="text-body grid gap-x-10 sm:grid-cols-2">
+	<dl class="grid gap-x-10 text-sm sm:grid-cols-2">
 		{#each words as w (w.term)}
 			<div class="py-3">
-				<dt class="font-semibold text-base-content">{w.term}</dt>
-				<dd class="text-base-content/85">{w.meaning}</dd>
+				<dt class="font-semibold text-[#e6ebf0]">{w.term}</dt>
+				<dd class="mt-0.5 text-[#9ba6b1]">{w.meaning}</dd>
 			</div>
 		{/each}
 	</dl>
-{/snippet}
-
-{#snippet repairTabBody(step: (typeof repairSteps)[number])}
-	<div class="space-y-4">
-		<Prose><p>{step.note}</p></Prose>
-		<CodeBlock code={step.code} language="bash" filename="{step.label} command" />
-	</div>
 {/snippet}
 
 {#snippet repairDetailsBody()}
 	<div class="space-y-4">
 		<Prose>
 			<p>
-				<code>repair-failed</code> redoes only the files that failed. It shows a preview first; add
-				<code>--apply</code> to publish.
+				<code class="nordic-inline-code">repair-failed</code> redoes only the files that failed. It
+				shows a preview first; add <code class="nordic-inline-code">--apply</code> to publish.
 			</p>
 			<ul>
 				<li>
 					Use the same configuration as the original conversion, including any
-					<code>--texture-encoder</code> options.
+					<code class="nordic-inline-code">--texture-encoder</code> options.
 				</li>
-
 				<li>Close the engine first: repair takes an exclusive lock on the output.</li>
-
 				<li>
 					For MO2, the profile name and enabled-mod list must match the original conversion. If the
 					enabled mods changed, run a normal conversion first.
@@ -309,12 +266,30 @@ ${mo2Flags}`;
 				<li>Omit the MO2 flags if you converted a physical Data folder.</li>
 			</ul>
 		</Prose>
-		<Tabs bind:value={repair} items={repairSteps.map((r) => ({ value: r.value, label: r.label }))}>
-			{#snippet contentSnippet(item)}
-				{@const step = repairSteps.find((r) => r.value === item.value) ?? repairSteps[0]}
-				{@render repairTabBody(step)}
-			{/snippet}
-		</Tabs>
+
+		<div class="flex flex-wrap gap-2" role="tablist" aria-label="Repair step">
+			{#each repairSteps as r (r.value)}
+				<button
+					type="button"
+					role="tab"
+					aria-selected={repair === r.value}
+					onclick={() => (repair = r.value as typeof repair)}
+					class={['nordic-tab', { 'is-active': repair === r.value }]}
+				>
+					{r.label}
+				</button>
+			{/each}
+		</div>
+
+		<div class="space-y-3" role="tabpanel">
+			<p class="text-sm text-[#a4afb9]">{activeRepair.note}</p>
+			<CodeBlock
+				code={activeRepair.code}
+				language="bash"
+				filename="{activeRepair.label} command"
+				nordic
+			/>
+		</div>
 	</div>
 {/snippet}
 
@@ -335,229 +310,640 @@ ${mo2Flags}`;
 	</div>
 {/snippet}
 
-<main id="main" tabindex="-1" class="pb-12 lg:pb-16">
-	<PageHero
-		compact
-		scrim
-		fx="embers"
-		title="Modding"
-		image="/images/path-mod.webp"
-		position="center 62%"
-		mobilePosition="74% center"
-	>
-		<p>
-			Convert your Skyrim load order, including a Mod Organizer 2 profile, into the modern formats
-			Mudcrab reads. There are no prebuilt downloads yet, so you build the converter from source
-			first.
-		</p>
-	</PageHero>
-
-	<SectionNav {sections} />
-
-	<Section id="compatibility" heading="What converts">
-		<div class="mb-8 space-y-6">
-			<Prose>
-				<p class="text-lead">
-					These formats convert today, and you can walk the converted world. Mudcrab is not a
-					playable game yet.
-				</p>
-			</Prose>
-			<FeatureList columns={3}>
-				<FeatureRow
-					title="Reads in place"
-					body="Original Skyrim Data folder and MO2 profile are left untouched."
+<main id="main" tabindex="-1" data-theme="mudcrab" class="nordic-page min-h-[100svh] text-[#e6ebf0]">
+	<!-- Full-bleed dark cold-graded forge masthead -->
+	<header class="masthead relative isolate overflow-hidden pt-28 pb-7 md:pt-36 md:pb-8">
+		<div class="masthead-media absolute inset-0 -z-10" aria-hidden="true">
+			<picture class="block h-full w-full">
+				{#if heroSrcset}
+					<source type="image/webp" srcset={heroSrcset} sizes="100vw" />
+				{/if}
+				<img
+					src={heroSrc}
+					srcset={heroSrcset}
+					sizes="100vw"
+					alt=""
+					width="1200"
+					height="896"
+					fetchpriority="high"
+					decoding="async"
+					class="masthead-art h-full w-full object-cover object-[center_45%]"
 				/>
-				<FeatureRow
-					title="Open formats"
-					body="Outputs glTF 2.0 models, KTX2 textures, and one world database."
-				/>
-				<FeatureRow title="Incremental runs" body="Re-runs skip unchanged assets automatically." />
-			</FeatureList>
+			</picture>
+			<div class="masthead-veil absolute inset-0"></div>
 		</div>
-		<FeatureList columns={2}>
-			{#each works as row (row.name)}
-				{@const Icon = formatIcons[row.name]}
-				<FeatureRow title={row.name} body={row.text}>
-					{#snippet icon()}
-						<Icon size={24} />
-					{/snippet}
-				</FeatureRow>
-			{/each}
-		</FeatureList>
 
-		<div class="mt-8">
+		<div class="page-container">
+			<h1 class="page-title">Modding</h1>
+			<div class="page-rule mt-3.5" aria-hidden="true"></div>
+			<p class="page-lead mt-3.5 max-w-[44rem]">
+				Convert your Skyrim load order, including a Mod Organizer 2 profile, into the modern formats
+				Mudcrab reads.
+			</p>
+		</div>
+	</header>
+
+	<div class="page-container pb-16">
+		<!-- Minimal inline jump navigation -->
+		<nav
+			aria-label="On this page"
+			class="mt-2 flex flex-wrap gap-x-6 gap-y-2 border-b border-white/10 pb-3"
+		>
+			{#each sections as sec (sec.id)}
+				<a href="#{sec.id}" class="jump-link">{sec.label}</a>
+			{/each}
+		</nav>
+
+		<!-- What converts -->
+		<section id="compatibility" aria-labelledby="compatibility-heading" class="mt-12 scroll-mt-24">
+			<div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+				<h2 id="compatibility-heading" class="section-heading">What converts</h2>
+				<p class="section-aside">
+					Mudcrab is not a playable game yet:
+					<a href={CONVERTER_GUIDE_URL} target="_blank" rel="noopener noreferrer" class="aside-link">
+						converter guide &rarr;
+					</a>
+				</p>
+			</div>
+
+			<!-- 3 highlight cards -->
+			<ul class="m-0 mt-5 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-3">
+				{#each highlights as h (h.title)}
+					<li class="slab-card relative">
+						<span class="corners" aria-hidden="true">
+							<span class="c tl"></span>
+							<span class="c tr"></span>
+							<span class="c bl"></span>
+							<span class="c br"></span>
+						</span>
+						<h3 class="slab-title">{h.title}</h3>
+						<p class="slab-body mt-1.5">{h.body}</p>
+					</li>
+				{/each}
+			</ul>
+
+			<!-- 4 format cards -->
+			<ul class="m-0 mt-4 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2">
+				{#each works as row (row.name)}
+					{@const Icon = formatIcons[row.name]}
+					<li class="slab-card relative">
+						<span class="corners" aria-hidden="true">
+							<span class="c tl"></span>
+							<span class="c tr"></span>
+							<span class="c bl"></span>
+							<span class="c br"></span>
+						</span>
+						<div class="flex items-center gap-2.5 text-[#cfd6dd]">
+							<Icon size={18} strokeWidth={1.6} aria-hidden="true" />
+							<h3 class="slab-title">{row.name}</h3>
+						</div>
+						<p class="slab-body mt-2">{row.text}</p>
+					</li>
+				{/each}
+			</ul>
+
+			<!-- Conversion pipeline -->
 			<ol
-				use:drawIn
-				class="pipeline m-0 grid list-none grid-cols-1 gap-6 p-0 md:grid-cols-4"
+				class="pipeline-grid m-0 mt-10 grid list-none grid-cols-1 gap-6 p-0 md:grid-cols-4"
 				aria-label="Conversion pipeline"
 			>
 				{#each pipeline as stage, i (stage.title)}
 					{@const Icon = icons[i]}
 					{@const isLast = i === pipeline.length - 1}
-					<li style="--i: {i}" class="stage relative flex items-start gap-4 md:flex-col md:pr-4">
+					<li class="relative flex items-start gap-4 md:flex-col md:pr-3">
 						<span
-							class={[
-								'relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-primary',
-								isLast ? 'bg-primary/20' : 'bg-base-100'
-							]}
+							class={['pipeline-node', { 'is-final': isLast }]}
 							aria-hidden="true"
 						>
-							<Icon size={22} class="text-primary" />
+							<Icon size={18} strokeWidth={1.6} />
 						</span>
 						{#if !isLast}
-							<span use:ambient class="flow" aria-hidden="true"><i></i></span>
+							<span class="pipeline-line hidden md:block" aria-hidden="true"></span>
 						{/if}
 						<div class="min-w-0">
-							<p class={['text-h3 font-semibold', isLast ? 'text-primary' : 'text-base-content']}>
+							<h3 class="text-[0.95rem] font-semibold text-[#edf1f5]">
 								<span class="sr-only">{stage.label}: </span>{stage.title}
-							</p>
-							<p class="text-body mt-1 text-base-content/85">{stage.detail}</p>
+							</h3>
+							<p class="mt-1 text-sm leading-relaxed text-[#9aa5b0]">{stage.detail}</p>
 						</div>
 					</li>
 				{/each}
 			</ol>
-		</div>
 
-		<div class="mt-4">
-			<Link href={CONVERTER_GUIDE_URL} external>Converter guide</Link>
-		</div>
+			<!-- Limits and gaps -->
+			<div class="mt-12">
+				<h3 id="limits-heading" class="sub-heading">Limits and gaps</h3>
+				<ul
+					class="m-0 mt-4 grid list-none grid-cols-1 gap-x-8 border-y border-white/10 p-0 lg:grid-cols-2"
+					aria-labelledby="limits-heading"
+				>
+					{#each limits as row (row.name)}
+						<li
+							class="flex items-start gap-3 border-b border-white/8 py-3.5 last:border-b-0 lg:[&:nth-last-child(-n+2)]:border-b-0"
+						>
+							<span
+								class="mt-2 h-2 w-2 shrink-0 rotate-45 border border-[#b7c2cd] bg-transparent"
+								aria-hidden="true"
+							></span>
+							<p class="m-0 text-sm leading-relaxed text-[#a7b2bc]">
+								<strong class="font-semibold text-[#e6ebf0]">{row.name}:</strong>
+								{' '}{row.text}
+							</p>
+						</li>
+					{/each}
+				</ul>
+			</div>
+		</section>
 
-		<div class="mt-8 space-y-4">
-			<SectionHeader id="limits-heading" title="Limits and gaps" />
-			<ul
-				class="m-0 grid list-none grid-cols-1 gap-x-8 border-y border-secondary/40 p-0 lg:grid-cols-2"
-				aria-labelledby="limits-heading"
-			>
-				{#each limits as row (row.name)}
-					<li
-						class="flex items-start gap-3 border-b border-base-300 py-3 last:border-b-0 lg:[&:nth-last-child(-n+2)]:border-b-0"
-					>
-						<span class="mt-2 h-2 w-2 shrink-0 rotate-45 bg-primary" aria-hidden="true"></span>
-						<p class="text-body text-base-content/90">
-							<strong class="font-semibold text-base-content">{row.name}:</strong>
-							{' '}{row.text}
+		<!-- Mod Organizer 2 -->
+		<section id="mo2" aria-labelledby="mo2-heading" class="mt-16 scroll-mt-24">
+			<h2 id="mo2-heading" class="section-heading">Mod Organizer 2</h2>
+			<p class="mt-2 max-w-[56ch] text-[0.95rem] text-[#9faab5]">
+				Mods are read in place; nothing is copied out of your MO2 instance. Have ready your Skyrim
+				Data folder, your MO2 instance folder (with ModOrganizer.ini) and the profile name.
+			</p>
+
+			<!-- Choice-style Nordic tab switch -->
+			<div class="mt-6 grid gap-3.5 sm:grid-cols-2" role="tablist" aria-label="MO2 conversion method">
+				<button
+					type="button"
+					role="tab"
+					aria-selected={mo2Way === 'launcher'}
+					onclick={() => (mo2Way = 'launcher')}
+					class={['choice-card text-left', { 'is-active': mo2Way === 'launcher' }]}
+				>
+					<span class="choice-frame" aria-hidden="true">
+						<span class="corner tl"></span>
+						<span class="corner tr"></span>
+						<span class="corner bl"></span>
+						<span class="corner br"></span>
+					</span>
+					<span class="relative z-10 block">
+						<span class="choice-title flex items-center gap-2.5">
+							{#if mo2Way === 'launcher'}
+								<span class="choice-diamond" aria-hidden="true"></span>
+							{/if}
+							<span>Launcher</span>
+						</span>
+						<span class="choice-body mt-1 block">Guided window with automatic profile detection.</span>
+					</span>
+				</button>
+
+				<button
+					type="button"
+					role="tab"
+					aria-selected={mo2Way === 'cli'}
+					onclick={() => (mo2Way = 'cli')}
+					class={['choice-card text-left', { 'is-active': mo2Way === 'cli' }]}
+				>
+					<span class="choice-frame" aria-hidden="true">
+						<span class="corner tl"></span>
+						<span class="corner tr"></span>
+						<span class="corner bl"></span>
+						<span class="corner br"></span>
+					</span>
+					<span class="relative z-10 block">
+						<span class="choice-title flex items-center gap-2.5">
+							{#if mo2Way === 'cli'}
+								<span class="choice-diamond" aria-hidden="true"></span>
+							{/if}
+							<span>Command line</span>
+						</span>
+						<span class="choice-body mt-1 block">Scriptable converter command for terminal users.</span>
+					</span>
+				</button>
+			</div>
+
+			<div class="mt-8" role="tabpanel">
+				{#if mo2Way === 'launcher'}
+					<div class="grid gap-8 lg:grid-cols-2 lg:items-start">
+						<div class="space-y-6">
+							<ol class="step-rail m-0 list-none space-y-6 p-0">
+								{#each mo2Steps as step, i (i)}
+									<li class="relative flex items-start gap-5">
+										<span class="step-diamond" aria-hidden="true">
+											<span>{i + 1}</span>
+										</span>
+										<p class="m-0 pt-1 text-sm leading-relaxed text-[#b2bcc6]">{step}</p>
+									</li>
+								{/each}
+							</ol>
+							<div class="flex flex-wrap items-center gap-x-6 gap-y-2 pl-0 sm:pl-14 text-sm">
+								<span class="text-[#9aa5b0]">
+									Build the launcher: <Link href={resolve('play')}>Get started</Link>
+								</span>
+								<Link href={CONVERTER_GUIDE_URL} external>Full MO2 steps</Link>
+							</div>
+						</div>
+
+						<Figure
+							src="/images/showcase-05.webp"
+							width="1600"
+							height="900"
+							aspect="16/9"
+							alt="Inside a timber hall rendered by the Mudcrab engine (work-in-progress interior lighting): tables with food, shelves with candles, a double door and a wooden floor with rugs."
+						>
+							{#snippet caption()}
+								<span>
+									Converted interior scene rendered by the Mudcrab engine (<Link
+										href="https://github.com/Mudcrab-Team/mudcrab/pull/1110"
+										external
+									>
+										PR #1110
+									</Link>); character and interior rendering are still a work in progress.
+								</span>
+							{/snippet}
+						</Figure>
+					</div>
+				{:else}
+					<div class="space-y-4">
+						<p class="text-sm text-[#a4afb9]">
+							Replace the three values in angle brackets with your own. The result is written to
+							<code class="nordic-inline-code">modern_assets</code>. In PowerShell, replace each
+							trailing <code class="nordic-inline-code">\</code> with a backtick.
 						</p>
-					</li>
-				{/each}
-			</ul>
+						<CodeBlock code={mo2Cli} language="bash" filename="Convert with an MO2 profile" nordic />
+						<Link href={CONVERTER_GUIDE_URL} external>Full MO2 steps</Link>
+					</div>
+				{/if}
+			</div>
+
+			<div class="mt-8 nordic-accordion">
+				<Accordion
+					items={[{ value: 'glossary', title: 'What do these words mean?', snippet: glossaryBody }]}
+				/>
+			</div>
+		</section>
+
+		<!-- Repair and later -->
+		<section id="repair" aria-labelledby="repair-heading" class="mt-16 scroll-mt-24">
+			<h2 id="repair-heading" class="section-heading">Repair and later</h2>
+			<p class="mt-2 max-w-[56ch] text-[0.95rem] text-[#9faab5]">
+				<code class="nordic-inline-code">repair-failed</code> redoes only the files that failed. It
+				shows a preview first, so nothing changes until you add
+				<code class="nordic-inline-code">--apply</code> to publish.
+			</p>
+
+			<div class="mt-5">
+				<CodeBlock code={previewCli} language="bash" filename="Preview repair" nordic />
+			</div>
+
+			<div class="mt-8 nordic-accordion">
+				<Accordion
+					type="multiple"
+					items={[
+						{ value: 'repair-files', title: 'Repair failed files', snippet: repairDetailsBody },
+						{ value: 'phase-3', title: 'Coming in Phase 3', snippet: phase3Body }
+					]}
+				/>
+			</div>
+
+			<p class="mt-6 text-sm text-[#9aa5b0]">
+				Stuck on a load order? <Link href={DISCORD_URL} external>Ask on Discord</Link> · Something
+				broken? <Link href="/feedback">Tell us</Link>
+			</p>
+		</section>
+	</div>
+
+	<!-- Minimal Nordic footer bar -->
+	<footer class="border-t border-white/10 bg-[#070a0d] py-5">
+		<div class="page-container">
+			<p class="m-0 flex flex-wrap items-center gap-3 text-[0.8125rem] tracking-[0.02em] text-[#8d98a3]">
+				<span>Engine: Bevy</span>
+				<span class="opacity-65" aria-hidden="true">•</span>
+				<span>Open Source</span>
+				<span class="opacity-65" aria-hidden="true">•</span>
+				<span>Built by fans</span>
+			</p>
 		</div>
-	</Section>
-
-	<Section
-		id="mo2"
-		heading="Mod Organizer 2"
-		lead="Mods are read in place; nothing is copied out of your MO2 instance. Have ready your Skyrim Data folder, your MO2 instance folder (with ModOrganizer.ini) and the profile name."
-	>
-		<Tabs
-			bind:value={mo2Way}
-			items={[
-				{ value: 'launcher', label: 'Launcher', snippet: mo2LauncherPanel },
-				{ value: 'cli', label: 'Command line', snippet: mo2CliPanel }
-			]}
-		/>
-
-		<div class="mt-8">
-			<Accordion
-				items={[{ value: 'glossary', title: 'What do these words mean?', snippet: glossaryBody }]}
-			/>
-		</div>
-	</Section>
-
-	<Section id="repair" heading="Repair and later">
-		<div class="space-y-4">
-			<Prose>
-				<p>
-					<code>repair-failed</code> redoes only the files that failed. It shows a preview first, so
-					nothing changes until you add <code>--apply</code> to publish.
-				</p>
-			</Prose>
-			<CodeBlock code={previewCli} language="bash" filename="Preview repair" />
-		</div>
-
-		<div class="mt-8">
-			<Accordion
-				type="multiple"
-				items={[
-					{ value: 'repair-files', title: 'Repair failed files', snippet: repairDetailsBody },
-					{ value: 'phase-3', title: 'Coming in Phase 3', snippet: phase3Body }
-				]}
-			/>
-		</div>
-
-		<p class="text-body mt-6">
-			Stuck on a load order? <Link href={DISCORD_URL} external>Ask on Discord</Link> · Something
-			broken?
-			<Link href="/feedback">Tell us</Link>
-		</p>
-	</Section>
+	</footer>
 </main>
 
 <style>
-	.mo2-rail::before {
-		left: 1.25rem;
+	.nordic-page {
+		background-color: #070a0d;
 	}
-	/* The pipeline lights one waystone after another, then light keeps running along it. */
-	:global(.pipeline[data-draw='pending']) .stage > * {
-		opacity: 0;
+
+	.page-container {
+		width: calc(100% - (var(--page-gutter) * 2));
+		max-width: 62rem;
+		margin-inline: auto;
 	}
-	:global(.pipeline[data-draw='run']) .stage > * {
-		animation: light 400ms var(--ease-standard) both;
-		animation-delay: calc(var(--i) * 220ms);
+
+	/* Cold-graded forge masthead matching the dark Nordic atmosphere */
+	.masthead-media {
+		mask-image: linear-gradient(180deg, black 0%, black 70%, transparent 100%);
 	}
-	@keyframes light {
-		from {
-			opacity: 0;
-			translate: -14px 0;
-		}
+	.masthead-art {
+		filter: saturate(0.28) brightness(0.68) contrast(1.12);
 	}
-	.flow {
-		position: absolute;
-		left: calc(1.5rem - 1px);
-		top: 3rem;
-		bottom: -1.5rem;
-		width: 2px;
-		overflow: hidden;
-		background: color-mix(in oklab, var(--color-primary) 55%, transparent);
+	.masthead-veil {
+		background:
+			linear-gradient(180deg, rgb(7 10 13 / 0.42) 0%, rgb(7 10 13 / 0.62) 65%, #070a0d 100%),
+			linear-gradient(90deg, rgb(7 10 13 / 0.72) 0%, rgb(7 10 13 / 0.35) 55%, rgb(7 10 13 / 0.62) 100%);
 	}
-	.flow i {
+
+	.page-title {
+		margin: 0;
+		font-family: Georgia, 'Liberation Serif', 'DejaVu Serif', 'Times New Roman', serif;
+		font-size: clamp(2.15rem, 4vw, 2.85rem);
+		font-weight: 400;
+		line-height: 1.1;
+		letter-spacing: -0.01em;
+		text-transform: none;
+		color: #f2f5f8;
+		text-shadow: 0 2px 24px rgb(0 0 0 / 0.7);
+	}
+	.page-rule {
+		height: 1px;
+		background: linear-gradient(
+			90deg,
+			rgb(255 255 255 / 0.24) 0%,
+			rgb(255 255 255 / 0.14) 70%,
+			transparent 100%
+		);
+	}
+	.page-lead {
+		margin-bottom: 0;
+		font-size: clamp(1rem, 1.3vw, 1.08rem);
+		color: #c2cbd4;
+		text-shadow: 0 1px 12px rgb(0 0 0 / 0.85);
+	}
+
+	.jump-link {
+		font-size: 0.875rem;
+		color: #9ba6b1;
+		text-decoration: none;
+		transition: color 150ms ease;
+	}
+	.jump-link:hover {
+		color: #f2f5f8;
+	}
+
+	.section-heading {
+		margin: 0;
+		font-family: Georgia, 'Liberation Serif', 'DejaVu Serif', 'Times New Roman', serif;
+		font-size: clamp(1.5rem, 2.4vw, 1.85rem);
+		font-weight: 400;
+		line-height: 1.2;
+		letter-spacing: -0.01em;
+		text-transform: none;
+		color: #eff3f7;
+	}
+	.sub-heading {
+		margin: 0;
+		font-family: Georgia, 'Liberation Serif', 'DejaVu Serif', 'Times New Roman', serif;
+		font-size: 1.25rem;
+		font-weight: 400;
+		color: #e6ebf0;
+	}
+	.section-aside {
+		margin: 0;
+		font-size: 0.875rem;
+		color: #a4afb9;
+	}
+	.aside-link {
+		color: #dce3ea;
+		text-decoration: none;
+		border-bottom: 1px solid rgb(220 227 234 / 0.35);
+		padding-bottom: 1px;
+		transition: color 150ms ease, border-color 150ms ease;
+	}
+	.aside-link:hover {
+		color: #ffffff;
+		border-color: #ffffff;
+	}
+
+	/* Corner-bracketed dark slab cards */
+	.slab-card {
+		background: #0e1318;
+		border: 1px solid #28333e;
+		padding: 1.15rem 1.25rem;
+	}
+	.corners {
+		pointer-events: none;
 		position: absolute;
 		inset: 0;
-		background: linear-gradient(transparent, var(--color-primary), transparent);
-		animation: run-down 20s linear 3;
-		animation-delay: calc(var(--i) * 0.55s);
-		translate: 0 -100%;
 	}
-	@media (min-width: 768px) {
-		.flow {
-			left: 3rem;
-			right: -1.5rem;
-			top: calc(1.5rem - 1px);
-			bottom: auto;
-			width: auto;
-			height: 2px;
-		}
-		.flow i {
-			background: linear-gradient(90deg, transparent, var(--color-primary), transparent);
-			animation-name: run-across;
-			translate: -100% 0;
-		}
+	.corners .c {
+		position: absolute;
+		width: 6px;
+		height: 6px;
+		border: 1px solid #4d5b68;
 	}
-	@keyframes run-down {
-		to {
-			translate: 0 100%;
-		}
+	.corners .tl {
+		top: -1px;
+		left: -1px;
+		border-right: 0;
+		border-bottom: 0;
 	}
-	@keyframes run-across {
-		to {
-			translate: 100% 0;
-		}
+	.corners .tr {
+		top: -1px;
+		right: -1px;
+		border-left: 0;
+		border-bottom: 0;
 	}
-	@media (prefers-reduced-motion: reduce) {
-		.flow i,
-		:global(.pipeline[data-draw='run']) .stage > * {
-			animation: none;
-			opacity: 1;
-			translate: none;
-		}
+	.corners .bl {
+		bottom: -1px;
+		left: -1px;
+		border-right: 0;
+		border-top: 0;
+	}
+	.corners .br {
+		bottom: -1px;
+		right: -1px;
+		border-left: 0;
+		border-top: 0;
+	}
+	.slab-title {
+		margin: 0;
+		font-size: 0.96rem;
+		font-weight: 600;
+		color: #e6ebf0;
+	}
+	.slab-body {
+		margin-bottom: 0;
+		font-size: 0.875rem;
+		line-height: 1.5;
+		color: #9ba6b1;
+	}
+
+	/* Pipeline nodes */
+	.pipeline-node {
+		position: relative;
+		z-index: 1;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 2.5rem;
+		height: 2.5rem;
+		flex: 0 0 auto;
+		background: #0e1318;
+		border: 1px solid #404e5b;
+		color: #cfd6dd;
+	}
+	.pipeline-node.is-final {
+		border-color: #cbd5df;
+		background: #17202a;
+		color: #ffffff;
+	}
+	.pipeline-line {
+		position: absolute;
+		left: 2.5rem;
+		right: -1.5rem;
+		top: 1.25rem;
+		height: 1px;
+		background: linear-gradient(90deg, rgb(208 218 228 / 0.42), rgb(208 218 228 / 0.14));
+	}
+
+	/* Nordic choice-style tab cards */
+	.choice-card {
+		position: relative;
+		display: flex;
+		align-items: center;
+		min-height: 4.8rem;
+		padding: 1rem 1.35rem;
+		cursor: pointer;
+		background: #0e1318;
+		border: 1px solid #26303a;
+		transition:
+			background-color 160ms var(--ease-standard),
+			border-color 160ms var(--ease-standard);
+	}
+	.choice-card:hover {
+		background: #131a21;
+		border-color: #3f4d5b;
+	}
+	.choice-card.is-active {
+		background: #10161d;
+		border-color: rgb(208 218 228 / 0.62);
+	}
+	.choice-frame {
+		pointer-events: none;
+		position: absolute;
+		inset: 4px;
+		border: 1px solid transparent;
+	}
+	.choice-card.is-active .choice-frame {
+		border-color: rgb(208 218 228 / 0.34);
+	}
+	.corner {
+		position: absolute;
+		width: 6px;
+		height: 6px;
+		border: 1px solid transparent;
+	}
+	.choice-card.is-active .corner {
+		border-color: rgb(225 232 238 / 0.72);
+	}
+	.corner.tl {
+		top: -1px;
+		left: -1px;
+		border-right: 0;
+		border-bottom: 0;
+	}
+	.corner.tr {
+		top: -1px;
+		right: -1px;
+		border-left: 0;
+		border-bottom: 0;
+	}
+	.corner.bl {
+		bottom: -1px;
+		left: -1px;
+		border-right: 0;
+		border-top: 0;
+	}
+	.corner.br {
+		bottom: -1px;
+		right: -1px;
+		border-left: 0;
+		border-top: 0;
+	}
+	.choice-diamond {
+		flex: 0 0 auto;
+		width: 0.5rem;
+		height: 0.5rem;
+		background: #d5dde5;
+		transform: rotate(45deg);
+	}
+	.choice-title {
+		font-size: 1rem;
+		font-weight: 600;
+		color: #edf1f5;
+	}
+	.choice-body {
+		font-size: 0.875rem;
+		color: #9ba6b1;
+	}
+
+	/* Step rail with hollow diamond markers */
+	.step-rail {
+		position: relative;
+	}
+	.step-rail::before {
+		content: '';
+		position: absolute;
+		left: 1rem;
+		top: 2.2rem;
+		bottom: 0.5rem;
+		width: 1px;
+		background: linear-gradient(180deg, rgb(200 210 220 / 0.35) 0%, rgb(200 210 220 / 0.08) 100%);
+	}
+	.step-diamond {
+		position: relative;
+		z-index: 1;
+		flex: 0 0 auto;
+		display: grid;
+		place-items: center;
+		width: 2rem;
+		height: 2rem;
+		margin-top: 0.1rem;
+		background: #070a0d;
+		border: 1px solid rgb(208 218 228 / 0.52);
+		transform: rotate(45deg);
+		font-family: Georgia, serif;
+		font-size: 0.9rem;
+		color: #e5ebf0;
+	}
+	.step-diamond > span {
+		transform: rotate(-45deg);
+	}
+
+	.nordic-tab {
+		padding: 0.4rem 1rem;
+		border: 1px solid #2b3641;
+		background: #0e1318;
+		color: #9aa5b0;
+		font-size: 0.875rem;
+		cursor: pointer;
+		transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+	}
+	.nordic-tab.is-active {
+		border-color: #cbd5df;
+		background: #17202a;
+		color: #ffffff;
+	}
+
+	.nordic-inline-code {
+		padding: 0.1rem 0.35rem;
+		border: 1px solid #2b3641;
+		background: #10161d;
+		color: #dce3ea;
+		font-size: 0.85em;
+	}
+
+	.nordic-accordion :global(.accordion) {
+		border-top-color: #26303a;
+	}
+	.nordic-accordion :global(.accordion-item) {
+		border-bottom-color: #26303a;
+	}
+	.nordic-accordion :global(.accordion-trigger[data-state='open']) {
+		box-shadow: inset 2px 0 0 #cbd5df;
+		background-color: rgb(255 255 255 / 0.03);
+	}
+	.nordic-accordion :global(.accordion-chevron) {
+		color: #9aa6b2;
 	}
 </style>

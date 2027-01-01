@@ -15,8 +15,9 @@
 	let {
 		brand,
 		items = [],
-		actions
-	}: { brand: Snippet; items?: NavItem[]; actions?: Snippet } = $props();
+		actions,
+		hero = false
+	}: { brand: Snippet; items?: NavItem[]; actions?: Snippet; hero?: boolean } = $props();
 
 	let menuOpen = $state(false);
 	let scrolled = $state(false);
@@ -26,6 +27,7 @@
 
 	// At the top of a page the bar floats over dark key art, so it keeps the dark theme.
 	const solid = $derived(scrolled || menuOpen);
+	const heroTop = $derived(hero && !solid);
 
 	function updateScrollState() {
 		scrolled = window.scrollY > 12;
@@ -105,9 +107,11 @@
 <header
 	data-site-header
 	data-theme={solid ? undefined : 'mudcrab'}
-	class="fixed inset-x-0 top-0 z-40 border-b text-base-content {solid
-		? 'border-secondary/40 bg-base-100/95 backdrop-blur-md'
-		: 'border-transparent bg-gradient-to-b from-(--color-scrim)/90 to-transparent'}"
+	class="fixed inset-x-0 top-0 z-40 border-b text-base-content transition-colors duration-200 {heroTop
+		? 'hero-bar border-white/15 bg-[#0e1318]/45 backdrop-blur-md'
+		: solid
+			? 'border-secondary/40 bg-base-100/95 backdrop-blur-md'
+			: 'border-transparent bg-gradient-to-b from-(--color-scrim)/90 to-transparent'}"
 >
 	<div class="wrap navbar min-h-18 gap-4 px-0">
 		<div class="navbar-start w-auto flex-1">
@@ -115,7 +119,7 @@
 		</div>
 
 		<nav class="navbar-center hidden lg:flex" aria-label="Main navigation">
-			<ul class="compass">
+			<ul class={hero ? 'hero-nav' : 'compass'}>
 				{#each items as item (item.href)}
 					<li>
 						<a href={item.href} aria-current={item.active ? 'page' : undefined}>{item.label}</a>
@@ -124,32 +128,53 @@
 			</ul>
 		</nav>
 
-		<div class="navbar-end w-auto flex-1 gap-1">
-			<span class="hidden sm:inline-flex">
-				<Button
-					variant="ghost"
-					iconOnly
+		<div class="navbar-end w-auto flex-1 gap-1 {hero ? 'sm:gap-5' : ''}">
+			{#if hero}
+				<a
 					href={GITHUB_URL}
 					target="_blank"
-					label="Mudcrab on GitHub (opens in new tab)"
-					class="text-current"
+					rel="noopener noreferrer"
+					class="hero-ext hidden items-center gap-2 text-[0.9375rem] font-normal text-[#cfd5db] no-underline transition-colors hover:text-white sm:inline-flex"
 				>
-					<GithubIcon size={19} />
-				</Button>
-			</span>
-			<span class="hidden sm:inline-flex">
-				<Button
-					variant="ghost"
-					iconOnly
+					<GithubIcon size={17} />
+					<span>GitHub</span>
+				</a>
+				<a
 					href={DISCORD_URL}
 					target="_blank"
-					label="Mudcrab Discord server (opens in new tab)"
-					class="text-current"
+					rel="noopener noreferrer"
+					class="hero-ext hidden items-center gap-2 text-[0.9375rem] font-normal text-[#cfd5db] no-underline transition-colors hover:text-white sm:inline-flex"
 				>
-					<DiscordIcon size={19} />
-				</Button>
-			</span>
-			{#if actions}{@render actions()}{/if}
+					<DiscordIcon size={17} />
+					<span>Discord</span>
+				</a>
+			{:else}
+				<span class="hidden sm:inline-flex">
+					<Button
+						variant="ghost"
+						iconOnly
+						href={GITHUB_URL}
+						target="_blank"
+						label="Mudcrab on GitHub (opens in new tab)"
+						class="text-current"
+					>
+						<GithubIcon size={19} />
+					</Button>
+				</span>
+				<span class="hidden sm:inline-flex">
+					<Button
+						variant="ghost"
+						iconOnly
+						href={DISCORD_URL}
+						target="_blank"
+						label="Mudcrab Discord server (opens in new tab)"
+						class="text-current"
+					>
+						<DiscordIcon size={19} />
+					</Button>
+				</span>
+				{#if actions}{@render actions()}{/if}
+			{/if}
 			<span class="lg:hidden">
 				<Button
 					bind:ref={toggleBtnEl}
@@ -280,5 +305,57 @@
 		.compass a:hover::before {
 			transform: translateX(-50%) rotate(45deg) scale(1);
 		}
+	}
+
+	/* Clean minimal horizontal nav matching the dark atmospheric hero design */
+	.hero-nav {
+		display: flex;
+		align-items: center;
+		gap: 2.25rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.hero-nav a {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		min-height: 2.75rem;
+		font-family: var(--font-body);
+		font-size: 0.9375rem;
+		font-weight: 400;
+		letter-spacing: 0.02em;
+		color: #cbd2d9;
+		text-decoration: none;
+		white-space: nowrap;
+		transition: color 160ms var(--ease-standard);
+	}
+	.hero-nav a[aria-current='page'],
+	.hero-nav a:hover {
+		color: #ffffff;
+	}
+	.hero-nav a[aria-current='page']::after {
+		content: '';
+		position: absolute;
+		left: -0.25rem;
+		right: -0.25rem;
+		bottom: -0.78rem;
+		height: 1px;
+		background: rgb(230 236 242 / 0.72);
+	}
+	.hero-nav a[aria-current='page']::before {
+		content: '';
+		position: absolute;
+		left: 50%;
+		bottom: calc(-0.78rem - 3.5px);
+		width: 7px;
+		height: 7px;
+		background: #141a21;
+		border: 1px solid rgb(230 236 242 / 0.88);
+		transform: translateX(-50%) rotate(45deg);
+		z-index: 1;
+	}
+	.hero-bar {
+		box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1);
 	}
 </style>

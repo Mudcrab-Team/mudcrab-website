@@ -10,6 +10,7 @@
 	import Terminal from '@lucide/svelte/icons/terminal';
 	import Wrench from '@lucide/svelte/icons/wrench';
 	import { animate } from 'motion';
+	import { buildResponsiveSrcset } from '#lib/images.ts';
 	import {
 		DURATION,
 		EASE,
@@ -20,15 +21,15 @@
 	} from '#lib/motion.ts';
 	import { DISCORD_URL, ENGINE_GUIDE_URL, ISSUES_URL, REQUIREMENTS_URL } from '#lib/site.ts';
 	import Accordion from '../../components/Accordion.svelte';
-	import Button from '../../components/Button.svelte';
 	import CodeBlock from '../../components/CodeBlock.svelte';
 	import FeatureList from '../../components/FeatureList.svelte';
 	import FeatureRow from '../../components/FeatureRow.svelte';
 	import Link from '../../components/Link.svelte';
-	import PageHero from '../../components/PageHero.svelte';
 	import Prose from '../../components/Prose.svelte';
-	import Section from '../../components/Section.svelte';
 	import Seo from '../../components/Seo.svelte';
+
+	const heroSrc = '/images/play-hero.webp';
+	const heroSrcset = buildResponsiveSrcset(heroSrc);
 
 	type Source = 'skyrim' | 'synthetic';
 	const choices: { id: Source; title: string; body: string }[] = [
@@ -310,9 +311,24 @@ cargo run -p converter --bin converter -- Data modern_assets`,
 	);
 </script>
 
+<svelte:head>
+	{#if heroSrcset}
+		<link
+			rel="preload"
+			as="image"
+			href={heroSrc}
+			imagesrcset={heroSrcset}
+			imagesizes="100vw"
+			fetchpriority="high"
+		/>
+	{/if}
+</svelte:head>
+
 {#snippet segs(
 	list: Seg[]
-)}{#each list as seg, i (i)}{#if typeof seg === 'string'}{seg}{:else if 'code' in seg}<code>
+)}{#each list as seg, i (i)}{#if typeof seg === 'string'}{seg}{:else if 'code' in seg}<code
+				class="nordic-inline-code"
+			>
 				{seg.code}
 			</code>{:else}<Link href={seg.href} variant="inline" external>
 				{seg.text}
@@ -329,27 +345,21 @@ cargo run -p converter --bin converter -- Data modern_assets`,
 	</FeatureList>
 {/snippet}
 
-{#snippet beforeNote()}
-	<div data-probe="before-start-body">
-		<Prose>
-			<p>Mudcrab is built from source, so you need Rust tools (free). Three things come first:</p>
-		</Prose>
-	</div>
-{/snippet}
-
 {#snippet skipLauncher()}
 	<div class="space-y-4">
 		<Prose>
 			<p>Start the engine directly on an existing asset pack.</p>
 		</Prose>
-		<CodeBlock code={directEngine} language="bash" filename="Direct engine" />
+		<CodeBlock code={directEngine} language="bash" filename="Direct engine" nordic />
 	</div>
 {/snippet}
 
 {#snippet troubleBody(answer: TSeg[])}
 	<Prose>
 		<p>
-			{#each answer as seg, i (i)}{#if typeof seg === 'string'}{seg}{:else if 'code' in seg}<code>
+			{#each answer as seg, i (i)}{#if typeof seg === 'string'}{seg}{:else if 'code' in seg}<code
+						class="nordic-inline-code"
+					>
 						{seg.code}
 					</code>{:else if 'key' in seg}<kbd class="kbd">{seg.key}</kbd>{:else}<Link
 						href={seg.href}
@@ -366,132 +376,145 @@ cargo run -p converter --bin converter -- Data modern_assets`,
 	path="/play"
 />
 
-<main id="main" tabindex="-1">
-	<PageHero
-		compact
-		fx="torch"
-		title="Get started"
-		image="/images/path-play.webp"
-		position="center 45%"
-		mobilePosition="66% 60%"
-	>
-		<p>Build it, convert your game once, and walk the world.</p>
-	</PageHero>
-
-	<fieldset class="mt-4">
-		<legend class="sr-only">Choose your path</legend>
-		<div class="grid gap-3 md:grid-cols-2 md:gap-4">
-			{#each choices as c (c.id)}
-				<label
-					data-theme="mudcrab"
-					class="choice choice-{c.id} relative isolate flex h-full min-h-14 cursor-pointer items-center gap-3 overflow-hidden bg-base-200/70 px-4 py-2.5 pr-12 text-left text-base-content sm:px-5 sm:pr-12"
-				>
-					<input
-						type="radio"
-						name="source"
-						class="sr-only"
-						checked={source === c.id}
-						onchange={() => selectSource(c.id)}
-					/>
-					<span class="block min-w-0 flex-1">
-						<span class="text-lead block font-semibold text-base-content">
-							{c.title}
-						</span>
-						<span class="text-body block text-base-content/85">{c.body}</span>
-					</span>
-					<span class="choice-tag" aria-hidden="true"></span>
-				</label>
-			{/each}
+<main id="main" tabindex="-1" data-theme="mudcrab" class="play-page min-h-[100svh] text-[#e6ebf0]">
+	<!-- Full-bleed dark Nordic mountain masthead -->
+	<header class="masthead relative isolate overflow-hidden pt-28 pb-7 md:pt-36 md:pb-8">
+		<div class="masthead-media absolute inset-0 -z-10" aria-hidden="true">
+			<picture class="block h-full w-full">
+				{#if heroSrcset}
+					<source type="image/webp" srcset={heroSrcset} sizes="100vw" />
+				{/if}
+				<img
+					src={heroSrc}
+					srcset={heroSrcset}
+					sizes="100vw"
+					alt=""
+					width="1600"
+					height="500"
+					fetchpriority="high"
+					decoding="async"
+					class="h-full w-full object-cover object-center"
+				/>
+			</picture>
+			<div class="masthead-veil absolute inset-0"></div>
 		</div>
-		<p class="text-caption mt-2 text-base-content/75">
-			Your choice only changes which commands are shown below.
-		</p>
-	</fieldset>
 
-	<div class="mt-6 space-y-6">
-		{#snippet stepList(items: Step[])}
-			<ol class="quest-rail list-none space-y-6 p-0 sm:space-y-8">
-				{#each items as step, i (step.title)}
-					<li use:reveal={{ y: 12, duration: 0.26 }} class="grid gap-3">
-						<div class="flex gap-4">
-							<span
-								class="diamond-marker mt-1 mr-1 !h-8 !w-8 !border-(--route) !bg-base-200"
-								aria-hidden="true"
-							>
-								<span>{i + 1}</span>
+		<div class="play-container">
+			<h1 class="play-title">Get started</h1>
+			<div class="play-rule mt-3.5" aria-hidden="true"></div>
+			<p class="play-lead mt-3.5">Build it, convert your game once, and walk the world.</p>
+		</div>
+	</header>
+
+	<!-- Main content column -->
+	<div class="play-container pb-16">
+		<!-- Path selector -->
+		<fieldset class="mt-4">
+			<legend class="sr-only">Choose your path</legend>
+			<div class="grid gap-3.5 md:grid-cols-2 md:gap-4">
+				{#each choices as c (c.id)}
+					<label class={['choice-card', { 'is-active': source === c.id }]}>
+						<input
+							type="radio"
+							name="source"
+							class="sr-only"
+							checked={source === c.id}
+							onchange={() => selectSource(c.id)}
+						/>
+						<span class="choice-frame" aria-hidden="true">
+							<span class="corner tl"></span>
+							<span class="corner tr"></span>
+							<span class="corner bl"></span>
+							<span class="corner br"></span>
+						</span>
+						<span class="relative z-10 block min-w-0">
+							<span class="choice-title flex items-center gap-2.5">
+								{#if source === c.id}
+									<span class="choice-diamond" aria-hidden="true"></span>
+								{/if}
+								<span>{c.title}</span>
 							</span>
-							<div>
-								<h3 class="text-h3 text-base-content">{step.title}</h3>
-								<p class="text-body mt-1">
-									{step.body}
-									{#if step.title === 'Start the launcher'}
-										For Mod Organizer 2, see
-										<Link href={resolve('modding')} variant="inline">modding</Link>.
-									{/if}
-								</p>
-							</div>
-						</div>
-						{#if step.code}
-							<div class="min-w-0 sm:pl-16">
-								<CodeBlock code={step.code} language="bash" filename={step.filename} />
-							</div>
-						{/if}
-					</li>
+							<span class="choice-body mt-1.5 block">{c.body}</span>
+						</span>
+					</label>
 				{/each}
-			</ol>
-		{/snippet}
-		<div use:holdHeight={source} class="min-w-0">
-			<div bind:this={column}>
-				<Section id="install" heading="Install and run" wrap={false}>
-					<p class="text-body mb-4 text-base-content/90">
-						Mudcrab is not playable as a full game yet:
-						<Link href={resolve('roadmap')} variant="inline" arrow>see what is planned</Link>.
-					</p>
-					<Accordion
-						defaultValue="before"
-						items={[
-							{
-								value: 'before',
-								title: 'Before you start',
-								subtitle: `${source === 'skyrim' ? 'Skyrim SE, ' : ''}Git, Rust tools and a C/C++ compiler`,
-								snippet: beforeNote,
-								probe: 'before-start'
-							}
-						]}
-					/>
+			</div>
+			<p class="choice-note mt-3 text-center">
+				Your choice only changes which commands are shown below.
+			</p>
+		</fieldset>
 
+		<!-- Steps & prerequisites -->
+		<div use:holdHeight={source} class="mt-12 min-w-0">
+			<div bind:this={column}>
+				{#snippet stepList(items: Step[])}
+					<ol class="step-rail m-0 list-none space-y-8 p-0">
+						{#each items as step, i (step.title)}
+							<li use:reveal={{ y: 12, duration: 0.26 }} class="step-item relative grid gap-4">
+								<div class="flex items-start gap-5">
+									<span class="step-diamond" aria-hidden="true">
+										<span>{i + 1}</span>
+									</span>
+									<div class="min-w-0">
+										<h3 class="step-title">{step.title}</h3>
+										<p class="step-body mt-1">
+											{step.body}
+											{#if step.title === 'Start the launcher'}
+												For Mod Organizer 2, see
+												<Link href={resolve('modding')} variant="inline">modding</Link>.
+											{/if}
+										</p>
+									</div>
+								</div>
+								{#if step.code}
+									<div class="min-w-0 pl-0 sm:pl-14">
+										<CodeBlock code={step.code} language="bash" filename={step.filename} nordic />
+									</div>
+								{/if}
+							</li>
+						{/each}
+					</ol>
+				{/snippet}
+
+				<section id="install" aria-labelledby="install-heading">
+					<div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+						<h2 id="install-heading" class="section-heading">Install and run</h2>
+						<p class="section-aside">
+							Mudcrab is not playable as a full game yet:
+							<a href={resolve('roadmap')} class="aside-link">see what is planned &rarr;</a>
+						</p>
+					</div>
+
+					<!-- Prerequisite cards -->
 					<ul
 						use:staggerReveal={{ selector: 'li', y: 12, scale: 1, duration: 0.26 }}
-						class="m-0 mt-6 grid list-none grid-cols-1 divide-y divide-base-300 border-y border-secondary/40 p-0 sm:grid-cols-3 sm:gap-4 sm:divide-y-0 sm:border-y-0"
+						class="m-0 mt-5 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-3"
 						data-testid="prerequisite-cards"
 					>
 						{#each essentialRequirements as item (item.title)}
-							<li
-								class="flex items-start gap-3 py-3 sm:h-full sm:rounded-[var(--radius-md)] sm:border sm:border-secondary/40 sm:bg-base-200/70 sm:p-5"
-							>
-								<span class="mt-0.5 shrink-0 text-primary" aria-hidden="true">
-									<item.icon size={20} />
+							<li class="req-card relative">
+								<span class="req-corners" aria-hidden="true">
+									<span class="c tl"></span>
+									<span class="c tr"></span>
+									<span class="c bl"></span>
+									<span class="c br"></span>
 								</span>
-								<div class="min-w-0">
-									<h3 class="text-h3 font-semibold text-base-content">{item.title}</h3>
-									<p class="text-body mt-0.5 break-words text-base-content/90 sm:mt-1">
-										{@render segs(item.detail)}
-									</p>
+								<div class="flex items-center gap-2.5 text-[#cfd6dd]">
+									<item.icon size={18} strokeWidth={1.6} aria-hidden="true" />
+									<h3 class="req-title">{item.title}</h3>
 								</div>
+								<p class="req-body mt-2">
+									{@render segs(item.detail)}
+								</p>
 							</li>
 						{/each}
 					</ul>
 
-					<div class="mt-4">
-						<Accordion
-							items={[{ value: 'more', title: 'More requirements', snippet: moreNeeds }]}
-						/>
-					</div>
-
-					<div class="route route-{source} mt-8">
+					<!-- Steps -->
+					<div class="mt-10">
 						<div data-testid="commands-skyrim" hidden={source !== 'skyrim'}>
 							{@render stepList(steps)}
-							<div use:reveal={{ y: 12, duration: 0.26 }} class="mt-6">
+							<div use:reveal={{ y: 12, duration: 0.26 }} class="mt-8 nordic-accordion">
 								<Accordion
 									items={[{ value: 'skip', title: 'Skip the launcher', snippet: skipLauncher }]}
 								/>
@@ -501,46 +524,50 @@ cargo run -p converter --bin converter -- Data modern_assets`,
 							{@render stepList(syntheticSteps)}
 						</div>
 					</div>
-				</Section>
 
-				<Section id="controls" heading="In the world" wrap={false}>
-					<div class="space-y-6">
-						<div use:reveal={{ y: 12, duration: 0.26 }}>
-							<Prose>
-								<p>
-									You start on foot, in first person. Press <kbd class="kbd">V</kbd> to switch
-									between walking and flying.
-								</p>
-							</Prose>
-						</div>
+					<!-- More requirements disclosure (preserves probe hooks) -->
+					<div class="mt-8 nordic-accordion">
+						<Accordion
+							items={[
+								{
+									value: 'more',
+									title: 'More requirements',
+									subtitle: 'Graphics card, disk space and Linux libraries',
+									snippet: moreNeeds,
+									probe: 'before-start'
+								}
+							]}
+						/>
+					</div>
+				</section>
 
+				<section id="controls" aria-labelledby="controls-heading" class="mt-16">
+					<h2 id="controls-heading" class="section-heading">In the world</h2>
+					<div class="mt-4 space-y-6">
+						<p class="text-[0.95rem] text-[#b4bec8]">
+							You start on foot, in first person. Press <kbd class="kbd">V</kbd> to switch between walking
+							and flying.
+						</p>
 						<div use:staggerReveal={{ selector: 'li', y: 12, scale: 1, duration: 0.26 }}>
 							<FeatureList columns={2} class="md:grid-cols-1 lg:grid-cols-2">
 								{#each options as row (row.action)}
 									<FeatureRow title={row.action} body={row.effect}>
 										{#snippet meta()}
-											<code
-												class="text-caption rounded-[var(--radius-sm)] border border-base-300 bg-base-200 px-2 py-0.5 text-base-content"
-											>
-												{row.usage}
-											</code>
+											<code class="nordic-inline-code">{row.usage}</code>
 										{/snippet}
 									</FeatureRow>
 								{/each}
 							</FeatureList>
 						</div>
-
-						<div use:reveal={{ y: 12, duration: 0.26 }}>
+						<div>
 							<Link href={ENGINE_GUIDE_URL} external>Engine guide</Link>
 						</div>
 					</div>
-				</Section>
+				</section>
 
-				<Section id="trouble" heading="Troubleshooting" wrap={false} class="pb-0">
-					<div
-						use:staggerReveal={{ selector: '.accordion-item', y: 12, duration: 0.26 }}
-						class="space-y-6"
-					>
+				<section id="trouble" aria-labelledby="trouble-heading" class="mt-16">
+					<h2 id="trouble-heading" class="section-heading">Troubleshooting</h2>
+					<div class="mt-5 space-y-6 nordic-accordion">
 						<Accordion
 							type="multiple"
 							items={troubleshooting.map((item) => ({
@@ -555,96 +582,359 @@ cargo run -p converter --bin converter -- Data modern_assets`,
 								{/if}
 							{/snippet}
 						</Accordion>
-						<div use:reveal={{ y: 12, duration: 0.26 }} class="flex flex-wrap items-center gap-6">
-							<Button href={DISCORD_URL} target="_blank" variant="primary">Ask on Discord</Button>
+						<div class="flex flex-wrap items-center gap-6 pt-2">
+							<a
+								href={DISCORD_URL}
+								target="_blank"
+								rel="noopener noreferrer"
+								class="nordic-cta"
+							>
+								Ask on Discord
+							</a>
+							<p class="text-sm text-[#9aa5b0]">
+								Report a problem: <Link href={ISSUES_URL} external>issue tracker</Link> or
+								<Link href="/feedback">feedback form</Link>.
+							</p>
 						</div>
-						<p use:reveal={{ y: 12, duration: 0.26 }} class="text-body">
-							Report a problem: <Link href={ISSUES_URL} external>issue tracker</Link> or
-							<Link href="/feedback">feedback form</Link>.
-						</p>
 					</div>
-				</Section>
+				</section>
 			</div>
 		</div>
 	</div>
+
+	<!-- Minimal Nordic footer bar -->
+	<footer class="border-t border-white/10 bg-[#070a0d] py-5">
+		<div class="play-container">
+			<p class="m-0 flex flex-wrap items-center gap-3 text-[0.8125rem] tracking-[0.02em] text-[#8d98a3]">
+				<span>Engine: Bevy</span>
+				<span class="opacity-65" aria-hidden="true">•</span>
+				<span>Open Source</span>
+				<span class="opacity-65" aria-hidden="true">•</span>
+				<span>Built by fans</span>
+			</p>
+		</div>
+	</footer>
 </main>
 
 <style>
-	.choice {
-		border: 1px solid color-mix(in oklab, var(--color-secondary) 45%, transparent);
-		border-radius: var(--radius-sm);
+	.play-page {
+		background-color: #070a0d;
+	}
+
+	.play-container {
+		width: calc(100% - (var(--page-gutter) * 2));
+		max-width: 62rem;
+		margin-inline: auto;
+	}
+
+	/* Panoramic dark mountain masthead */
+	.masthead-media {
+		mask-image: linear-gradient(180deg, black 0%, black 72%, transparent 100%);
+	}
+	.masthead-veil {
+		background:
+			linear-gradient(180deg, rgb(7 10 13 / 0.35) 0%, rgb(7 10 13 / 0.55) 60%, #070a0d 100%),
+			linear-gradient(90deg, rgb(7 10 13 / 0.65) 0%, rgb(7 10 13 / 0.25) 50%, rgb(7 10 13 / 0.5) 100%);
+	}
+
+	.play-title {
+		margin: 0;
+		font-family: Georgia, 'Liberation Serif', 'DejaVu Serif', 'Times New Roman', serif;
+		font-size: clamp(2.15rem, 4vw, 2.85rem);
+		font-weight: 400;
+		line-height: 1.1;
+		letter-spacing: -0.01em;
+		text-transform: none;
+		color: #f2f5f8;
+		text-shadow: 0 2px 24px rgb(0 0 0 / 0.7);
+	}
+
+	.play-rule {
+		height: 1px;
+		background: linear-gradient(
+			90deg,
+			rgb(255 255 255 / 0.24) 0%,
+			rgb(255 255 255 / 0.14) 70%,
+			transparent 100%
+		);
+	}
+
+	.play-lead {
+		margin-bottom: 0;
+		font-family: var(--font-body);
+		font-size: clamp(1rem, 1.3vw, 1.1rem);
+		font-weight: 400;
+		color: #c2cbd4;
+		text-shadow: 0 1px 12px rgb(0 0 0 / 0.85);
+	}
+
+	/* Path selector cards */
+	.choice-card {
+		position: relative;
+		display: flex;
+		align-items: center;
+		min-height: 5.5rem;
+		padding: 1.15rem 1.5rem;
+		cursor: pointer;
+		background: #0e1318;
+		border: 1px solid #26303a;
 		transition:
-			scale 130ms var(--ease-standard),
-			translate 160ms var(--ease-standard),
-			box-shadow 220ms var(--ease-standard),
-			border-color 220ms var(--ease-standard);
+			background-color 160ms var(--ease-standard),
+			border-color 160ms var(--ease-standard);
 	}
-	.choice-skyrim {
-		--route: var(--color-primary);
+	.choice-card:hover {
+		background: #131a21;
+		border-color: #3f4d5b;
 	}
-	.choice-synthetic {
-		--route: var(--color-info);
+	.choice-card.is-active {
+		background: #10161d;
+		border-color: rgb(208 218 228 / 0.62);
 	}
-	@media (hover: hover) {
-		.choice:hover {
-			translate: 0 -2px;
-		}
+	.choice-card:has(input:focus-visible) {
+		outline: 2px solid #e6ebf0;
+		outline-offset: 3px;
 	}
-	.choice:active {
-		translate: 0 1px;
-		scale: 0.96;
-		box-shadow: inset 0 4px 18px rgb(0 0 0 / 0.65);
-	}
-	.choice:has(input:checked) {
-		border-color: var(--color-primary);
-	}
-	.choice-tag {
+
+	.choice-frame {
+		pointer-events: none;
 		position: absolute;
-		top: 0.75rem;
-		right: 0.85rem;
+		inset: 4px;
+		border: 1px solid transparent;
+	}
+	.choice-card.is-active .choice-frame {
+		border-color: rgb(208 218 228 / 0.34);
+	}
+	.corner {
+		position: absolute;
+		width: 6px;
+		height: 6px;
+		border: 1px solid transparent;
+	}
+	.choice-card.is-active .corner {
+		border-color: rgb(225 232 238 / 0.72);
+	}
+	.corner.tl {
+		top: -1px;
+		left: -1px;
+		border-right: 0;
+		border-bottom: 0;
+	}
+	.corner.tr {
+		top: -1px;
+		right: -1px;
+		border-left: 0;
+		border-bottom: 0;
+	}
+	.corner.bl {
+		bottom: -1px;
+		left: -1px;
+		border-right: 0;
+		border-top: 0;
+	}
+	.corner.br {
+		bottom: -1px;
+		right: -1px;
+		border-left: 0;
+		border-top: 0;
+	}
+
+	.choice-diamond {
+		flex: 0 0 auto;
+		width: 0.55rem;
+		height: 0.55rem;
+		background: #d5dde5;
+		transform: rotate(45deg);
+	}
+
+	.choice-title {
+		font-family: var(--font-body);
+		font-size: 1.0625rem;
+		font-weight: 600;
+		color: #edf1f5;
+	}
+	.choice-body {
+		font-family: var(--font-body);
+		font-size: 0.9rem;
+		color: #9ba6b1;
+	}
+	.choice-note {
+		font-family: var(--font-body);
+		font-size: 0.8125rem;
+		color: #7f8a96;
+	}
+
+	/* Section headings */
+	.section-heading {
+		margin: 0;
+		font-family: Georgia, 'Liberation Serif', 'DejaVu Serif', 'Times New Roman', serif;
+		font-size: clamp(1.5rem, 2.4vw, 1.85rem);
+		font-weight: 400;
+		line-height: 1.2;
+		letter-spacing: -0.01em;
+		text-transform: none;
+		color: #eff3f7;
+	}
+	.section-aside {
+		margin: 0;
+		font-size: 0.875rem;
+		color: #a4afb9;
+	}
+	.aside-link {
+		color: #dce3ea;
+		text-decoration: none;
+		border-bottom: 1px solid rgb(220 227 234 / 0.35);
+		padding-bottom: 1px;
+		transition: color 150ms ease, border-color 150ms ease;
+	}
+	.aside-link:hover {
+		color: #ffffff;
+		border-color: #ffffff;
+	}
+
+	/* Prerequisite cards */
+	.req-card {
+		background: #0e1318;
+		border: 1px solid #28333e;
+		padding: 1.15rem 1.25rem;
+	}
+	.req-corners {
+		pointer-events: none;
+		position: absolute;
+		inset: 0;
+	}
+	.req-corners .c {
+		position: absolute;
+		width: 6px;
+		height: 6px;
+		border: 1px solid #4d5b68;
+	}
+	.req-corners .tl {
+		top: -1px;
+		left: -1px;
+		border-right: 0;
+		border-bottom: 0;
+	}
+	.req-corners .tr {
+		top: -1px;
+		right: -1px;
+		border-left: 0;
+		border-bottom: 0;
+	}
+	.req-corners .bl {
+		bottom: -1px;
+		left: -1px;
+		border-right: 0;
+		border-top: 0;
+	}
+	.req-corners .br {
+		bottom: -1px;
+		right: -1px;
+		border-left: 0;
+		border-top: 0;
+	}
+	.req-title {
+		margin: 0;
+		font-family: var(--font-body);
+		font-size: 0.96rem;
+		font-weight: 600;
+		color: #e6ebf0;
+	}
+	.req-body {
+		margin-bottom: 0;
+		font-size: 0.875rem;
+		line-height: 1.5;
+		color: #9ba6b1;
+	}
+
+	/* Step rail with hollow diamond marker */
+	.step-rail {
+		position: relative;
+	}
+	.step-rail::before {
+		content: '';
+		position: absolute;
+		left: 1.05rem;
+		top: 2.3rem;
+		bottom: 0.5rem;
+		width: 1px;
+		background: linear-gradient(180deg, rgb(200 210 220 / 0.35) 0%, rgb(200 210 220 / 0.08) 100%);
+	}
+	.step-diamond {
+		position: relative;
+		z-index: 1;
+		flex: 0 0 auto;
 		display: grid;
 		place-items: center;
-		width: 1.5rem;
-		height: 1.5rem;
-		border: 2px solid color-mix(in oklab, var(--color-primary) 65%, transparent);
-		border-radius: var(--radius-pill);
+		width: 2.1rem;
+		height: 2.1rem;
+		margin-top: 0.15rem;
+		background: #070a0d;
+		border: 1px solid rgb(208 218 228 / 0.52);
+		transform: rotate(45deg);
+		font-family: Georgia, serif;
+		font-size: 0.95rem;
+		color: #e5ebf0;
 	}
-	.choice-tag::after {
-		content: '';
-		width: 0.45rem;
-		height: 0.45rem;
-		border-radius: var(--radius-pill);
-		background: color-mix(in oklab, var(--color-primary) 55%, transparent);
+	.step-diamond > span {
+		transform: rotate(-45deg);
 	}
-	.choice:has(input:checked) .choice-tag {
-		background: var(--color-primary);
-		border-color: var(--color-primary);
+	.step-title {
+		margin: 0;
+		font-family: Georgia, 'Liberation Serif', 'DejaVu Serif', 'Times New Roman', serif;
+		font-size: 1.3rem;
+		font-weight: 400;
+		line-height: 1.25;
+		color: #eef2f6;
 	}
-	.choice:has(input:checked) .choice-tag::after {
-		width: 0.35rem;
-		height: 0.65rem;
-		margin-top: -0.15rem;
-		border-radius: 0;
-		background: transparent;
-		border: solid var(--color-scrim);
-		border-width: 0 2px 2px 0;
-		rotate: 45deg;
+	.step-body {
+		margin-bottom: 0;
+		font-size: 0.9375rem;
+		color: #9aa5b0;
 	}
-	.choice:has(input:focus-visible) {
-		outline: 2px solid var(--color-primary);
-		outline-offset: 4px;
+
+	.nordic-inline-code {
+		padding: 0.1rem 0.35rem;
+		border: 1px solid #2b3641;
+		background: #10161d;
+		color: #dce3ea;
+		font-size: 0.85em;
 	}
-	.route-skyrim {
-		--route: var(--color-primary);
+
+	.nordic-cta {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-height: 2.75rem;
+		padding: 0.55rem 1.35rem;
+		background: #e6ebf0;
+		color: #11161c;
+		border: 1px solid #d4dbe2;
+		font-size: 0.9375rem;
+		font-weight: 500;
+		text-decoration: none;
+		transition: background-color 150ms ease;
 	}
-	.route-synthetic {
-		--route: var(--color-info);
+	.nordic-cta:hover {
+		background: #f5f8fa;
 	}
-	.route .quest-rail::before {
-		background: linear-gradient(var(--route), transparent);
+
+	/* Restyle nested accordions to cold Nordic monochrome */
+	.nordic-accordion :global(.accordion) {
+		border-top-color: #26303a;
 	}
+	.nordic-accordion :global(.accordion-item) {
+		border-bottom-color: #26303a;
+	}
+	.nordic-accordion :global(.accordion-trigger[data-state='open']) {
+		box-shadow: inset 2px 0 0 #cbd5df;
+		background-color: rgb(255 255 255 / 0.03);
+	}
+	.nordic-accordion :global(.accordion-chevron) {
+		color: #9aa6b2;
+	}
+
 	@media (max-width: 639px) {
-		.route .quest-rail::before {
+		.step-rail::before {
 			display: none;
 		}
 	}

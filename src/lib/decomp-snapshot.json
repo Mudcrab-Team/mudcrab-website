@@ -1,0 +1,571 @@
+{
+  "repoUrl": "https://github.com/Mudcrab-Team/skyrim_decomp",
+  "siteUrl": "https://mudcrab-team.github.io/skyrim_decomp/",
+  "targetBuildId": "sse-steam-1-7-104",
+  "updatedAt": "2027-01-01T14:02:00Z",
+  "denominator": {
+    "functions": 133292,
+    "bytes": 22450467
+  },
+  "summary": {
+    "matchedFunctions": 123189,
+    "matchedBytes": 15031910,
+    "namedFunctions": 1336,
+    "mappedFunctions": 316,
+    "remainingFunctions": 10103,
+    "remainingBytes": 7418557,
+    "neitherFunctions": 9787,
+    "totalInventoried": 125457
+  },
+  "segments": [
+    {
+      "title": "Game code, class known",
+      "functions": 24914,
+      "accepted": 23776,
+      "bytes": 3365972,
+      "acceptedBytes": 2500564
+    },
+    {
+      "title": "Ordinary code, no class known",
+      "functions": 81378,
+      "accepted": 73023,
+      "bytes": 17102053,
+      "acceptedBytes": 10754647
+    },
+    {
+      "title": "Middleware, class known",
+      "functions": 4340,
+      "accepted": 4081,
+      "bytes": 537198,
+      "acceptedBytes": 346126
+    },
+    {
+      "title": "Static initializers and teardown",
+      "functions": 22418,
+      "accepted": 22271,
+      "bytes": 1443760,
+      "acceptedBytes": 1430210
+    },
+    {
+      "title": "Import thunks",
+      "functions": 242,
+      "accepted": 38,
+      "bytes": 1484,
+      "acceptedBytes": 363
+    }
+  ],
+  "areas": [
+    {
+      "label": "Other engine classes",
+      "accepted": 11392,
+      "functions": 11959,
+      "left": 567
+    },
+    {
+      "label": "Bethesda engine (BS*)",
+      "accepted": 6066,
+      "functions": 6241,
+      "left": 175
+    },
+    {
+      "label": "Forms (TES*, BGS*)",
+      "accepted": 3214,
+      "functions": 3472,
+      "left": 258
+    },
+    {
+      "label": "NetImmerse (Ni*)",
+      "accepted": 2086,
+      "functions": 2152,
+      "left": 66
+    },
+    {
+      "label": "Magic",
+      "accepted": 525,
+      "functions": 552,
+      "left": 27
+    },
+    {
+      "label": "Actors",
+      "accepted": 493,
+      "functions": 538,
+      "left": 45
+    },
+    {
+      "label": "No class known",
+      "accepted": 73023,
+      "functions": 81378,
+      "left": 8355
+    },
+    {
+      "label": "Middleware, class known",
+      "accepted": 4081,
+      "functions": 4340,
+      "left": 259
+    }
+  ],
+  "daily": {
+    "source": "docs/progress-trend.svg",
+    "bytesAxisMax": 20000000.0,
+    "functionsAxisMax": 150000.0,
+    "series": [
+      {
+        "date": "2026-11-11",
+        "bytes": 0,
+        "functions": 0,
+        "newBytes": 0
+      },
+      {
+        "date": "2026-11-12",
+        "bytes": 13333,
+        "functions": 200,
+        "newBytes": 13333
+      },
+      {
+        "date": "2026-11-13",
+        "bytes": 706667,
+        "functions": 13700,
+        "newBytes": 693334
+      },
+      {
+        "date": "2026-11-14",
+        "bytes": 1333333,
+        "functions": 22400,
+        "newBytes": 626666
+      },
+      {
+        "date": "2026-11-15",
+        "bytes": 1453333,
+        "functions": 26800,
+        "newBytes": 120000
+      },
+      {
+        "date": "2026-11-16",
+        "bytes": 1493333,
+        "functions": 28200,
+        "newBytes": 40000
+      },
+      {
+        "date": "2026-11-17",
+        "bytes": 1506667,
+        "functions": 28200,
+        "newBytes": 13334
+      },
+      {
+        "date": "2026-11-18",
+        "bytes": 1506667,
+        "functions": 28400,
+        "newBytes": 0
+      },
+      {
+        "date": "2026-11-19",
+        "bytes": 1533333,
+        "functions": 29000,
+        "newBytes": 26666
+      },
+      {
+        "date": "2026-11-20",
+        "bytes": 1613333,
+        "functions": 31200,
+        "newBytes": 80000
+      },
+      {
+        "date": "2026-11-21",
+        "bytes": 1613333,
+        "functions": 31500,
+        "newBytes": 0
+      },
+      {
+        "date": "2026-11-22",
+        "bytes": 1640000,
+        "functions": 32200,
+        "newBytes": 26667
+      },
+      {
+        "date": "2026-11-23",
+        "bytes": 1720000,
+        "functions": 33100,
+        "newBytes": 80000
+      },
+      {
+        "date": "2026-11-24",
+        "bytes": 2146667,
+        "functions": 37600,
+        "newBytes": 426667
+      },
+      {
+        "date": "2026-11-25",
+        "bytes": 2306667,
+        "functions": 40600,
+        "newBytes": 160000
+      },
+      {
+        "date": "2026-11-26",
+        "bytes": 2320000,
+        "functions": 40700,
+        "newBytes": 13333
+      },
+      {
+        "date": "2026-11-27",
+        "bytes": 2373333,
+        "functions": 41000,
+        "newBytes": 53333
+      },
+      {
+        "date": "2026-11-28",
+        "bytes": 2466667,
+        "functions": 42100,
+        "newBytes": 93334
+      },
+      {
+        "date": "2026-11-29",
+        "bytes": 2480000,
+        "functions": 42100,
+        "newBytes": 13333
+      },
+      {
+        "date": "2026-11-30",
+        "bytes": 2480000,
+        "functions": 42200,
+        "newBytes": 0
+      },
+      {
+        "date": "2026-12-01",
+        "bytes": 2493333,
+        "functions": 42400,
+        "newBytes": 13333
+      },
+      {
+        "date": "2026-12-02",
+        "bytes": 2533333,
+        "functions": 43100,
+        "newBytes": 40000
+      },
+      {
+        "date": "2026-12-03",
+        "bytes": 3026667,
+        "functions": 47800,
+        "newBytes": 493334
+      },
+      {
+        "date": "2026-12-04",
+        "bytes": 3066667,
+        "functions": 48600,
+        "newBytes": 40000
+      },
+      {
+        "date": "2026-12-05",
+        "bytes": 3066667,
+        "functions": 48600,
+        "newBytes": 0
+      },
+      {
+        "date": "2026-12-06",
+        "bytes": 3173333,
+        "functions": 49100,
+        "newBytes": 106666
+      },
+      {
+        "date": "2026-12-07",
+        "bytes": 3520000,
+        "functions": 51800,
+        "newBytes": 346667
+      },
+      {
+        "date": "2026-12-08",
+        "bytes": 3613333,
+        "functions": 53000,
+        "newBytes": 93333
+      },
+      {
+        "date": "2026-12-09",
+        "bytes": 3706667,
+        "functions": 54000,
+        "newBytes": 93334
+      },
+      {
+        "date": "2026-12-10",
+        "bytes": 3946667,
+        "functions": 54900,
+        "newBytes": 240000
+      },
+      {
+        "date": "2026-12-11",
+        "bytes": 4080000,
+        "functions": 55600,
+        "newBytes": 133333
+      },
+      {
+        "date": "2026-12-12",
+        "bytes": 4120000,
+        "functions": 56700,
+        "newBytes": 40000
+      },
+      {
+        "date": "2026-12-13",
+        "bytes": 4226667,
+        "functions": 58100,
+        "newBytes": 106667
+      },
+      {
+        "date": "2026-12-14",
+        "bytes": 4346667,
+        "functions": 59600,
+        "newBytes": 120000
+      },
+      {
+        "date": "2026-12-15",
+        "bytes": 4426667,
+        "functions": 60100,
+        "newBytes": 80000
+      },
+      {
+        "date": "2026-12-16",
+        "bytes": 4493333,
+        "functions": 60700,
+        "newBytes": 66666
+      },
+      {
+        "date": "2026-12-17",
+        "bytes": 4546667,
+        "functions": 62100,
+        "newBytes": 53334
+      },
+      {
+        "date": "2026-12-18",
+        "bytes": 4586667,
+        "functions": 63500,
+        "newBytes": 40000
+      },
+      {
+        "date": "2026-12-19",
+        "bytes": 4640000,
+        "functions": 64700,
+        "newBytes": 53333
+      },
+      {
+        "date": "2026-12-20",
+        "bytes": 4746667,
+        "functions": 71400,
+        "newBytes": 106667
+      },
+      {
+        "date": "2026-12-21",
+        "bytes": 5133333,
+        "functions": 79100,
+        "newBytes": 386666
+      },
+      {
+        "date": "2026-12-22",
+        "bytes": 5520000,
+        "functions": 82000,
+        "newBytes": 386667
+      },
+      {
+        "date": "2026-12-23",
+        "bytes": 6013333,
+        "functions": 87000,
+        "newBytes": 493333
+      },
+      {
+        "date": "2026-12-24",
+        "bytes": 6933333,
+        "functions": 95900,
+        "newBytes": 920000
+      },
+      {
+        "date": "2026-12-25",
+        "bytes": 8933333,
+        "functions": 106400,
+        "newBytes": 2000000
+      },
+      {
+        "date": "2026-12-26",
+        "bytes": 11120000,
+        "functions": 113600,
+        "newBytes": 2186667
+      },
+      {
+        "date": "2026-12-27",
+        "bytes": 11960000,
+        "functions": 116000,
+        "newBytes": 840000
+      },
+      {
+        "date": "2026-12-28",
+        "bytes": 13066667,
+        "functions": 118900,
+        "newBytes": 1106667
+      },
+      {
+        "date": "2026-12-29",
+        "bytes": 14213333,
+        "functions": 121600,
+        "newBytes": 1146666
+      },
+      {
+        "date": "2026-12-30",
+        "bytes": 14586667,
+        "functions": 122500,
+        "newBytes": 373334
+      },
+      {
+        "date": "2026-12-31",
+        "bytes": 14893333,
+        "functions": 123000,
+        "newBytes": 306666
+      },
+      {
+        "date": "2027-01-01",
+        "bytes": 15031910,
+        "functions": 123189,
+        "newBytes": 138577
+      }
+    ]
+  },
+  "leaderboard": {
+    "totalContributors": 69,
+    "top": [
+      {
+        "rank": 1,
+        "handle": "@schmuck176",
+        "functions": 6119,
+        "bytes": 2235697,
+        "tier": "1,000+"
+      },
+      {
+        "rank": 2,
+        "handle": "@staff-member",
+        "functions": 32535,
+        "bytes": 1689866,
+        "tier": "1,000+"
+      },
+      {
+        "rank": 3,
+        "handle": "@bencorbin91",
+        "functions": 6869,
+        "bytes": 1628561,
+        "tier": "1,000+"
+      },
+      {
+        "rank": 4,
+        "handle": "@whocares66-dev",
+        "functions": 8508,
+        "bytes": 1435684,
+        "tier": "1,000+"
+      },
+      {
+        "rank": 5,
+        "handle": "@unwit1",
+        "functions": 6913,
+        "bytes": 1122574,
+        "tier": "1,000+"
+      },
+      {
+        "rank": 6,
+        "handle": "@awarebayes",
+        "functions": 9445,
+        "bytes": 862468,
+        "tier": "1,000+"
+      },
+      {
+        "rank": 7,
+        "handle": "@computergiraffics",
+        "functions": 3471,
+        "bytes": 835939,
+        "tier": "1,000+"
+      },
+      {
+        "rank": 8,
+        "handle": "@taylorturnerit",
+        "functions": 3817,
+        "bytes": 583058,
+        "tier": "1,000+"
+      },
+      {
+        "rank": 9,
+        "handle": "@aivv73",
+        "functions": 4562,
+        "bytes": 433136,
+        "tier": "1,000+"
+      },
+      {
+        "rank": 10,
+        "handle": "@tooandrew",
+        "functions": 342,
+        "bytes": 362292,
+        "tier": "100+"
+      },
+      {
+        "rank": 11,
+        "handle": "@bastard07",
+        "functions": 674,
+        "bytes": 331794,
+        "tier": "100+"
+      },
+      {
+        "rank": 12,
+        "handle": "@nathanhikarov",
+        "functions": 2330,
+        "bytes": 316742,
+        "tier": "1,000+"
+      },
+      {
+        "rank": 13,
+        "handle": "@fullclogdestroyer",
+        "functions": 519,
+        "bytes": 292791,
+        "tier": "100+"
+      },
+      {
+        "rank": 14,
+        "handle": "@alphatech-development",
+        "functions": 1711,
+        "bytes": 225302,
+        "tier": "1,000+"
+      },
+      {
+        "rank": 15,
+        "handle": "@camerongbell",
+        "functions": 1365,
+        "bytes": 205500,
+        "tier": "1,000+"
+      },
+      {
+        "rank": 16,
+        "handle": "@dunwich",
+        "functions": 528,
+        "bytes": 187937,
+        "tier": "100+"
+      },
+      {
+        "rank": 17,
+        "handle": "@struggle387",
+        "functions": 748,
+        "bytes": 157105,
+        "tier": "100+"
+      },
+      {
+        "rank": 18,
+        "handle": "@redwatchwanderer",
+        "functions": 297,
+        "bytes": 149774,
+        "tier": "100+"
+      },
+      {
+        "rank": 19,
+        "handle": "@donereater",
+        "functions": 430,
+        "bytes": 124023,
+        "tier": "100+"
+      },
+      {
+        "rank": 20,
+        "handle": "@david581",
+        "functions": 680,
+        "bytes": 123927,
+        "tier": "100+"
+      }
+    ]
+  }
+}

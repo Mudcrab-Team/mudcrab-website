@@ -1,14 +1,12 @@
 <script lang="ts">
-	import ArrowRight from '@lucide/svelte/icons/arrow-right';
+	import Download from '@lucide/svelte/icons/download';
 	import { resolve } from '$app/paths';
 	import { buildResponsiveSrcset } from '#lib/images.ts';
 	import { EASE } from '#lib/motion.ts';
-	import Button from './Button.svelte';
-	import Link from './Link.svelte';
-	import Mist from './Mist.svelte';
+	import { DISCORD_URL, GITHUB_URL } from '#lib/site.ts';
 
 	const easeCss = `cubic-bezier(${EASE.join(',')})`;
-	const heroSrc = '/images/showcase-03.webp';
+	const heroSrc = '/images/hero-mountain.webp';
 	const heroSrcset = buildResponsiveSrcset(heroSrc);
 </script>
 
@@ -25,173 +23,321 @@
 	{/if}
 </svelte:head>
 
-<div
-	role="region"
+<section
 	data-theme="mudcrab"
 	style:--ease={easeCss}
-	class="material relative isolate flex flex-col overflow-hidden pb-6 text-base-content md:min-h-[max(36rem,100svh)] md:justify-end md:pt-28 md:pb-16"
+	class="hero-root relative isolate flex min-h-[100svh] flex-col justify-between overflow-hidden bg-[#06090d] text-[#eef2f6]"
 	aria-labelledby="hero-title"
 >
-	<div class="stage -z-20">
-		<div class="media">
-			<picture class="block h-full w-full">
-				{#if heroSrcset}
-					<source type="image/webp" srcset={heroSrcset} sizes="100vw" />
-				{/if}
-				<img
-					src={heroSrc}
-					srcset={heroSrcset}
-					sizes="100vw"
-					alt="Whiterun on its hill below snow-capped mountains, rendered in the Mudcrab engine"
-					width="1600"
-					height="900"
-					fetchpriority="high"
-					decoding="async"
-					class="art"
-				/>
-			</picture>
-		</div>
-		<div class="grade" aria-hidden="true">
-			<div class="veil absolute inset-0"></div>
-			<div class="town-lift absolute inset-0"></div>
-			<Mist />
-		</div>
+	<!-- Full-bleed atmospheric background -->
+	<div class="stage -z-20" aria-hidden="true">
+		<picture class="block h-full w-full">
+			{#if heroSrcset}
+				<source type="image/webp" srcset={heroSrcset} sizes="100vw" />
+			{/if}
+			<img
+				src={heroSrc}
+				srcset={heroSrcset}
+				sizes="100vw"
+				alt=""
+				width="1600"
+				height="900"
+				fetchpriority="high"
+				decoding="async"
+				class="art"
+			/>
+		</picture>
+		<div class="veil absolute inset-0"></div>
 	</div>
 
-	<div class="wrap relative">
-		<div class="w-fit max-w-full [text-shadow:0_2px_22px_rgb(0_0_0/0.9)]">
-			<h1 id="hero-title">
-				<span class="enter text-display block tracking-[0.04em]" style="--delay: 0ms">Mudcrab</span>
+	<!-- Spacer for fixed translucent header -->
+	<div class="h-18 shrink-0" aria-hidden="true"></div>
 
-				<span
-					class="enter text-h2 mt-4 block max-w-[24ch] leading-tight tracking-[0.06em] text-balance"
-					style="--delay: 60ms"
-				>
-					Rebuilding Skyrim on a modern engine
-				</span>
+	<!-- Left-aligned hero content -->
+	<div class="wrap relative flex flex-1 flex-col justify-center py-12 md:py-16">
+		<div class="max-w-[38rem]">
+			<p class="eyebrow enter" style="--delay: 0ms">Open-source · Rust &amp; Bevy</p>
+
+			<h1 id="hero-title" class="headline enter mt-4" style="--delay: 50ms">
+				Skyrim rebuilt in Bevy
 			</h1>
-		</div>
-		<p
-			style="--delay: 110ms"
-			class="enter text-lead mt-4 max-w-[34rem] [text-shadow:0_1px_14px_rgb(0_0_0/0.95)] md:mt-6"
-		>
-			An open-source engine for Skyrim Special Edition, written in Rust on Bevy. Early development:
-			not yet playable as a game.
-		</p>
-		<div
-			class="mt-4 flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-6 md:mt-8"
-		>
-			<Button href={resolve('play')} variant="primary" size="lg" class="w-full sm:w-auto">
-				Try Mudcrab
-				{#snippet trailing()}
-					<ArrowRight size={19} aria-hidden="true" />
-				{/snippet}
-			</Button>
-			<Link href="#status" arrow>See what works today</Link>
+
+			<p class="subtitle enter mt-4" style="--delay: 100ms">
+				An open-source engine reimplementation, built by fans for fans.
+			</p>
+
+			<div class="mt-8 flex flex-wrap items-center gap-3.5">
+				<a href={resolve('play')} class="nordic-btn nordic-btn-primary">
+					<span class="frame" aria-hidden="true">
+						<span class="corner tl"></span>
+						<span class="corner tr"></span>
+						<span class="corner bl"></span>
+						<span class="corner br"></span>
+					</span>
+					<Download size={16} strokeWidth={2} aria-hidden="true" />
+					<span>Download</span>
+				</a>
+
+				<a
+					href={DISCORD_URL}
+					target="_blank"
+					rel="noopener noreferrer"
+					class="nordic-btn nordic-btn-secondary"
+				>
+					<span class="frame" aria-hidden="true">
+						<span class="corner tl"></span>
+						<span class="corner tr"></span>
+						<span class="corner bl"></span>
+						<span class="corner br"></span>
+					</span>
+					<span>Discord</span>
+				</a>
+
+				<a
+					href={GITHUB_URL}
+					target="_blank"
+					rel="noopener noreferrer"
+					class="nordic-btn nordic-btn-secondary"
+				>
+					<span class="frame" aria-hidden="true">
+						<span class="corner tl"></span>
+						<span class="corner tr"></span>
+						<span class="corner bl"></span>
+						<span class="corner br"></span>
+					</span>
+					<span>GitHub</span>
+				</a>
+			</div>
 		</div>
 	</div>
-</div>
+
+	<!-- Bottom subtle metadata bar -->
+	<div class="wrap relative pb-7 md:pb-9">
+		<div class="hero-rule mb-5" aria-hidden="true"></div>
+		<p class="meta-line">
+			<span>Engine: Bevy</span>
+			<span class="dot" aria-hidden="true">•</span>
+			<span>Open Source</span>
+			<span class="dot" aria-hidden="true">•</span>
+			<span>Built by fans</span>
+		</p>
+	</div>
+</section>
 
 <style>
-	.town-lift {
-		opacity: 0;
-		background: radial-gradient(
-			ellipse 46% 52% at 68% 55%,
-			color-mix(in srgb, var(--color-scrim) 85%, transparent) 0%,
-			color-mix(in srgb, var(--color-scrim) 45%, transparent) 55%,
-			transparent 85%
+	.stage {
+		position: absolute;
+		inset: 0;
+		isolation: isolate;
+	}
+
+	.art {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: 62% 45%;
+	}
+
+	.veil {
+		background:
+			linear-gradient(
+				90deg,
+				rgb(5 8 11 / 0.92) 0%,
+				rgb(5 8 11 / 0.72) 28%,
+				rgb(5 8 11 / 0.25) 54%,
+				rgb(5 8 11 / 0.08) 100%
+			),
+			linear-gradient(180deg, rgb(5 8 11 / 0.45) 0%, transparent 22%, transparent 78%, rgb(5 8 11 / 0.78) 100%);
+	}
+
+	.eyebrow {
+		margin: 0;
+		font-family: var(--font-body);
+		font-size: 0.75rem;
+		font-weight: 500;
+		letter-spacing: 0.22em;
+		text-transform: uppercase;
+		color: #b7c0c9;
+	}
+
+	.headline {
+		margin: 0;
+		font-family: Georgia, 'Liberation Serif', 'DejaVu Serif', 'Times New Roman', serif;
+		font-size: clamp(2.15rem, 5.2vw, 3.85rem);
+		font-weight: 400;
+		line-height: 1.08;
+		letter-spacing: -0.015em;
+		text-transform: none;
+		color: #f3f6f8;
+		text-shadow: 0 2px 24px rgb(0 0 0 / 0.65);
+	}
+
+	.subtitle {
+		margin: 0;
+		font-family: var(--font-body);
+		font-size: clamp(1rem, 1.35vw, 1.15rem);
+		font-weight: 400;
+		line-height: 1.5;
+		color: #bcc5cd;
+		text-shadow: 0 1px 14px rgb(0 0 0 / 0.75);
+	}
+
+	/* Ornate Skyrim-inspired double-bordered corner-bracket buttons */
+	.nordic-btn {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		min-height: 2.75rem;
+		padding: 0.55rem 1.35rem;
+		font-family: var(--font-body);
+		font-size: 0.9375rem;
+		font-weight: 500;
+		letter-spacing: 0.03em;
+		line-height: 1;
+		text-decoration: none;
+		white-space: nowrap;
+		transition:
+			background-color 160ms var(--ease-standard),
+			border-color 160ms var(--ease-standard),
+			color 160ms var(--ease-standard),
+			transform 160ms var(--ease-standard);
+	}
+
+	.nordic-btn-primary {
+		background-color: #e6ebf0;
+		color: #11161c;
+		border: 1px solid #d4dbe2;
+		box-shadow: 0 4px 18px rgb(0 0 0 / 0.35);
+	}
+
+	.nordic-btn-primary .frame {
+		border-color: rgb(25 35 45 / 0.38);
+	}
+
+	.nordic-btn-primary .corner {
+		border-color: rgb(25 35 45 / 0.55);
+	}
+
+	.nordic-btn-secondary {
+		background-color: rgb(14 19 24 / 0.45);
+		color: #e5eaee;
+		border: 1px solid rgb(208 218 228 / 0.42);
+		backdrop-filter: blur(6px);
+	}
+
+	.nordic-btn-secondary .frame {
+		border-color: rgb(208 218 228 / 0.28);
+	}
+
+	.nordic-btn-secondary .corner {
+		border-color: rgb(225 232 238 / 0.6);
+	}
+
+	.frame {
+		pointer-events: none;
+		position: absolute;
+		inset: 3px;
+		border: 1px solid transparent;
+	}
+
+	.corner {
+		position: absolute;
+		width: 5px;
+		height: 5px;
+		border: 1px solid transparent;
+	}
+	.corner.tl {
+		top: -1px;
+		left: -1px;
+		border-right: 0;
+		border-bottom: 0;
+	}
+	.corner.tr {
+		top: -1px;
+		right: -1px;
+		border-left: 0;
+		border-bottom: 0;
+	}
+	.corner.bl {
+		bottom: -1px;
+		left: -1px;
+		border-right: 0;
+		border-top: 0;
+	}
+	.corner.br {
+		bottom: -1px;
+		right: -1px;
+		border-left: 0;
+		border-top: 0;
+	}
+
+	@media (hover: hover) {
+		.nordic-btn-primary:hover {
+			background-color: #f4f7fa;
+			transform: translateY(-1px);
+		}
+		.nordic-btn-secondary:hover {
+			background-color: rgb(25 34 44 / 0.72);
+			border-color: rgb(235 240 245 / 0.68);
+			color: #ffffff;
+			transform: translateY(-1px);
+		}
+	}
+
+	.nordic-btn:focus-visible {
+		outline: 2px solid #e6ebf0;
+		outline-offset: 3px;
+	}
+
+	.hero-rule {
+		height: 1px;
+		background: linear-gradient(
+			90deg,
+			rgb(255 255 255 / 0.22) 0%,
+			rgb(255 255 255 / 0.14) 70%,
+			rgb(255 255 255 / 0.06) 100%
 		);
 	}
-	/* On load: title (+0ms), tagline (+60ms), and copy (+110ms) settle while CTAs are immediately ready and town detail lifts. */
+
+	.meta-line {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.75rem;
+		margin: 0;
+		font-family: var(--font-body);
+		font-size: 0.875rem;
+		font-weight: 400;
+		letter-spacing: 0.02em;
+		color: #9ba5af;
+	}
+
+	.dot {
+		opacity: 0.72;
+		font-size: 0.9em;
+	}
+
 	@media (prefers-reduced-motion: no-preference) {
 		.enter {
-			animation: enter 240ms var(--ease, var(--ease-standard)) var(--delay, 0ms) both;
-		}
-		.town-lift {
-			animation: lift-town 560ms var(--ease, var(--ease-standard)) 140ms both;
+			animation: enter 280ms var(--ease, var(--ease-standard)) var(--delay, 0ms) both;
 		}
 	}
+
 	@keyframes enter {
 		from {
 			transform: translateY(8px);
 		}
 	}
-	@keyframes lift-town {
-		from {
-			opacity: 1;
-		}
-		to {
-			opacity: 0;
-		}
-	}
-	.stage,
-	.media,
-	.grade {
-		position: absolute;
-		inset: 0;
-	}
-	/* Wide screens: the footage starts under the header so the scene stays clear of it. */
-	@media (min-width: 768px) {
-		.stage {
-			top: 4.5rem;
-		}
-	}
-	.stage {
-		isolation: isolate;
-	}
-	.art {
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-		object-position: 30% 40%;
-		filter: saturate(1.1) contrast(1.05);
-	}
-	/* Pulls the footage toward the night blue of the painted art */
-	.veil {
-		background:
-			linear-gradient(
-				180deg,
-				color-mix(in srgb, var(--color-scrim) 85%, transparent) 0%,
-				transparent 55%
-			),
-			linear-gradient(
-				90deg,
-				color-mix(in srgb, var(--color-scrim) 82%, transparent) 0%,
-				color-mix(in srgb, var(--color-scrim) 45%, transparent) 45%,
-				transparent 72%
-			),
-			linear-gradient(
-				0deg,
-				var(--color-scrim) 0%,
-				color-mix(in srgb, var(--color-scrim) 68%, transparent) 14%,
-				transparent 38%
-			);
-	}
-	/* Phones: a tall band framing Whiterun above the title, melting into the dark ground. */
+
 	@media (max-width: 767px) {
-		.stage {
-			position: relative;
-			inset: auto;
-			height: min(90vw, 24rem);
-			margin-top: 4.5rem;
-			mask-image: linear-gradient(black 58%, transparent);
-		}
 		.art {
-			object-position: 60% 35%;
+			object-position: 75% 40%;
 		}
 		.veil {
 			background:
-				linear-gradient(
-					180deg,
-					color-mix(in srgb, var(--color-scrim) 85%, transparent) 0%,
-					transparent 55%
-				),
-				linear-gradient(
-					0deg,
-					var(--color-scrim) 0%,
-					color-mix(in srgb, var(--color-scrim) 72%, transparent) 22%,
-					transparent 50%
-				);
+				linear-gradient(180deg, rgb(5 8 11 / 0.55) 0%, rgb(5 8 11 / 0.75) 55%, rgb(5 8 11 / 0.94) 100%);
 		}
 	}
 </style>

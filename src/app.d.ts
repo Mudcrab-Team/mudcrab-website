@@ -7,6 +7,7 @@ declare global {
 		PUBLIC_SITE_URL?: string;
 		PUBLIC_CF_ANALYTICS_TOKEN?: string;
 		DB?: D1Database;
+		DECOMP_INGEST_TOKEN?: string;
 		TURNSTILE_SECRET?: string;
 		FEEDBACK_SALT?: string;
 		PUBLIC_TURNSTILE_SITEKEY?: string;

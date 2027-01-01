@@ -6,8 +6,10 @@ export type ImageDimensions = {
 /** Intrinsic pixel dimensions for static/images assets (keeps CLS at zero). */
 export const IMAGE_DIMENSIONS: Record<string, ImageDimensions> = {
 	'/images/feedback-hearth.webp': { width: 1600, height: 900 },
+	'/images/hero-mountain.webp': { width: 1600, height: 900 },
 	'/images/path-mod.webp': { width: 1200, height: 896 },
 	'/images/path-play.webp': { width: 1200, height: 896 },
+	'/images/play-hero.webp': { width: 1600, height: 500 },
 	'/images/roadmap-journal.webp': { width: 1600, height: 900 },
 	'/images/showcase-01.webp': { width: 1600, height: 900 },
 	'/images/showcase-02.webp': { width: 1600, height: 900 },
@@ -22,8 +24,10 @@ export const RESPONSIVE_WIDTHS = [640, 960, 1440] as const;
 
 export const RESPONSIVE_IMAGE_BASES = new Set([
 	'/images/feedback-hearth.webp',
+	'/images/hero-mountain.webp',
 	'/images/path-mod.webp',
 	'/images/path-play.webp',
+	'/images/play-hero.webp',
 	'/images/roadmap-journal.webp',
 	'/images/showcase-01.webp',
 	'/images/showcase-02.webp',
