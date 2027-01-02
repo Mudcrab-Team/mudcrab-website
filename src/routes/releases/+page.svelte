@@ -1,9 +1,6 @@
 <script lang="ts">
-	import Apple from '@lucide/svelte/icons/apple';
 	import Download from '@lucide/svelte/icons/download';
 	import ExternalLink from '@lucide/svelte/icons/external-link';
-	import Monitor from '@lucide/svelte/icons/monitor';
-	import Terminal from '@lucide/svelte/icons/terminal';
 	import { resolve } from '$app/paths';
 	import { buildResponsiveSrcset } from '#lib/images.ts';
 	import { headlines, journal, weekOf } from '#lib/journal.ts';
@@ -27,12 +24,6 @@
 
 	const latestRelease = $derived(releasesData.releases?.[0]);
 	const olderReleases = $derived(releasesData.releases?.slice(1, 6) ?? []);
-
-	const platforms = [
-		{ name: 'Windows', detail: 'x86_64 · Vulkan / DX12', icon: Monitor },
-		{ name: 'Linux', detail: 'x86_64 · Vulkan', icon: Terminal },
-		{ name: 'macOS', detail: 'Apple Silicon · Metal', icon: Apple }
-	];
 
 	const PREVIEW = 4;
 	let expanded = $state(new Set<string>());
@@ -163,12 +154,33 @@
 	</ul>
 {/snippet}
 
-{#snippet weekBody(w: (typeof weeks)[number])}
+{#snippet weekBody(w: (typeof weeks)[number], index: number)}
 	<div class="space-y-5 pt-2">
 		{#if summaryLine(w)}
 			<p class="m-0 border-l-2 border-[#7b8996] pl-4 text-sm leading-relaxed text-[#cfd8e0]">
 				{summaryLine(w)}
 			</p>
+		{/if}
+
+		{#if index === 0}
+			<figure class="m-0 overflow-hidden border border-white/10 bg-[#0b1016]">
+				<img
+					src="/images/showcase-06.webp"
+					alt="A rocky, snow-dusted mountainside above a pine forest rendered in the Mudcrab engine"
+					width="1600"
+					height="900"
+					class="aspect-[21/9] max-h-72 w-full object-cover object-[center_62%] brightness-[0.88] contrast-[1.06]"
+				/>
+				<figcaption class="border-t border-white/10 px-3.5 py-2 text-xs text-[#9aa5b0]">
+					Distant trees rendered by the Mudcrab engine (<Link
+						href={`${GITHUB_URL}/pull/1221`}
+						variant="inline"
+						external
+					>
+						PR #1221
+					</Link>).
+				</figcaption>
+			</figure>
 		{/if}
 
 		<div>
@@ -256,7 +268,11 @@
 			<div class="page-rule mt-3.5" aria-hidden="true"></div>
 			<div class="mt-3.5 flex flex-wrap items-center justify-between gap-4">
 				<p class="page-lead">
-					Prebuilt packages, platform targets, and source builds straight from GitHub.
+					{#if latestRelease}
+						Tagged versions published on GitHub, and a journal of the work since.
+					{:else}
+						What changed in Mudcrab, week by week, in plain words.
+					{/if}
 				</p>
 				<button
 					type="button"
@@ -302,15 +318,18 @@
 					</p>
 
 					<h2 id="latest-heading" class="featured-title mt-3">
-						{latestRelease ? latestRelease.name || latestRelease.tag_name : 'Download the latest build'}
+						{latestRelease ? latestRelease.name || latestRelease.tag_name : 'Latest release'}
 					</h2>
 
 					<p class="featured-copy mt-2 max-w-[54ch]">
 						{#if latestRelease?.body}
 							{summarize(latestRelease.body)[0]}
+						{:else if releasesData.releasesUnknown}
+							New releases could not be checked right now. Browse tagged versions directly on
+							GitHub.
 						{:else}
-							Precompiled launcher and engine archives are published as milestones land.
-							For the newest changes, build directly from main.
+							No version is out yet. Tagged builds and installers are published directly on GitHub
+							releases.
 						{/if}
 					</p>
 
@@ -341,38 +360,16 @@
 						>
 							<span class="btn-frame" aria-hidden="true"></span>
 							<Download size={15} strokeWidth={2} aria-hidden="true" />
-							<span>Download on GitHub</span>
+							<span>{latestRelease ? 'View release on GitHub' : 'GitHub releases'}</span>
 						</a>
 
 						<a href={resolve('play')} class="nordic-btn nordic-btn-secondary">
 							<span class="btn-frame" aria-hidden="true"></span>
-							<span>Build from source</span>
+							<span>How to install</span>
 						</a>
 					</div>
 				</div>
 			</div>
-		</section>
-
-		<!-- Supported platforms -->
-		<section aria-labelledby="platforms-heading" class="mt-10">
-			<h2 id="platforms-heading" class="section-heading">Supported platforms</h2>
-			<ul class="m-0 mt-4 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-3">
-				{#each platforms as p (p.name)}
-					<li class="slab-card relative">
-						<span class="corners" aria-hidden="true">
-							<span class="c tl"></span>
-							<span class="c tr"></span>
-							<span class="c bl"></span>
-							<span class="c br"></span>
-						</span>
-						<div class="flex items-center gap-2.5 text-[#dce3ea]">
-							<p.icon size={17} strokeWidth={1.6} aria-hidden="true" />
-							<span class="text-[0.98rem] font-semibold">{p.name}</span>
-						</div>
-						<p class="mt-1.5 mb-0 text-xs tracking-[0.02em] text-[#8d98a3]">{p.detail}</p>
-					</li>
-				{/each}
-			</ul>
 		</section>
 
 		<!-- Release archive -->
@@ -468,7 +465,7 @@
 							]}
 						>
 							{#snippet contentSnippet()}
-								{@render weekBody(w)}
+								{@render weekBody(w, i)}
 							{/snippet}
 						</Accordion>
 					{/each}
@@ -478,10 +475,46 @@
 					<Link href={`${GITHUB_URL}/pulls?q=is%3Apr+is%3Amerged`} external>
 						The full history on GitHub
 					</Link>
-					<Link href={DISCORD_URL} external>Follow on Discord</Link>
 				</div>
 			</section>
 		{/if}
+
+		<!-- How to follow (restored from previous page in Nordic style) -->
+		<section id="follow" aria-labelledby="follow-heading" class="mt-16 scroll-mt-24">
+			<div class="slab-card relative p-6">
+				<span class="corners" aria-hidden="true">
+					<span class="c tl"></span>
+					<span class="c tr"></span>
+					<span class="c bl"></span>
+					<span class="c br"></span>
+				</span>
+				<h2 id="follow-heading" class="section-heading">How to follow</h2>
+				<p class="mt-2 max-w-[62ch] text-sm leading-relaxed text-[#a8b3bd]">
+					{#if latestRelease}
+						Hear when the next version is published: on GitHub, press Watch, choose Custom, tick
+						Releases, then Apply.
+					{:else if releasesData.releasesUnknown}
+						Hear when a version is published: on GitHub, press Watch, choose Custom, tick Releases,
+						then Apply.
+					{:else}
+						No version is out yet. On GitHub, press Watch, choose Custom, tick Releases, then Apply.
+					{/if}
+				</p>
+				<div class="mt-5 flex flex-wrap items-center gap-4 text-sm">
+					<a
+						href={`${GITHUB_URL}/releases`}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="nordic-btn nordic-btn-primary"
+					>
+						<span class="btn-frame" aria-hidden="true"></span>
+						<span>GitHub releases</span>
+					</a>
+					<Link href="/releases/feed.xml">Subscribe (Atom)</Link>
+					<Link href={DISCORD_URL} external>Ask on Discord</Link>
+				</div>
+			</div>
+		</section>
 	</div>
 
 	<!-- Minimal Nordic footer bar -->
