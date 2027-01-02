@@ -242,7 +242,7 @@
 					id="feedback-contact"
 					name="contact"
 					label="Contact (optional)"
-					placeholder="Email address or Discord handle (e.g. @name)"
+					placeholder="you@example.com or @name"
 					description="Optional. Only used if we need follow-up details about your report."
 					maxlength={CONTACT_MAX}
 					autocomplete="email"

@@ -291,7 +291,7 @@
 					disabled={decompQuery.loading}
 					onclick={() => decompQuery.refresh()}
 				>
-					{decompQuery.loading ? 'Refreshing...' : 'Refresh'}
+					{decompQuery.loading ? 'Refreshing...' : 'Refresh stats'}
 				</button>
 				<span class="text-xs text-[#9aa5b0]">
 					Updated: {formatFullDate(snapshot.updatedAt)} (UTC)
@@ -824,7 +824,7 @@
 						<input
 							type="search"
 							bind:value={leaderSearch}
-							placeholder="Filter handle..."
+							placeholder="e.g. @schmuck176"
 							aria-label="Filter contributors"
 							class="w-40 border border-white/20 bg-[#080c12] py-1.5 pr-2.5 pl-8 text-xs text-[#e6ebf0] placeholder:text-[#7c8894]"
 						/>
@@ -887,6 +887,19 @@
 								{/if}
 								<td class="text-right">
 									<span class="tier-pill">{row.tier}</span>
+								</td>
+							</tr>
+						{:else}
+							<tr>
+								<td colspan={hasRecentWindow ? 6 : 5} class="py-6 text-center text-sm text-[#9aa5b0]">
+									No contributors match &ldquo;{leaderSearch.trim()}&rdquo;.
+									<button
+										type="button"
+										class="ml-2 cursor-pointer border-0 bg-transparent p-0 text-sm text-[#91bdd3] underline hover:text-white"
+										onclick={() => (leaderSearch = '')}
+									>
+										Clear filter
+									</button>
 								</td>
 							</tr>
 						{/each}
@@ -966,7 +979,7 @@
 				<h2 id="how-heading" class="card-step-title">1. Double-host compile</h2>
 				<p class="mt-2 text-sm text-[#b9c4cf]">
 					Each reconstructed C++ function is compiled on two separate machines: one compares bytes
-					against the user&rsquo;s original executable, the other against published hashes.
+					against your original executable, the other against published hashes.
 				</p>
 			</article>
 			<article class="panel-card">

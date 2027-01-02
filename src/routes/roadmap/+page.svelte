@@ -334,7 +334,7 @@
 							<input
 								id="roadmap-search"
 								type="search"
-								placeholder="Search by word or number"
+								placeholder="e.g. terrain or 162"
 								bind:value={searchQuery}
 								class="nordic-input w-full"
 							/>

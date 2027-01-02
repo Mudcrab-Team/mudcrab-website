@@ -32,7 +32,7 @@
 	);
 
 	const navigation = $derived([
-		{ label: 'Get Started', href: '/play', active: page.url.pathname.startsWith('/play') },
+		{ label: 'Get started', href: '/play', active: page.url.pathname.startsWith('/play') },
 		{ label: 'Modding', href: '/modding', active: page.url.pathname.startsWith('/modding') },
 		{ label: 'Roadmap', href: '/roadmap', active: page.url.pathname.startsWith('/roadmap') },
 		{ label: 'Releases', href: '/releases', active: page.url.pathname.startsWith('/releases') },

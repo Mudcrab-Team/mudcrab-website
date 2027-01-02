@@ -148,7 +148,7 @@
 					<span>{item.date}</span>
 				</div>
 				<p class="m-0 text-sm text-[#dbe2e8] [overflow-wrap:anywhere]">{item.title}</p>
-				<Link href={item.url} external>View on GitHub</Link>
+				<Link href={item.url} external>View PR #{item.number} on GitHub</Link>
 			</li>
 		{/each}
 	</ul>

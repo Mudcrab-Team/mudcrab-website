@@ -65,7 +65,13 @@
 	<div class="page-container pb-16">
 		<section class="mt-4" aria-label="Blog posts">
 			{#if data.posts.length === 0}
-				<p class="text-sm text-[#9aa5b0]">No posts yet.</p>
+				<div class="border border-white/10 bg-[#0b1016] p-6">
+					<p class="m-0 text-sm font-medium text-[#e6ebf0]">No posts yet</p>
+					<p class="mt-1.5 mb-0 text-sm text-[#9aa5b0]">
+						Weekly changelogs and development notes will appear here.
+					</p>
+					<a href="/releases" class="read-link mt-4 inline-block">Browse recent releases &rarr;</a>
+				</div>
 			{:else}
 				<ul class="m-0 grid list-none gap-5 p-0 md:grid-cols-2">
 					{#each data.posts as post, i (post.slug)}
@@ -112,7 +118,9 @@
 									{:else}
 										<span></span>
 									{/if}
-									<a href="/blog/{post.slug}" class="read-link">Read article &rarr;</a>
+									<a href="/blog/{post.slug}" class="read-link">
+										Read article<span class="sr-only">: {post.title}</span> &rarr;
+									</a>
 								</div>
 							</article>
 						</li>
