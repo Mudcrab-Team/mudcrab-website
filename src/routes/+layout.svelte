@@ -114,7 +114,11 @@
 </SiteHeader>
 
 {#if isNordic}
-	{@render children()}
+	{#key page.url.pathname}
+		<div use:pageTransition>
+			{@render children()}
+		</div>
+	{/key}
 {:else}
 	<PageShell>
 		{#key page.url.pathname}

@@ -23,7 +23,31 @@
 	let scrolled = $state(false);
 	let toggleBtnEl = $state<HTMLElement | null>(null);
 	let mobileMenuEl = $state<HTMLDivElement>();
+	let heroNavEl = $state<HTMLUListElement>();
+	let indicatorX = $state(0);
+	let indicatorW = $state(0);
+	let indicatorVisible = $state(false);
+	let indicatorReady = $state(false);
 	let wasMenuOpen = false;
+
+	function updateIndicator() {
+		if (!heroNavEl) return;
+		const activeLink = heroNavEl.querySelector<HTMLAnchorElement>('a[aria-current="page"]');
+		if (!activeLink) {
+			indicatorVisible = false;
+			return;
+		}
+		const navRect = heroNavEl.getBoundingClientRect();
+		const linkRect = activeLink.getBoundingClientRect();
+		indicatorX = linkRect.left - navRect.left - 4;
+		indicatorW = linkRect.width + 8;
+		indicatorVisible = true;
+		if (!indicatorReady) {
+			requestAnimationFrame(() => {
+				indicatorReady = true;
+			});
+		}
+	}
 
 	// At the top of a page the bar floats over dark key art, so it keeps the dark theme.
 	const solid = $derived(scrolled || menuOpen);
@@ -77,6 +101,14 @@
 		updateScrollState();
 	});
 
+	$effect(() => {
+		// Re-measure whenever the active route or nav items change.
+		void page.url.pathname;
+		void items;
+		void hero;
+		updateIndicator();
+	});
+
 	// The page behind the open menu stays put, and focus moves into / back to the trigger.
 	$effect(() => {
 		document.documentElement.style.overflow = menuOpen ? 'hidden' : '';
@@ -91,7 +123,7 @@
 	});
 </script>
 
-<svelte:window onkeydown={handleKeydown} onscroll={updateScrollState} />
+<svelte:window onkeydown={handleKeydown} onscroll={updateScrollState} onresize={updateIndicator} />
 
 {#if menuOpen}
 	<button
@@ -107,7 +139,7 @@
 <header
 	data-site-header
 	data-theme={solid ? undefined : 'mudcrab'}
-	class="fixed inset-x-0 top-0 z-40 border-b text-base-content transition-colors duration-200 {heroTop
+	class="site-header fixed inset-x-0 top-0 z-40 border-b text-base-content {heroTop
 		? 'hero-bar border-white/15 bg-[#0e1318]/45 backdrop-blur-md'
 		: solid
 			? 'border-secondary/40 bg-base-100/95 backdrop-blur-md'
@@ -119,13 +151,28 @@
 		</div>
 
 		<nav class="navbar-center hidden lg:flex" aria-label="Main navigation">
-			<ul class={hero ? 'hero-nav' : 'compass'}>
-				{#each items as item (item.href)}
-					<li>
-						<a href={item.href} aria-current={item.active ? 'page' : undefined}>{item.label}</a>
-					</li>
-				{/each}
-			</ul>
+			{#if hero}
+				<ul bind:this={heroNavEl} class="hero-nav">
+					{#each items as item (item.href)}
+						<li>
+							<a href={item.href} aria-current={item.active ? 'page' : undefined}>{item.label}</a>
+						</li>
+					{/each}
+					<li
+						class={['nav-indicator', { 'is-visible': indicatorVisible, 'is-ready': indicatorReady }]}
+						style="transform: translateX({indicatorX}px); width: {indicatorW}px"
+						aria-hidden="true"
+					></li>
+				</ul>
+			{:else}
+				<ul class="compass">
+					{#each items as item (item.href)}
+						<li>
+							<a href={item.href} aria-current={item.active ? 'page' : undefined}>{item.label}</a>
+						</li>
+					{/each}
+				</ul>
+			{/if}
 		</nav>
 
 		<div class="navbar-end w-auto flex-1 gap-1 {hero ? 'sm:gap-5' : ''}">
@@ -307,8 +354,15 @@
 		}
 	}
 
-	/* Clean minimal horizontal nav matching the dark atmospheric hero design */
+	.site-header {
+		transition:
+			background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+			border-color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	/* Clean minimal horizontal nav with gliding active indicator */
 	.hero-nav {
+		position: relative;
 		display: flex;
 		align-items: center;
 		gap: 2.25rem;
@@ -328,32 +382,46 @@
 		color: #cbd2d9;
 		text-decoration: none;
 		white-space: nowrap;
-		transition: color 160ms var(--ease-standard);
+		transition:
+			color 150ms ease-out,
+			transform 150ms ease-out;
+	}
+	.hero-nav a:not(:disabled):active {
+		transform: scale(0.96);
 	}
 	.hero-nav a[aria-current='page'],
 	.hero-nav a:hover {
 		color: #ffffff;
 	}
-	.hero-nav a[aria-current='page']::after {
-		content: '';
+	.nav-indicator {
 		position: absolute;
-		left: -0.25rem;
-		right: -0.25rem;
+		left: 0;
 		bottom: -0.78rem;
 		height: 1px;
 		background: rgb(230 236 242 / 0.72);
+		opacity: 0;
+		pointer-events: none;
 	}
-	.hero-nav a[aria-current='page']::before {
+	.nav-indicator::before {
 		content: '';
 		position: absolute;
 		left: 50%;
-		bottom: calc(-0.78rem - 3.5px);
+		top: -3px;
 		width: 7px;
 		height: 7px;
 		background: #141a21;
 		border: 1px solid rgb(230 236 242 / 0.88);
 		transform: translateX(-50%) rotate(45deg);
 		z-index: 1;
+	}
+	.nav-indicator.is-visible {
+		opacity: 1;
+	}
+	.nav-indicator.is-ready {
+		transition:
+			transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+			width 320ms cubic-bezier(0.22, 1, 0.36, 1),
+			opacity 180ms ease-out;
 	}
 	.hero-bar {
 		box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1);

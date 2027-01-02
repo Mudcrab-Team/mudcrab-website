@@ -572,7 +572,7 @@ details[open] > summary.chev::after {
 	transform: rotate(225deg);
 }
 
-/* ---------- Page change: the old page lifts away before the new one settles ---------- */
+/* ---------- Page change: the old page lifts away as the new one settles ---------- */
 [data-site-header] {
 	view-transition-name: site-header;
 }
@@ -580,7 +580,7 @@ details[open] > summary.chev::after {
 	animation: page-out 150ms cubic-bezier(0.3, 0, 1, 1) both;
 }
 ::view-transition-new(root) {
-	animation: page-in 300ms var(--ease-standard) 100ms both;
+	animation: page-in 280ms var(--ease-standard) 40ms both;
 }
 @keyframes page-out {
 	to {
@@ -592,6 +592,22 @@ details[open] > summary.chev::after {
 	from {
 		opacity: 0;
 		transform: translateY(8px);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	::view-transition-old(root),
+	::view-transition-new(root) {
+		animation-name: page-fade;
+		animation-duration: 150ms;
+		animation-delay: 0ms;
+	}
+	@keyframes page-fade {
+		from {
+			opacity: 0;
+		}
+		to {
+			opacity: 1;
+		}
 	}
 }
 
