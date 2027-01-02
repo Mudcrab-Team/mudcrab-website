@@ -470,7 +470,7 @@
 									aria-hidden="true"
 								></span>
 							{/if}
-							<div class="hit-grid" aria-hidden="true">
+							<div class="hit-grid" role="presentation">
 								{#each series as point, i (point.date)}
 									<button
 										type="button"
@@ -527,7 +527,7 @@
 									aria-hidden="true"
 								></span>
 							{/if}
-							<div class="hit-grid" aria-hidden="true">
+							<div class="hit-grid" role="presentation">
 								{#each series as point, i (point.date)}
 									<button
 										type="button"
@@ -1071,4 +1071,5 @@
 	.leader-table td { padding: 0.55rem 0.65rem; border-bottom: 1px solid rgb(180 198 214 / 0.1); color: #d8e1ea; }
 	.leader-link { color: #b9d7ea; text-decoration: none; }
 	.tier-pill { display: inline-block; padding: 0.12rem 0.45rem; border: 1px solid rgb(211 140 38 / 0.4); color: #ecc075; font-size: 0.72rem; border-radius: 2px; }
+	.ext-pill:focus-visible, .day-scrubber:focus-visible, .sort-btn:focus-visible, summary:focus-visible { outline: 2px solid #91bdd3; outline-offset: 2px; }
 </style>

@@ -9,6 +9,7 @@
 	import Package from '@lucide/svelte/icons/package';
 	import { resolve } from '$app/paths';
 	import { buildResponsiveSrcset } from '#lib/images.ts';
+	import { tabKeydown } from '#lib/tabs.ts';
 	import {
 		CONVERTER_GUIDE_URL,
 		DISCORD_URL,
@@ -271,9 +272,19 @@ ${mo2Flags}`;
 			{#each repairSteps as r (r.value)}
 				<button
 					type="button"
+					id="repair-tab-{r.value}"
 					role="tab"
 					aria-selected={repair === r.value}
+					tabindex={repair === r.value ? 0 : -1}
 					onclick={() => (repair = r.value as typeof repair)}
+					onkeydown={(e) =>
+						tabKeydown(
+							e,
+							repairSteps.map((s) => s.value),
+							r.value,
+							(id) => (repair = id as typeof repair),
+							(id) => `repair-tab-${id}`
+						)}
 					class={['nordic-tab', { 'is-active': repair === r.value }]}
 				>
 					{r.label}
@@ -467,9 +478,19 @@ ${mo2Flags}`;
 			<div class="mt-6 grid gap-3.5 sm:grid-cols-2" role="tablist" aria-label="MO2 conversion method">
 				<button
 					type="button"
+					id="mo2-tab-launcher"
 					role="tab"
 					aria-selected={mo2Way === 'launcher'}
+					tabindex={mo2Way === 'launcher' ? 0 : -1}
 					onclick={() => (mo2Way = 'launcher')}
+					onkeydown={(e) =>
+						tabKeydown(
+							e,
+							['launcher', 'cli'] as const,
+							'launcher',
+							(id) => (mo2Way = id),
+							(id) => `mo2-tab-${id}`
+						)}
 					class={['choice-card text-left', { 'is-active': mo2Way === 'launcher' }]}
 				>
 					<span class="choice-frame" aria-hidden="true">
@@ -491,9 +512,19 @@ ${mo2Flags}`;
 
 				<button
 					type="button"
+					id="mo2-tab-cli"
 					role="tab"
 					aria-selected={mo2Way === 'cli'}
+					tabindex={mo2Way === 'cli' ? 0 : -1}
 					onclick={() => (mo2Way = 'cli')}
+					onkeydown={(e) =>
+						tabKeydown(
+							e,
+							['launcher', 'cli'] as const,
+							'cli',
+							(id) => (mo2Way = id),
+							(id) => `mo2-tab-${id}`
+						)}
 					class={['choice-card text-left', { 'is-active': mo2Way === 'cli' }]}
 				>
 					<span class="choice-frame" aria-hidden="true">

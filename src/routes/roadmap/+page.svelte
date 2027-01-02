@@ -6,6 +6,7 @@
 	import { describeTitle, kindLabel } from '#lib/plain.ts';
 	import { GITHUB_URL, ROADMAP_DOCS_URL, ROADMAP_PHASE_URLS } from '#lib/site.ts';
 	import { plainTasks } from '#lib/tasks.ts';
+	import { tabKeydown } from '#lib/tabs.ts';
 	import { getRoadmapBoard } from './roadmap.remote.ts';
 	import type { PageData } from './$types';
 	import Alert from '../../components/Alert.svelte';
@@ -353,9 +354,19 @@
 						{#each buckets as bucket (bucket.id)}
 							<button
 								type="button"
+								id="roadmap-tab-{bucket.id}"
 								role="tab"
 								aria-selected={activeColumn === bucket.id}
+								tabindex={activeColumn === bucket.id ? 0 : -1}
 								onclick={() => (activeColumn = bucket.id)}
+								onkeydown={(e) =>
+									tabKeydown(
+										e,
+										buckets.map((b) => b.id),
+										bucket.id,
+										(id) => (activeColumn = id),
+										(id) => `roadmap-tab-${id}`
+									)}
 								class={['nordic-tab', { 'is-active': activeColumn === bucket.id }]}
 							>
 								{bucket.label} {bucket.count}
@@ -693,8 +704,10 @@
 	.nordic-input::placeholder {
 		color: #6f7a86;
 	}
-	.nordic-input:focus {
-		border-color: #9fb0c0;
+	.nordic-input:focus-visible {
+		border-color: #91bdd3;
+		outline: 2px solid #91bdd3;
+		outline-offset: 2px;
 	}
 	.nordic-tab {
 		padding: 0.4rem 0.95rem;

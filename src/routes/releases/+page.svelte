@@ -7,6 +7,7 @@
 	import { plural } from '#lib/plural.ts';
 	import { areaOrder, describeTitle, kindLabel } from '#lib/plain.ts';
 	import { DISCORD_URL, GITHUB_URL } from '#lib/site.ts';
+	import { tabKeydown } from '#lib/tabs.ts';
 	import { getReleasesData } from './releases.remote.ts';
 	import type { PageData } from './$types';
 	import Accordion from '../../components/Accordion.svelte';
@@ -440,9 +441,19 @@
 						{#each filters as f (f)}
 							<button
 								type="button"
+								id="releases-tab-{f.toLowerCase().replaceAll(' ', '-')}"
 								role="tab"
 								aria-selected={filter === f}
+								tabindex={filter === f ? 0 : -1}
 								onclick={() => (filter = f)}
+								onkeydown={(e) =>
+									tabKeydown(
+										e,
+										filters,
+										f,
+										(id) => (filter = id),
+										(id) => `releases-tab-${id.toLowerCase().replaceAll(' ', '-')}`
+									)}
 								class={['nordic-tab', { 'is-active': filter === f }]}
 							>
 								{areaName(f)} {filterCount(f)}
